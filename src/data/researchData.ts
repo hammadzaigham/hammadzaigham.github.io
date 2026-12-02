@@ -8,7 +8,10 @@ export interface Publication {
   status: 'published' | 'accepted';
   pillar: 'reasoning' | 'trustworthy';
   summary: string;
-  bibtex: string;
+  bibtex?: string;
+  result?: string;
+  statusNote?: string;
+  relatedCase?: { id: string; label: string };
 }
 export interface CaseStudy {
   id: string;
@@ -20,8 +23,10 @@ export interface CaseStudy {
   verifiedMetrics: { label: string; value: string }[];
   technicalHighlights: string[];
   artifacts: { label: string; url?: string; type: 'code' | 'paper' | 'demo' }[];
-  githubUrl?: string;
-  liveUrl?: string;
+  affiliation: string;
+  status: string;
+  featured?: boolean;
+  figure?: 'roadwatch';
 }
 const authors = (names: string[]) => names.map(name => ({ name, isCandidate: name === 'Hammad Ahmed' }));
 
@@ -34,9 +39,17 @@ export const RESEARCH_DATA = {
     degree: 'B.S. in Computer Science | Minor in Economic Data Analysis',
     expectedGraduation: 'Expected May 2027',
     gpa: '4.00 / 4.00',
+    researchRole: 'Undergraduate researcher · SPEN Lab',
+    agenda: 'I study how intelligent systems perceive, navigate, and operate securely in the physical world, from vision–language navigation and 3D perception to EV charging authentication.',
+    interests: [
+      { label: 'Embodied AI & 3D perception', target: 'case-dygrav' },
+      { label: 'Intelligent mobility', target: 'case-roadwatch' },
+      { label: 'Trusted systems', target: 'case-dwc-fastauth' },
+    ],
     email: 'hammad.ahmed@usm.edu',
     phone: '(601) 210-9855',
     github: 'https://github.com/hammadzaigham',
+    orcid: 'https://orcid.org/0009-0003-7766-3726',
   },
   publications: [
     {
@@ -47,6 +60,8 @@ export const RESEARCH_DATA = {
       year: 2026,
       doiUrl: 'https://doi.org/10.3390/info17101030',
       status: 'published',
+      result: 'R2R val_unseen: 80.28% success rate · 76.41% SPL · 97.33% compute-budget compliance',
+      relatedCase: { id: 'dygrav', label: 'Research contributions' },
       pillar: 'reasoning',
       summary: 'Dynamic grounding and relational reasoning for vision–language navigation. My contributions include adapting and debugging training and evaluation code, running R2R experiments and ablations, and preparing comparative results and manuscript figures.',
       bibtex: `@article{chaudhary2026dygrav,
@@ -67,6 +82,9 @@ export const RESEARCH_DATA = {
       venue: 'International Conference on Intelligent Systems, Blockchain, and Communication Technologies (ISBCom)',
       year: 2026,
       status: 'accepted',
+      statusNote: 'Springer LNNS proceedings forthcoming',
+      result: 'A 4 × 4 taxonomy of 53 EV charging studies',
+      relatedCase: { id: 'dwc-fastauth', label: 'Related protocol research' },
       pillar: 'trustworthy',
       summary: 'A classification of EV charging authentication by communication interface and cryptographic technique. I co-developed the taxonomy, synthesized comparative tables, and examined gaps in relay protection, credential revocation, and post-quantum readiness.',
       bibtex: `@inproceedings{chaudhary2026novel,
@@ -97,8 +115,11 @@ export const RESEARCH_DATA = {
         'Implemented 3-second temporal deduplication and confidence-weighted keyframes.',
         'Built a GPS-linked review dashboard with FastAPI, SQLite, React/TypeScript, and Leaflet; deployed on AWS EC2 with Nginx and HTTPS.'
       ],
-      artifacts: [],
-      liveUrl: 'https://3-141-198-95.sslip.io/'
+      affiliation: 'Mississippi AI Innovation Hub',
+      status: 'Deployed prototype',
+      featured: true,
+      figure: 'roadwatch',
+      artifacts: [{ label: 'Open RoadWatch', url: 'https://3-141-198-95.sslip.io/', type: 'demo' }]
     },
     {
       id: 'dygrav',
@@ -118,7 +139,9 @@ export const RESEARCH_DATA = {
         'The co-authored paper reports 80.28% success rate and 76.41% SPL on R2R val_unseen: improvements of 2.46 and 8.28 percentage points over GOAT.',
         'Reported episode-level compute-budget compliance is 97.33%.'
       ],
-      artifacts: [{ label: 'DyGRAV paper', url: 'https://doi.org/10.3390/info17101030', type: 'paper' }]
+      affiliation: 'SPEN Lab, USM',
+      status: 'Published research',
+      artifacts: [{ label: 'Read paper', url: 'https://doi.org/10.3390/info17101030', type: 'paper' }]
     },
     {
       id: 'preysense',
@@ -138,8 +161,9 @@ export const RESEARCH_DATA = {
         'Implemented WMI/EC and HID communication, custom fan control and RGB effects, graphics switching, and NVAPI/NVML telemetry.',
         'Built game-triggered power profiles, battery and display controls, a live CPU/GPU and FPS overlay, and an integrated OpenCore installer.'
       ],
-      artifacts: [],
-      githubUrl: 'https://github.com/hammadzaigham/PreySense'
+      affiliation: 'Independent project',
+      status: 'Open source',
+      artifacts: [{ label: 'Source on GitHub', url: 'https://github.com/hammadzaigham/PreySense', type: 'code' }]
     },
     {
       id: 'dwc-fastauth',
@@ -159,7 +183,25 @@ export const RESEARCH_DATA = {
         'Related survey work classifies 53 EV charging studies using a two-step 4 × 4 taxonomy. That survey is accepted at ISBCom 2026; proceedings are forthcoming in Springer LNNS.',
         'Co-developed and presented a proposal on low-latency charging authentication through CRA UR2PhD research-methods training.'
       ],
-      artifacts: []
+      affiliation: 'SPEN Lab, USM',
+      status: 'Ongoing research',
+      artifacts: [{ label: 'Related accepted survey', url: '#pub-ev-auth-2026', type: 'paper' }]
+    },
+    {
+      id: 'legalbhai',
+      title: 'LegalBhai: legal case management',
+      role: 'Full-Stack Developer',
+      period: '2026',
+      pillar: 'trustworthy',
+      affiliation: 'Paid client project',
+      status: 'Delivered',
+      summary: 'Co-developed a platform for legal case management, covering authentication, document uploads, and front-end workflows.',
+      verifiedMetrics: [],
+      technicalHighlights: [
+        'Co-developed database schemas, backend APIs, and third-party integrations.',
+        'Implemented automated tests, SMS and email notifications, database migrations, and HTTPS deployment.'
+      ],
+      artifacts: [{ label: 'Source on GitHub', url: 'https://github.com/AmmarAhmed1380/Legal-Bhai-Hammad-Ammar', type: 'code' }]
     }
   ] satisfies CaseStudy[],
   researchExperience: [

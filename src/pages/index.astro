@@ -8,12 +8,13 @@ import CaseStudies from '../components/CaseStudies.astro';
 import ResearchExperience from '../components/ResearchExperience.astro';
 import HonorsAwards from '../components/HonorsAwards.astro';
 import BibtexModal from '../components/BibtexModal.astro';
+import ResearchViewer from '../components/ResearchViewer.astro';
 import Footer from '../components/Footer.astro';
 ---
 
 <Layout>
   <HeaderNav />
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
     <ResearchHero />
 
     <PublicationsList />
@@ -22,21 +23,6 @@ import Footer from '../components/Footer.astro';
     <HonorsAwards />
   </main>
   <BibtexModal />
+  <ResearchViewer />
   <Footer />
 </Layout>
-<script>
-  import { enhanceProjectDetails, enhanceTypewriter } from '../lib/motion';
-  enhanceProjectDetails();
-  enhanceTypewriter();
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('journal-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08 });
-    document.querySelectorAll('.hero-main-content, .research-notes, .pub-item-card, .case-card, .exp-entry, .honor-item-box, .roadwatch-figure').forEach(element => observer.observe(element));
-  }
-</script>

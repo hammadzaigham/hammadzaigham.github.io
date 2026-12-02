@@ -34,6 +34,7 @@ export function renderCV(source: string): string {
     return renderCV('\\begin{document}' + text + '\\end{document}');
   }
   let html = '';
+  let expectingName = false;
   while (position < input.length) {
     const char = input[position++];
     if (char === '$' || char === '{' || char === '}') continue;
@@ -47,7 +48,10 @@ export function renderCV(source: string): string {
     switch (command) {
       case 'begin': {
         const environment = group();
-        if (environment === 'center') html += '<header class="cv-heading">';
+        if (environment === 'center') {
+          html += '<header class="cv-heading">';
+          expectingName = true;
+        }
         else if (environment === 'itemize' || environment === 'enumerate') {
           const tag = environment === 'itemize' ? 'ul' : 'ol';
           listStack.push({ tag, itemOpen: false }); html += '<' + tag + '>';
@@ -56,7 +60,10 @@ export function renderCV(source: string): string {
       }
       case 'end': {
         const environment = group();
-        if (environment === 'center') html += '</header>';
+        if (environment === 'center') {
+          html += '</header>';
+          expectingName = false;
+        }
         else {
           const list = listStack.pop();
           const tag = environment === 'itemize' ? 'ul' : environment === 'enumerate' ? 'ol' : '';
@@ -71,7 +78,12 @@ export function renderCV(source: string): string {
         html += (list.itemOpen ? '</li>' : '') + '<li>'; list.itemOpen = true;
         break;
       }
-      case 'textbf': html += '<strong>' + inline(group()) + '</strong>'; break;
+      case 'textbf': {
+        const tag = expectingName ? 'h1' : 'strong';
+        html += '<' + tag + '>' + inline(group()) + '</' + tag + '>';
+        expectingName = false;
+        break;
+      }
       case 'textit': case 'emph': html += '<em>' + inline(group()) + '</em>'; break;
       case 'href': {
         const url = group();

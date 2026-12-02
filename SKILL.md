@@ -11,14 +11,15 @@ Create a site that is unmistakably a credible early-career computer science rese
 ## Workflow
 1. Inspect existing site components, content sources (CV, research PDFs, repos), and current deployed configuration. Do not assume the project is blank.
 2. Read the relevant portions of `DESIGN_BRIEF.md`, paying special attention to content accuracy and visual tokens.
-3. Before coding, write a concise design hypothesis: one-sentence audience goal, main composition, typography, palette, one memorable element, and mobile adaptation. Name what you deliberately will not do.
+3. Follow the current slate editorial system and research gallery defined in the design brief. Before coding, write a concise design hypothesis: one-sentence audience goal, main composition, typography, palette, one memorable element, and mobile adaptation. Name what you deliberately will not do.
 4. Implement semantic, lightweight components; prefer static Astro/HTML output, data-driven publications/projects, and real links. For every item, distinguish proven research outputs, projects/demos, and drafts.
 5. Use legitimate research figures/screenshots with captions where available. Never generate or source decorative "AI" artwork as a replacement for evidence. Original abstract SVGs may explain real systems if clearly illustrative.
-6. Verify at 375px, 768px, 1280px and 1600px via actual browser rendering. Capture screenshots, inspect cropping, typography, alignment, overflow, and hierarchy. Make at least one improvement based on the visual critique.
+6. Verify at 375px, 390px, 768px, 1024px, 1440px and 1920px via actual browser rendering. Capture screenshots, inspect cropping, typography, alignment, overflow, and hierarchy. Make at least one improvement based on the visual critique.
 7. Run actual build and any available accessibility tests. Test keyboard navigation and `prefers-reduced-motion`. Confirm CV/paper/demo links before concluding.
 8. Report what was built, tests run, any outstanding verification questions, and the deployed or preview URL only if available.
 
 ## Guardrails
+- Keep confidential submissions and the complete private CV outside the public repository and static output.
 - No fabricated academic statuses, author order, citations, metrics or awards.
 - No fabricated affiliations, CV PDF, screenshot, live demo, or externally accessible link.
 - No fake interaction or empty call-to-action.

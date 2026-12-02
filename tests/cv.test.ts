@@ -9,10 +9,11 @@ const source = readFileSync(new URL('../CV.tex', import.meta.url), 'utf8');
 
 test('renders the authoritative CV, all sections, and escaped research metrics', () => {
   const html = renderCV(source);
-  for (const section of ['Education', 'Research Interests', 'Publications', 'Research Experience', 'Technical Projects', 'Honors and Awards', 'Professional Experience', 'Leadership and Service', 'Technical Skills']) {
+  assert.match(html, /<h1>Hammad Ahmed<\/h1>/);
+  for (const section of ['Education', 'Research Interests', 'Publications and Manuscripts', 'Research Experience', 'Technical Projects', 'Honors and Awards', 'Professional Experience', 'Leadership and Service', 'Technical Skills']) {
     assert.ok(html.includes('<h2>' + section + '</h2>'), section);
   }
-  for (const text of ['80.28%', '76.41% SPL', '97.33%', '19,784 dashcam frames', '4×4 taxonomy', '53 EV charging studies', '11 potential hallucinations', 'proceedings forthcoming']) assert.ok(html.includes(text), text);
+  for (const text of ['80.28%', '76.41% SPL', '97.33%', '19,784 frames', '4×4 taxonomy', '53 studies', '11 potential hallucinations', 'proceedings forthcoming']) assert.ok(html.includes(text), text);
   assert.equal((html.match(/<li>/g) ?? []).length, (source.match(/\\item\b/g) ?? []).length);
   assert.equal((html.match(/<li>/g) ?? []).length, (html.match(/<\/li>/g) ?? []).length);
   assert.doesNotMatch(html, /\\(?:textbf|href|cvsection|begin|item)\b/);
@@ -53,11 +54,20 @@ test('formats prose as paragraphs and separates contact items without spacer bre
 
 test('publication authorship and status match the CV record', () => {
   for (const publication of RESEARCH_DATA.publications) {
-    for (const author of publication.authors) assert.ok(source.includes(author.name), author.name);
+    const entries = source.match(/\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/)?.[1].split('\\item').slice(1) ?? [];
+    const entry = entries[RESEARCH_DATA.publications.indexOf(publication)];
+    let offset = 0;
+    for (const author of publication.authors) {
+      const position = entry.indexOf(author.name, offset);
+      assert.ok(position >= offset, author.name);
+      offset = position + author.name.length;
+    }
+    assert.ok(entry.includes(String(publication.year)));
+    assert.ok(RESEARCH_DATA.caseStudies.some(project => project.id === publication.relatedCase?.id));
     assert.equal(publication.authors.filter(author => author.isCandidate).length, 1);
-    assert.match(publication.bibtex, /Ahmed, Hammad/);
+    assert.match(publication.bibtex ?? '', /Ahmed, Hammad/);
   }
   assert.equal(RESEARCH_DATA.publications[1].status, 'accepted');
-  assert.match(RESEARCH_DATA.publications[1].bibtex, /proceedings forthcoming/);
+  assert.match(RESEARCH_DATA.publications[1].bibtex ?? '', /proceedings forthcoming/);
   assert.equal(RESEARCH_DATA.caseStudies.find(project => project.id === 'dygrav')?.verifiedMetrics[2].value, '+8.28 pp');
 });

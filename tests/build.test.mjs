@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import test from 'node:test';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
-const pages = ['index.html', 'cv/index.html'];
+const projects = ['roadwatch', 'dygrav', 'preysense', 'dwc-fastauth', 'legalbhai'];
+const pages = ['index.html', 'cv/index.html', ...projects.map(id => 'projects/' + id + '/index.html')];
 const htmlByPage = new Map(pages.map(page => [page, readFileSync(path.join(root, page), 'utf8')]));
 const homepage = htmlByPage.get('index.html');
 const canonical = new URL(homepage.match(/rel="canonical" href="([^"]+)"/)[1]);
@@ -21,7 +22,7 @@ for (const [page, html] of htmlByPage) {
     assert.doesNotMatch(html, /Verified Architecture|Peer-Reviewed Journal/);
   });
   test(page + ': internal links, anchors, scripts, and styles resolve at the configured base', () => {
-    const url = new URL(page === 'index.html' ? base : base + 'cv/', canonical.origin);
+    const url = new URL(page === 'index.html' ? base : base + page.replace(/index\.html$/, ''), canonical.origin);
     for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
       const href = match[1];
       assert.notEqual(href, '#', 'Empty anchor');
@@ -42,4 +43,49 @@ test('the rendered CV includes content and no publicly served TeX copy', () => {
   assert.match(htmlByPage.get('cv/index.html'), /proceedings forthcoming/);
   assert.doesNotMatch(htmlByPage.get('cv/index.html'), /Print \/ Save PDF|window\.print/);
   assert.equal(existsSync(path.join(root, 'cv.tex')), false);
+});
+
+test('the static output excludes review-only manuscripts and private CV artifacts', () => {
+  const files = readdirSync(root, { recursive: true });
+  for (const file of files) {
+    assert.doesNotMatch(file, /\.(?:tex|pdf|zip|map)$/i);
+    if (!/\.(?:html|js|json|svg)$/i.test(file)) continue;
+    const content = readFileSync(path.join(root, file), 'utf8');
+    assert.doesNotMatch(content, /CVPR\s*2027|pre-fusion screening|malicious collaborators|80\+ experiments/i, file);
+  }
+  assert.equal((homepage.match(/class="pub-item-card"/g) ?? []).length, 2);
+  for (const value of ['80.28%', '76.41%', '97.33%', '19,784', '162', '18', 'LegalBhai']) {
+    assert.ok(homepage.includes(value), value);
+    assert.ok(htmlByPage.get('cv/index.html').includes(value), value);
+  }
+});
+
+test('project pages retain evidence, attribution, and static fallbacks', () => {
+  const dygrav = htmlByPage.get('projects/dygrav/index.html');
+  assert.match(dygrav, /dygrav-architecture\.webp/);
+  assert.match(dygrav, /dygrav-case\.webp/);
+  assert.match(dygrav, /CC BY 4\.0/);
+  assert.match(dygrav, /R2R → RxR validation unseen · zero-shot/);
+  for (const score of ['77.82%', '80.28%', '97.33%', '67.24%', '61.38%', '97.05%']) assert.ok(dygrav.includes(score));
+  const ev = htmlByPage.get('projects/dwc-fastauth/index.html');
+  assert.equal((ev.match(/<td>/g) ?? []).length, 16);
+  assert.match(ev, /53 studies/);
+  const roadwatch = htmlByPage.get('projects/roadwatch/index.html');
+  assert.equal((roadwatch.match(/<img src="[^"]*roadwatch-/g) ?? []).length, 5);
+  const preysense = htmlByPage.get('projects/preysense/index.html');
+  assert.equal((preysense.match(/<img src="[^"]*preysense-/g) ?? []).length, 5);
+});
+
+test('discovery documents and social metadata describe the same public routes', () => {
+  const sitemap = readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  const indexed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(new Set(indexed), new Set(pages.map(page => new URL(base + page.replace(/index\.html$/, ''), canonical).href)));
+  const robots = readFileSync(path.join(root, 'robots.txt'), 'utf8');
+  assert.ok(robots.includes('Sitemap: ' + new URL('sitemap.xml', canonical).href));
+  assert.ok(existsSync(path.join(root, 'social-preview.jpg')));
+  for (const [page, html] of htmlByPage) {
+    assert.ok(html.includes('content="' + new URL('social-preview.jpg', canonical).href + '"'), page);
+    assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  }
+  assert.match(homepage, /"@type":"ProfilePage"/);
 });

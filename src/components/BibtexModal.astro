@@ -10,6 +10,8 @@
   const status = document.getElementById('copy-status');
   let trigger: HTMLButtonElement | null = null;
   document.querySelectorAll<HTMLButtonElement>('.open-bibtex-btn').forEach(button => {
+    if (typeof dialog?.showModal !== 'function') return;
+    button.hidden = false;
     button.addEventListener('click', () => {
       if (!dialog || !title || !code || !status) return;
       trigger = button; title.textContent = button.dataset.title ?? ''; code.textContent = button.dataset.bibtex ?? ''; status.textContent = '';

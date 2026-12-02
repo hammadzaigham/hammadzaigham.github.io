@@ -1,0 +1,18 @@
+---
+import { taxonomy } from '../data/researchEvidence';
+const columnLabels = ['Cert. / hardware', 'Tokens / keys', 'Signatures', 'Anon. credentials'];
+---
+<section class="project-block" id="taxonomy" aria-labelledby="taxonomy-title">
+  <h2 id="taxonomy-title">EV charging authentication taxonomy</h2>
+  <p>The survey classified 53 studies along two dimensions: which parties communicate and how they establish trust. Select a family to read what it means.</p>
+  <table class="taxonomy-table">
+    <caption>Interface × cryptographic family. Every combination is represented in the survey.</caption>
+    <thead><tr><th scope="col">Interface</th>{taxonomy.families.map((family, index) => <th scope="col" aria-label={family}>{columnLabels[index]}</th>)}</tr></thead>
+    <tbody>{taxonomy.interfaces.map(item => <tr><th scope="row">{item}</th>{taxonomy.families.map(() => <td><span aria-hidden="true">●</span><span class="assistive-text">Represented</span></td>)}</tr>)}</tbody>
+  </table>
+  <div class="taxonomy-grid">
+    <div class="taxonomy-interfaces"><h3>Communication interface</h3><ul>{taxonomy.interfaces.map(item => <li>{item}</li>)}</ul></div>
+    <div class="taxonomy-families"><h3>Cryptographic family</h3>{taxonomy.families.map((family,index) => <details><summary>{family}</summary><p>{taxonomy.notes[index]}</p></details>)}</div>
+  </div>
+  <p class="research-credit">Classification framework from “Novel Classification of Authentication Schemes in Electric Vehicle Charging,” ISBCom 2026.</p>
+</section>

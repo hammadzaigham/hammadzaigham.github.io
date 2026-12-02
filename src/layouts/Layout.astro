@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { RESEARCH_DATA } from '../data/researchData';
 
 interface Props {
   title?: string;
@@ -11,17 +12,38 @@ const {
   description = "Research portfolio and academic publications of Hammad Ahmed. Specializing in Embodied AI (Vision-Language Navigation), Real-Time Perception (RoadWatch), and Firmware/Vehicular Security."
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const siteRoot = new URL(import.meta.env.BASE_URL, Astro.site);
+const socialImage = new URL('social-preview.jpg', siteRoot);
+const { candidate } = RESEARCH_DATA;
+const profile = Astro.url.pathname === siteRoot.pathname ? {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: canonical.href,
+  mainEntity: {
+    '@type': 'Person',
+    name: candidate.name,
+    url: siteRoot.href,
+    image: new URL('portrait-640.webp', siteRoot).href,
+    affiliation: { '@type': 'CollegeOrUniversity', name: candidate.institution },
+    sameAs: [candidate.github, candidate.orcid],
+  },
+} : undefined;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('atlas-theme');
+        if (saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch { /* Use the light theme when storage is blocked. */ }
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Hammad Ahmed" />
-    <meta name="keywords" content="Hammad Ahmed, USM, Research Atlas, Vision-Language Navigation, DyGRAV, RoadWatch, PreySense, ACPI, EV Authentication, Computer Science" />
 
     <!-- Open Graph / Meta -->
     <meta property="og:type" content="website" />
@@ -29,11 +51,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#F5F7FA" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-
+    <meta property="og:site_name" content="Hammad Ahmed · Research Atlas" />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Portrait of Hammad Ahmed beside his name and University of Southern Mississippi research affiliation." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href={import.meta.env.BASE_URL + 'apple-touch-icon.png'} />
+    {profile && <script type="application/ld+json" set:html={JSON.stringify(profile).replaceAll('<', '\\u003c')} />}
+    <meta name="theme-color" content="#ffffff" />
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href={import.meta.env.BASE_URL + 'favicon.svg'} />
 

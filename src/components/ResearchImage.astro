@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+import type { ResearchImage } from '../data/researchEvidence';
+interface Props { image: ResearchImage; preview?: string; }
+const { image, preview } = Astro.props;
+const url = import.meta.env.BASE_URL + 'research/' + image.file;
+---
+<figure class="evidence-image">
+  <a class="figure-link" href={url} data-figure={image.title} aria-label={'Enlarge ' + image.title}>
+    <img src={preview ? import.meta.env.BASE_URL + 'research/' + preview : url} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+    <span class="figure-expand"><Icon name="maximize" /></span>
+  </a>
+  <figcaption>{image.title} <a href={image.source}>{image.credit}</a></figcaption>
+</figure>

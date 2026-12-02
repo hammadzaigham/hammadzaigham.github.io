@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+---
+<button class="theme-button" type="button" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode" hidden>
+  <span class="theme-moon"><Icon name="moon" /></span>
+  <span class="theme-sun"><Icon name="sun" /></span>
+</button>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.theme-button');
+  if (button) {
+    const root = document.documentElement;
+    const update = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    update();
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (root.dataset.theme === 'dark') delete root.dataset.theme;
+      else root.dataset.theme = 'dark';
+      update();
+      try { localStorage.setItem('atlas-theme', root.dataset.theme ?? 'light'); } catch { /* Theme remains active for this page. */ }
+    });
+  }
+</script>
