@@ -33,6 +33,9 @@ export const appImages: ResearchImage[] = [
   title: String(title), alt: String(alt), source: prey, credit: 'PreySense contributors · MIT',
 }));
 export const taxonomy = {
+  studyCount: 53,
+  shortInterfaces: ['EV ↔ station', 'EV ↔ backend', 'Station ↔ backend', 'Roaming'],
+  shortFamilies: ['Cert. / hardware', 'Tokens / keys', 'Signature', 'Anon. creds.'],
   interfaces: ['EV ↔ charging station', 'EV ↔ backend', 'Charging station ↔ backend', 'Roaming'],
   families: ['Certificate & hardware trust', 'Token & symmetric key', 'Digital signatures', 'Anonymous credentials'],
   notes: [

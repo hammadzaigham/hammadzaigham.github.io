@@ -25,16 +25,3 @@ import { benchmarks } from '../data/researchEvidence';
     </figure>)}
   </div>
 </section>
-
-<script>
-  if (typeof IntersectionObserver === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        target.classList.add('benchmark-in-view');
-        observer.unobserve(target);
-      }
-    }, { threshold: .35 });
-    document.querySelectorAll('.benchmark').forEach(chart => observer.observe(chart));
-  }
-</script>

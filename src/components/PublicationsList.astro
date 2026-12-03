@@ -11,25 +11,34 @@ const base = import.meta.env.BASE_URL;
     <div class="section-header"><h2 id="publications-title">Publications</h2></div>
     <div class="pub-list">
       {publications.map(pub => <article class="pub-item-card" id={'pub-' + pub.id}>
-        {visualByKind[pub.pillar] ? <ResearchImage image={architecture} preview="dygrav-architecture-preview.webp" /> :
-          <a class="taxonomy-preview" href={base + 'projects/dwc-fastauth/#taxonomy'}>
-            <strong>EV charging authentication</strong>
-            <span class="matrix-preview" aria-hidden="true">{taxonomy.interfaces.map(() => taxonomy.families.map(() => <i></i>))}</span>
-            <span>4 interfaces × 4 cryptographic families</span>
-          </a>}
-        <div>
+        <header class="publication-meta">
           <p class="publication-status">{pub.year} · {pub.status === 'published' ? 'Published' : 'Accepted'}</p>
-          <h3>{pub.doiUrl ? <a href={pub.doiUrl}>{pub.title}</a> : pub.title}</h3>
+          <h3>{pub.title}</h3>
           <p class="pub-authors">{pub.authors.map((author, index) => <>{author.isCandidate ? <strong>{author.name}</strong> : author.name}{index < pub.authors.length - 1 ? ', ' : '.'}</>)}</p>
           <p class="pub-venue-line">{pub.venue}{pub.statusNote && <> · {pub.statusNote}</>}</p>
-          <p>{pub.summary}</p>
-          {pub.result && <p class="pub-result">{pub.result}</p>}
           <div class="pub-actions-row">
-            {pub.doiUrl && <a href={pub.doiUrl}>Read paper</a>}
+            {pub.relatedCase && <a class="entry-primary" href={base + 'projects/' + pub.relatedCase.id + '/' + (pub.pillar === 'trustworthy' ? '#taxonomy' : '')}>Explore research <span aria-hidden="true">↗</span></a>}
+            {pub.doiUrl && <a href={pub.doiUrl}>View paper</a>}
             {pub.bibtex && <button hidden type="button" class="open-bibtex-btn" data-title={pub.title} data-bibtex={pub.bibtex} aria-label={'Open BibTeX for ' + pub.title} aria-haspopup="dialog">BibTeX</button>}
-            {pub.relatedCase && <a href={'#case-' + pub.relatedCase.id}>{pub.relatedCase.label}</a>}
           </div>
+        </header>
+        <div class="publication-visual">
+          {visualByKind[pub.pillar] ? <ResearchImage image={architecture} preview="dygrav-architecture-preview.webp" /> :
+            <figure class="taxonomy-preview">
+              <figcaption>EV charging authentication</figcaption>
+              <table aria-label="Survey coverage by communication interface and cryptographic family">
+                <thead><tr><th scope="col">Interface</th>{taxonomy.families.map((family,i) => <th scope="col" aria-label={family}>{taxonomy.shortFamilies[i]}</th>)}</tr></thead>
+                <tbody>{taxonomy.interfaces.map((interfaceName,i) => <tr>
+                  <th scope="row" aria-label={interfaceName}>{taxonomy.shortInterfaces[i]}</th>
+                  {taxonomy.families.map(() => <td><span aria-hidden="true">●</span><span class="assistive-text">Represented</span></td>)}
+                </tr>)}</tbody>
+              </table>
+              <p class="taxonomy-key"><span aria-hidden="true">●</span> Combination represented in the survey</p>
+              <dl><div><dt>Studies classified</dt><dd>{taxonomy.studyCount}</dd></div><div><dt>Taxonomy dimensions</dt><dd>4 × 4</dd></div></dl>
+              <a class="taxonomy-visual-link" href={base + 'projects/dwc-fastauth/#taxonomy'} aria-label="Explore authentication taxonomy"></a>
+            </figure>}
         </div>
+        <div class="publication-copy"><p>{pub.summary}</p>{pub.result && pub.pillar !== 'trustworthy' && <p class="pub-result">{pub.result}</p>}</div>
       </article>)}
     </div>
   </div>

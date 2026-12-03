@@ -10,14 +10,16 @@ const images: Record<string, typeof architecture> = { dygrav: architecture, prey
     <div class="section-header"><h2 id="projects-title">Selected projects</h2></div>
     <div class="case-studies-grid">
       {caseStudies.map(project => <article class:list={['case-card', { featured: Boolean(images[project.id]), concise: !project.featured && !images[project.id] }]} id={'case-' + project.id}>
+        <header class="case-meta">
+          <p class="eyebrow">{project.affiliation} · {project.status}</p>
+          <h3>{project.title}</h3>
+          <p class="case-role">{project.role} · {project.period}</p>
+          <div class="case-actions"><a class="entry-primary" href={base + 'projects/' + project.id + '/'} aria-label={'Explore project: ' + project.title}>Explore project <span aria-hidden="true">↗</span></a></div>
+        </header>
         {images[project.id] && <a class:list={['project-cover', project.id]} href={base + 'projects/' + project.id + '/'} tabindex="-1" aria-hidden="true"><img src={base + 'research/' + (project.id === 'dygrav' ? 'dygrav-architecture-preview.webp' : images[project.id].file)} width={images[project.id].width} height={images[project.id].height} alt="" loading="lazy" /></a>}
         <div class="case-copy">
-          <p class="eyebrow">{project.affiliation} · {project.status}</p>
-          <h3><a href={base + 'projects/' + project.id + '/'}>{project.title}</a></h3>
-          <p class="case-role">{project.role} · {project.period}</p>
           <p>{project.summary}</p>
           {project.featured && <dl class="case-metrics-grid">{project.verifiedMetrics.map(metric => <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}</dl>}
-          <a class="project-read" href={base + 'projects/' + project.id + '/'}>Explore {project.title.split(':')[0]}</a>
         </div>
       </article>)}
     </div>
