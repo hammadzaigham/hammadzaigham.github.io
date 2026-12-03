@@ -3,40 +3,43 @@ import Icon from "./Icon.astro";
 import { RESEARCH_DATA } from '../data/researchData';
 const { candidate, caseStudies, publications } = RESEARCH_DATA;
 const base = import.meta.env.BASE_URL;
+const frame = { width: 340, height: 204 };
+const center = { x: frame.width / 2, y: 114 };
+const radius = 63;
 const nodes = [
-  { x: 185, y: 25, shortLabel: 'Embodied AI', detail: 'Ground navigation instructions in visual landmarks and relational context.' },
-  { x: 52, y: 107, shortLabel: 'Mobility', detail: 'Detect road hazards and route uncertain findings to human review.' },
-  { x: 318, y: 107, shortLabel: 'Trusted Systems', detail: 'Study pre-authorization for vehicles approaching wireless charging pads.' },
+  { shortLabel: 'Embodied AI', detail: 'Ground navigation instructions in visual landmarks and relational context.' },
+  { shortLabel: 'Mobility', detail: 'Detect road hazards and route uncertain findings to human review.' },
+  { shortLabel: 'Trusted Systems', detail: 'Study pre-authorization for vehicles approaching wireless charging pads.' },
 ];
 const interests = candidate.interests.map((interest, index) => {
   const project = caseStudies.find(item => 'case-' + item.id === interest.target)!;
   const paper = publications.find(item => item.relatedCase?.id === project.id);
-  return { ...interest, project, paper, ...nodes[index] };
+  const angle = (-90 - index * 120) * Math.PI / 180;
+  const x = center.x + radius * Math.cos(angle);
+  const y = center.y + radius * Math.sin(angle);
+  return { ...interest, project, paper, ...nodes[index], x, y };
 });
 ---
 <section class="constellation" aria-labelledby="constellation-title">
   <fieldset class="constellation-map">
     <legend>Choose a Research Interest</legend>
-    <svg viewBox="0 0 370 155" aria-hidden="true">
-      <circle cx="185" cy="84" r="49" class="constellation-orbit"/>
-      {interests.map(({x,y}, i) => <path class={'connection connection-' + i} d={'M185 84 L' + x + ' ' + y}/>)}
-      {interests.map(({x,y}, i) => <path class={'connection-preview connection-preview-' + i} pathLength="1" d={'M185 84 L' + x + ' ' + y}/>)}
-      <circle cx="185" cy="84" r="8" class="constellation-core"/>
+    <svg viewBox={`0 0 ${frame.width} ${frame.height}`} aria-hidden="true">
+      <circle cx={center.x} cy={center.y} r="39" class="constellation-orbit"/>
+      {interests.map(({x,y}, i) => <path class={'connection connection-' + i} d={`M${center.x} ${center.y} L${x} ${y}`}/>)}
+      <circle cx={center.x} cy={center.y} r="8" class="constellation-core"/>
     </svg>
-    {interests.map((interest,i) => <label class={'constellation-node node-' + i} style={'--x:' + interest.x / 3.7 + '%;--y:' + interest.y / 1.55 + '%'}>
+    {interests.map((interest,i) => <label class={'constellation-node node-' + i} style={'--x:' + interest.x / frame.width * 100 + '%;--y:' + interest.y / frame.height * 100 + '%'}>
       <input type="radio" name="research-pillar" value={i} checked={i === 0}/>
       <span class="node-dot" aria-hidden="true"></span>
-      <span>{interest.shortLabel}</span>
+      <span class="constellation-label">{interest.shortLabel}</span>
     </label>)}
-  </fieldset>
-  <div class="constellation-copy">
-    <div class="constellation-heading">
-      <h2 id="constellation-title">Research Interests</h2>
-      <button type="button" class="preview-button constellation-preview" aria-label="Replay Preview" title="Replay Preview" hidden>
+    <button type="button" class="preview-button constellation-preview" aria-label="Replay Preview" title="Replay Preview" hidden>
         <span data-replay-icon><Icon name="rotate-ccw" /></span>
         <span data-stop-icon hidden><Icon name="square" /></span>
-      </button>
-    </div>
+    </button>
+  </fieldset>
+  <div class="constellation-copy">
+    <h2 id="constellation-title">Research Interests</h2>
     <div class="constellation-notes">
       {interests.map((interest, i) => <article class:list={['constellation-note', 'note-' + i]}>
         <h3>{interest.label}</h3>
@@ -154,23 +157,18 @@ const interests = candidate.interests.map((interest, index) => {
 </script>
 
 <style>
-  .constellation-heading { display: flex; min-height: 36px; align-items: center; justify-content: space-between; gap: .75rem; }
-  .constellation-heading h2 { margin-block-end: 0; }
-  .constellation-preview { flex: none; }
-  .connection-preview { display: none; fill: none; stroke: var(--blue); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+  .constellation-preview { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+  .constellation-label { position: absolute; inset-block-start: calc(50% + 19px); }
+  .node-0 .constellation-label { inset-block: auto calc(50% + 19px); }
 
   @media (prefers-reduced-motion: no-preference) {
     .constellation-motion .constellation-note { opacity: 0; pointer-events: none; transition: opacity 350ms var(--ease), visibility 0ms 350ms; }
     .constellation-motion:has(.node-0 :checked) .note-0,
     .constellation-motion:has(.node-1 :checked) .note-1,
     .constellation-motion:has(.node-2 :checked) .note-2 { opacity: 1; pointer-events: auto; transition-delay: 0ms; }
-    .constellation-motion .node-dot { border-width: 2px; transition: border-color 350ms var(--ease); }
+    .constellation-motion .node-dot { transition: border-color 350ms var(--ease); }
     .constellation-motion .node-dot::after { transition: background-color 350ms var(--ease); }
     .constellation-motion .constellation-node > span:last-child { transition: color 350ms var(--ease); }
-    .constellation-motion .connection { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 5; }
-    .constellation-motion .connection-preview { display: inline; transition: stroke-dashoffset 350ms var(--ease), opacity 350ms var(--ease); }
-    .constellation-motion:has(.node-0 :checked) .connection-preview-0,
-    .constellation-motion:has(.node-1 :checked) .connection-preview-1,
-    .constellation-motion:has(.node-2 :checked) .connection-preview-2 { stroke-dashoffset: 0; opacity: 1; }
+    .constellation-motion .connection { transition: stroke 350ms var(--ease), opacity 350ms var(--ease); }
   }
 </style>
