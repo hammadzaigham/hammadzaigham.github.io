@@ -6,7 +6,7 @@ interface Props {
 }
 const { sections } = Astro.props;
 ---
-<nav class="project-toc" aria-label="Project contents">
+<nav class="project-toc" aria-label="Project Contents">
   <ul>{sections.map(([id, label, icon]) => <li>
     <a href={'#' + id}><Icon name={icon} />{label}</a>
   </li>)}</ul>

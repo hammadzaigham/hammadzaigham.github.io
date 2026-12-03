@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL;
 const nodes = [
   { x: 185, y: 25, shortLabel: 'Embodied AI', detail: 'Ground navigation instructions in visual landmarks and relational context.' },
   { x: 52, y: 107, shortLabel: 'Mobility', detail: 'Detect road hazards and route uncertain findings to human review.' },
-  { x: 318, y: 107, shortLabel: 'Trusted systems', detail: 'Study pre-authorization for vehicles approaching wireless charging pads.' },
+  { x: 318, y: 107, shortLabel: 'Trusted Systems', detail: 'Study pre-authorization for vehicles approaching wireless charging pads.' },
 ];
 const interests = candidate.interests.map((interest, index) => {
   const project = caseStudies.find(item => 'case-' + item.id === interest.target)!;
@@ -16,7 +16,7 @@ const interests = candidate.interests.map((interest, index) => {
 ---
 <section class="constellation" aria-labelledby="constellation-title">
   <fieldset class="constellation-map">
-    <legend>Choose a research interest</legend>
+    <legend>Choose a Research Interest</legend>
     <svg viewBox="0 0 370 155" aria-hidden="true">
       <circle cx="185" cy="84" r="49" class="constellation-orbit"/>
       {interests.map(({x,y}, i) => <path class={'connection connection-' + i} d={'M185 84 L' + x + ' ' + y}/>)}
@@ -29,13 +29,13 @@ const interests = candidate.interests.map((interest, index) => {
     </label>)}
   </fieldset>
   <div class="constellation-copy">
-    <h2 id="constellation-title">Research interests</h2>
+    <h2 id="constellation-title">Research Interests</h2>
     <div class="constellation-notes">
       {interests.map((interest, i) => <article class:list={['constellation-note', 'note-' + i]}>
         <h3>{interest.label}</h3>
         <p>{interest.detail}</p>
-        <a class="interest-action" href={base + 'projects/' + interest.project.id + '/'}>{interest.project.title.split(':')[0]} case study <Icon name="arrow-right" size={16} /></a>
-        {interest.paper && <a class="interest-action" href={'#pub-' + interest.paper.id}>Related publication <Icon name="arrow-right" size={16} /></a>}
+        <a class="interest-action" href={base + 'projects/' + interest.project.id + '/'}>{interest.project.title.split(':')[0]} Case Study <Icon name="arrow-right" size={16} /></a>
+        {interest.paper && <a class="interest-action" href={'#pub-' + interest.paper.id}>Related Publication <Icon name="arrow-right" size={16} /></a>}
       </article>)}
     </div>
   </div>

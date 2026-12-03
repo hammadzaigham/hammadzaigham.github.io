@@ -3,12 +3,12 @@ import Icon from './Icon.astro';
 import { benchmarks } from '../data/researchEvidence';
 ---
 <section aria-labelledby="benchmarks-heading" class="project-block">
-  <h2 id="benchmarks-heading">Benchmark results</h2>
+  <h2 id="benchmarks-heading">Benchmark Results</h2>
   <p>Success rate and success weighted by path length (SPL), with episode-level compute-budget compliance. Each bar uses a full 0–100% scale.</p>
   <fieldset class="benchmark-select">
-    <legend>Evaluation setting</legend>
+    <legend>Evaluation Setting</legend>
     <label><input type="radio" name="benchmark" value="trained" checked /><span>Trained R2R</span></label>
-    <label><input type="radio" name="benchmark" value="transfer" /><span>Zero-shot RxR</span></label>
+    <label><input type="radio" name="benchmark" value="transfer" /><span>Zero-Shot RxR</span></label>
   </fieldset>
   <div class="benchmark-grid">
     {benchmarks.map((group,index) => <figure class:list={['benchmark', 'benchmark-' + index]}>

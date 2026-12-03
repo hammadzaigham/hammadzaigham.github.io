@@ -58,7 +58,7 @@ import 'photoswipe/style.css';
               const title = document.createElement('strong');
               const source = document.createElement('a');
               const original = document.createElement('a');
-              original.textContent = 'Original image';
+              original.textContent = 'Original Image';
               const strip = document.createElement('div');
               strip.className = 'figure-picker';
               strip.setAttribute('role', 'group');
@@ -103,7 +103,7 @@ import 'photoswipe/style.css';
           });
           if (document.fullscreenEnabled) pswp.ui?.registerElement({
             name: 'research-fullscreen', order: 8, isButton: true,
-            title: 'Toggle fullscreen', html: document.getElementById('research-fullscreen-icon')?.innerHTML ?? '',
+            title: 'Toggle Fullscreen', html: document.getElementById('research-fullscreen-icon')?.innerHTML ?? '',
             onClick: () => {
               if (document.fullscreenElement === pswp.element) void document.exitFullscreen().catch(() => {});
               else void pswp.element?.requestFullscreen().catch(() => {});

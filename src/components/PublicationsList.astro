@@ -18,15 +18,15 @@ const base = import.meta.env.BASE_URL;
           <p class="pub-authors">{pub.authors.map((author, index) => <>{author.isCandidate ? <strong>{author.name}</strong> : author.name}{index < pub.authors.length - 1 ? ', ' : '.'}</>)}</p>
           <p class="pub-venue-line">{pub.venue}{pub.statusNote && <> · {pub.statusNote}</>}</p>
           <div class="pub-actions-row">
-            {pub.relatedCase && <a class="entry-primary" href={base + 'projects/' + pub.relatedCase.id + '/' + (pub.pillar === 'trustworthy' ? '#taxonomy' : '')}>Explore research <Icon name="arrow-right" size={16} /></a>}
-            {pub.doiUrl && <a href={pub.doiUrl}>View paper <Icon name="arrow-up-right" size={16} /></a>}
+            {pub.relatedCase && <a class="entry-primary" href={base + 'projects/' + pub.relatedCase.id + '/' + (pub.pillar === 'trustworthy' ? '#taxonomy' : '')}>Explore Research <Icon name="arrow-right" size={16} /></a>}
+            {pub.doiUrl && <a href={pub.doiUrl}>View Paper <Icon name="arrow-up-right" size={16} /></a>}
             {pub.bibtex && <button hidden type="button" class="open-bibtex-btn" data-title={pub.title} data-bibtex={pub.bibtex} aria-label={'Open BibTeX for ' + pub.title} aria-haspopup="dialog">BibTeX</button>}
           </div>
         </header>
         <div class="publication-visual">
           {visualByKind[pub.pillar] ? <ResearchImage image={architecture} /> :
             <figure class="taxonomy-preview">
-              <figcaption>EV charging authentication</figcaption>
+              <figcaption>EV Charging Authentication</figcaption>
               <table aria-label="Survey coverage by communication interface and cryptographic family">
                 <thead><tr><th scope="col">Interface</th>{taxonomy.families.map((family,i) => <th scope="col" aria-label={family}>{taxonomy.shortFamilies[i]}</th>)}</tr></thead>
                 <tbody>{taxonomy.interfaces.map((interfaceName,i) => <tr>
@@ -35,8 +35,8 @@ const base = import.meta.env.BASE_URL;
                 </tr>)}</tbody>
               </table>
               <p class="taxonomy-key"><span aria-hidden="true">●</span> Combination represented in the survey</p>
-              <dl><div><dt>Studies classified</dt><dd>{taxonomy.studyCount}</dd></div><div><dt>Taxonomy dimensions</dt><dd>4 × 4</dd></div></dl>
-              <a class="taxonomy-visual-link" href={base + 'projects/dwc-fastauth/#taxonomy'} aria-label="Explore authentication taxonomy"></a>
+              <dl><div><dt>Studies Classified</dt><dd>{taxonomy.studyCount}</dd></div><div><dt>Taxonomy Dimensions</dt><dd>4 × 4</dd></div></dl>
+              <a class="taxonomy-visual-link" href={base + 'projects/dwc-fastauth/#taxonomy'} aria-label="Explore Authentication Taxonomy"></a>
             </figure>}
         </div>
         <div class="publication-copy"><p>{pub.summary}</p>{pub.result && pub.pillar !== 'trustworthy' && <p class="pub-result">{pub.result}</p>}</div>

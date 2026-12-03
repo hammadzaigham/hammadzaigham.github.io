@@ -5,20 +5,27 @@ const interfaces = [['car-front', 'ev-charger'], ['car-front', 'server'], ['ev-c
 const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] as const;
 ---
 <section class="project-block" id="taxonomy" aria-labelledby="taxonomy-title">
-  <h2 id="taxonomy-title">EV charging authentication taxonomy</h2>
-  <p>The survey classified {taxonomy.studyCount} studies along two dimensions: which parties communicate and how they establish trust. Select a family to read what it means.</p>
+  <h2 id="taxonomy-title">EV Charging Authentication Taxonomy</h2>
+  <p>The survey classified {taxonomy.studyCount} studies along two dimensions: which parties communicate and how they establish trust. Read the family definitions below the matrix.</p>
   <table class="taxonomy-table">
-    <caption>Interface × cryptographic family. Every combination is represented in the survey.</caption>
+    <caption>Communication interface by cryptographic family. Every combination is represented in the survey.</caption>
     <thead><tr><th scope="col">Interface</th>{taxonomy.families.map((family, index) => <th scope="col" aria-label={family}>{taxonomy.shortFamilies[index]}</th>)}</tr></thead>
-    <tbody>{taxonomy.interfaces.map((item, row) => <tr><th scope="row">{item}</th>{taxonomy.families.map((family, column) => <td><span aria-hidden="true">●</span><span class="assistive-text">Represented</span><button type="button" hidden data-row={row} data-column={column} aria-label={item + ' · ' + family + ' · represented'} aria-pressed="false">●</button></td>)}</tr>)}</tbody>
+    <tbody>{taxonomy.interfaces.map((item, row) => <tr><th scope="row">{item}</th>{taxonomy.families.map((family, column) => <td><span aria-hidden="true">●</span><span class="assistive-text">Represented</span><button type="button" hidden data-row={row} data-column={column} aria-label={item + ' · ' + family + ' · represented'} aria-pressed="false"><span aria-hidden="true">●</span></button></td>)}</tr>)}</tbody>
   </table>
-  <p class="taxonomy-selection" aria-live="polite" hidden></p>
+  <div class="taxonomy-tools">
+    <button type="button" class="btn-academic taxonomy-replay" hidden>
+      <span class="taxonomy-play-icon"><Icon name="rotate-ccw" size={16} /></span>
+      <span class="taxonomy-stop-icon" hidden><Icon name="square" size={16} /></span>
+      <span class="taxonomy-replay-label">Replay Preview</span>
+    </button>
+    <p class="taxonomy-selection" aria-live="polite" aria-atomic="true" hidden>Select a cell to see how its communication interface and cryptographic family intersect.</p>
+  </div>
   <div class="taxonomy-grid">
-    <div class="taxonomy-interfaces"><h3>Communication interface</h3><ul role="list">{taxonomy.interfaces.map((item, index) => <li>
+    <div class="taxonomy-interfaces"><h3>Communication Interface</h3><ul role="list">{taxonomy.interfaces.map((item, index) => <li>
       <span class="taxonomy-endpoints" aria-hidden="true"><Icon name={interfaces[index][0]} /><Icon name="arrow-left-right" size={16} /><Icon name={interfaces[index][1]} /></span>
       <span>{item.replace(' ↔ ', ' to ')}</span>
     </li>)}</ul></div>
-    <div class="taxonomy-families"><h3>Cryptographic family</h3>{taxonomy.families.map((family,index) => <details><summary><Icon name={families[index]} /><span>{family}</span><Icon name="chevron-down" size={16} /></summary><p>{taxonomy.notes[index]}</p></details>)}</div>
+    <div class="taxonomy-families"><h3>Cryptographic Family</h3>{taxonomy.families.map((family,index) => <details><summary><Icon name={families[index]} /><span>{family}</span><Icon name="chevron-down" size={16} /></summary><p>{taxonomy.notes[index]}</p></details>)}</div>
   </div>
   <p class="research-credit">Classification framework from “Novel Classification of Authentication Schemes in Electric Vehicle Charging,” ISBCom 2026.</p>
 </section>
@@ -26,25 +33,93 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
 <script>
   const table = document.querySelector<HTMLTableElement>('.taxonomy-table');
   const result = document.querySelector<HTMLElement>('.taxonomy-selection');
+  const replay = document.querySelector<HTMLButtonElement>('.taxonomy-replay');
+  const label = replay?.querySelector('.taxonomy-replay-label');
+  const playIcon = replay?.querySelector<HTMLElement>('.taxonomy-play-icon');
+  const stopIcon = replay?.querySelector<HTMLElement>('.taxonomy-stop-icon');
   const definitions = [...document.querySelectorAll('.taxonomy-families details p')];
-  if (table && result) {
+
+  if (table && result && replay && label && playIcon && stopIcon) {
     const buttons = [...table.querySelectorAll<HTMLButtonElement>('button')];
+    const rows = [...table.tBodies[0].rows];
+    const columns = [...(table.tHead?.rows[0].cells ?? [])];
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    let selected: HTMLButtonElement | undefined;
+    let timer: number | undefined;
+    let observer: IntersectionObserver | undefined;
+
+    const highlight = (active?: HTMLButtonElement) => {
+      const row = Number(active?.dataset.row);
+      const column = Number(active?.dataset.column);
+      rows.forEach((tr, index) => tr.classList.toggle('taxonomy-axis', index === row));
+      columns.forEach((heading, index) => heading.classList.toggle('taxonomy-axis', index === column + 1));
+      for (const button of buttons) {
+        button.closest('td')?.classList.toggle('taxonomy-axis', Number(button.dataset.column) === column);
+        button.classList.toggle('taxonomy-highlight', button === active);
+      }
+    };
+
+    const stop = () => {
+      observer?.disconnect();
+      observer = undefined;
+      if (timer === undefined) return;
+      window.clearTimeout(timer);
+      timer = undefined;
+      table.classList.remove('taxonomy-playing');
+      label.textContent = 'Replay Preview';
+      playIcon.hidden = false;
+      stopIcon.hidden = true;
+      highlight(selected);
+    };
+
+    const play = () => {
+      if (preference.matches) return;
+      observer?.disconnect();
+      observer = undefined;
+      table.classList.add('taxonomy-playing');
+      label.textContent = 'Stop Preview';
+      playIcon.hidden = true;
+      stopIcon.hidden = false;
+      let index = 0;
+      const advance = () => {
+        const button = buttons[index++];
+        if (!button) {
+          stop();
+          return;
+        }
+        highlight(button);
+        timer = window.setTimeout(advance, 400);
+      };
+      advance();
+    };
+
+    table.addEventListener('pointerdown', stop);
+    table.addEventListener('focusin', stop);
     for (const button of buttons) {
       button.hidden = false;
       button.addEventListener('click', () => {
-        const row = Number(button.dataset.row);
-        const column = Number(button.dataset.column);
-        for (const [i, tr] of [...table.tBodies[0].rows].entries()) tr.classList.toggle('taxonomy-axis', i === row);
-        for (const [i, cell] of [...(table.tHead?.rows[0].cells ?? [])].entries()) cell.classList.toggle('taxonomy-axis', i === column + 1);
-        for (const candidate of buttons) {
-          candidate.setAttribute('aria-pressed', String(candidate === button));
-          candidate.closest('td')?.classList.toggle('taxonomy-axis', Number(candidate.dataset.column) === column);
-        }
-        result.hidden = false;
-        result.textContent = (button.getAttribute('aria-label') ?? '') + '. ' + (definitions[column]?.textContent ?? '');
+        stop();
+        selected = button;
+        highlight(button);
+        buttons.forEach(candidate => candidate.setAttribute('aria-pressed', String(candidate === button)));
+        result.textContent = (button.getAttribute('aria-label') ?? '') + '. ' + (definitions[Number(button.dataset.column)]?.textContent ?? '');
       });
     }
+
     table.classList.add('taxonomy-interactive');
-    table.querySelector('caption')?.append(' Select a dot to highlight its interface and cryptographic family.');
+    result.hidden = false;
+    replay.hidden = preference.matches;
+    replay.addEventListener('click', () => timer === undefined ? play() : stop());
+    preference.addEventListener('change', () => {
+      if (preference.matches) stop();
+      replay.hidden = preference.matches;
+    });
+
+    if (!preference.matches && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(entries => {
+        if (observer && entries.some(entry => entry.isIntersecting)) play();
+      }, { threshold: .6 });
+      observer.observe(table);
+    }
   }
 </script>

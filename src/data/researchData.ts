@@ -42,9 +42,9 @@ export const RESEARCH_DATA = {
     researchRole: 'Undergraduate researcher · SPEN Lab',
     agenda: 'I study how intelligent systems perceive, navigate, and operate securely in the physical world, from vision–language navigation and 3D perception to EV charging authentication.',
     interests: [
-      { label: 'Embodied AI & 3D perception', target: 'case-dygrav' },
-      { label: 'Intelligent mobility', target: 'case-roadwatch' },
-      { label: 'Trusted systems', target: 'case-dwc-fastauth' },
+      { label: 'Embodied AI & 3D Perception', target: 'case-dygrav' },
+      { label: 'Intelligent Mobility', target: 'case-roadwatch' },
+      { label: 'Trusted Systems', target: 'case-dwc-fastauth' },
     ],
     email: 'hammad.ahmed@usm.edu',
     phone: '(601) 210-9855',
@@ -99,15 +99,15 @@ export const RESEARCH_DATA = {
   caseStudies: [
     {
       id: 'roadwatch',
-      title: 'RoadWatch: roadway hazard triage',
+      title: 'RoadWatch: Roadway Hazard Triage',
       role: 'Backend & UI Lead',
       period: 'Sep 2026 – Present',
       pillar: 'perception',
       summary: 'An AI roadway-inspection pipeline that combines pothole and crack detection with road segmentation. Uncertain detections go to human review. Perspective geometry and temporal deduplication reduce off-road and repeated reports.',
       verifiedMetrics: [
-        { label: 'Frames evaluated', value: '19,784' },
-        { label: 'Off-road detections filtered', value: '162' },
-        { label: 'Verified hazards', value: '18' }
+        { label: 'Frames Evaluated', value: '19,784' },
+        { label: 'Off-Road Detections Filtered', value: '162' },
+        { label: 'Verified Hazards', value: '18' }
       ],
       technicalHighlights: [
         'Fine-tuned YOLOv8s on 5,700+ training images with 9,600+ bounding-box annotations. Combined detection with INT8 SegFormer-B0 road segmentation in ONNX.',
@@ -123,15 +123,15 @@ export const RESEARCH_DATA = {
     },
     {
       id: 'dygrav',
-      title: 'DyGRAV: language-grounded navigation',
+      title: 'DyGRAV: Language-Grounded Navigation',
       role: 'Co-author & Research Assistant',
       period: 'Oct 2024 – Present',
       pillar: 'reasoning',
       summary: 'Research on connecting language instructions to visual landmarks and topological navigation graphs. I worked on training and evaluation, ablation studies, baseline comparisons, and the figures and tables used to communicate results.',
       verifiedMetrics: [
-        { label: 'R2R val_unseen success', value: '80.28%' },
+        { label: 'R2R val_unseen Success', value: '80.28%' },
         { label: 'R2R val_unseen SPL', value: '76.41%' },
-        { label: 'SPL gain over GOAT', value: '+8.28 pp' }
+        { label: 'SPL Gain over GOAT', value: '+8.28 pp' }
       ],
       technicalHighlights: [
         'Adapted and debugged vision–language navigation training and evaluation code. Conducted R2R training, ablation studies, and hyperparameter tuning.',
@@ -141,11 +141,11 @@ export const RESEARCH_DATA = {
       ],
       affiliation: 'SPEN Lab, USM',
       status: 'Published research',
-      artifacts: [{ label: 'Read paper', url: 'https://doi.org/10.3390/info17101030', type: 'paper' }]
+      artifacts: [{ label: 'Read Paper', url: 'https://doi.org/10.3390/info17101030', type: 'paper' }]
     },
     {
       id: 'preysense',
-      title: 'PreySense: Acer hardware controls',
+      title: 'PreySense: Acer Hardware Controls',
       role: 'Creator & Lead Developer',
       period: '2026 – Present',
       pillar: 'trustworthy',
@@ -167,13 +167,13 @@ export const RESEARCH_DATA = {
     },
     {
       id: 'dwc-fastauth',
-      title: 'DWC-FastAuth: charging authentication',
+      title: 'DWC-FastAuth: Charging Authentication',
       role: 'Undergraduate Co-investigator',
       period: 'Summer 2026 – Present',
       pillar: 'trustworthy',
       summary: 'Ongoing work on RSU-assisted authentication for dynamic wireless EV charging. The proposed design uses pre-authorization and short-lived pad keys to address authentication latency and compromised-pad threats.',
       verifiedMetrics: [
-        { label: 'Research stage', value: 'Protocol design' },
+        { label: 'Research Stage', value: 'Protocol design' },
         { label: 'Approach', value: 'RSU-assisted' },
         { label: 'Focus', value: 'Low latency' }
       ],
@@ -185,11 +185,11 @@ export const RESEARCH_DATA = {
       ],
       affiliation: 'SPEN Lab, USM',
       status: 'Ongoing research',
-      artifacts: [{ label: 'Related accepted survey', url: '#pub-ev-auth-2026', type: 'paper' }]
+      artifacts: [{ label: 'Related Accepted Survey', url: '#pub-ev-auth-2026', type: 'paper' }]
     },
     {
       id: 'legalbhai',
-      title: 'LegalBhai: legal case management',
+      title: 'LegalBhai: Legal Case Management',
       role: 'Full-Stack Developer',
       period: '2026',
       pillar: 'trustworthy',
@@ -212,8 +212,8 @@ export const RESEARCH_DATA = {
       advisor: 'Dr. Ahmed Sherif',
       period: 'Oct 2024 – Present',
       topics: [
-        { title: 'Vision–language navigation', bullets: ['Adapted training and evaluation code, ran R2R experiments and ablations, and compared published baselines for DyGRAV.', 'Analyzed results and developed manuscript figures, performance plots, and comparative tables.', 'Revised the manuscript in response to peer-review feedback, addressing reviewer concerns, clarifying technical methodology, and improving the presentation of experimental findings.'] },
-        { title: 'EV charging authentication & security', bullets: ['Co-designing an RSU-assisted protocol for dynamic wireless charging.', 'Co-developed a 4 × 4 taxonomy of 53 studies and examined security gaps in existing authentication approaches.'] }
+        { title: 'Vision–Language Navigation', bullets: ['Adapted training and evaluation code, ran R2R experiments and ablations, and compared published baselines for DyGRAV.', 'Analyzed results and developed manuscript figures, performance plots, and comparative tables.', 'Revised the manuscript in response to peer-review feedback, addressing reviewer concerns, clarifying technical methodology, and improving the presentation of experimental findings.'] },
+        { title: 'EV Charging Authentication & Security', bullets: ['Co-designing an RSU-assisted protocol for dynamic wireless charging.', 'Co-developed a 4 × 4 taxonomy of 53 studies and examined security gaps in existing authentication approaches.'] }
       ]
     },
     {
@@ -221,14 +221,14 @@ export const RESEARCH_DATA = {
       location: 'Research-methods program',
       role: 'Program participant',
       period: 'Summer 2026',
-      topics: [{ title: 'Research methods & proposal development', bullets: ['Completed mentored research-methods training and co-developed and presented a research proposal on low-latency authentication for dynamic wireless EV charging.'] }]
+      topics: [{ title: 'Research Methods & Proposal Development', bullets: ['Completed mentored research-methods training and co-developed and presented a research proposal on low-latency authentication for dynamic wireless EV charging.'] }]
     },
     {
       organization: 'BitStorm Solutions',
       location: 'Gujranwala, Pakistan',
       role: 'Full Stack Developer',
       period: 'May 2023 – Dec 2023',
-      topics: [{ title: 'Application & API development', bullets: ['Developed React Native applications and MongoDB-backed services. Implemented APIs and optimized database queries.'] }]
+      topics: [{ title: 'Application & API Development', bullets: ['Developed React Native applications and MongoDB-backed services. Implemented APIs and optimized database queries.'] }]
     }
   ],
   honors: [

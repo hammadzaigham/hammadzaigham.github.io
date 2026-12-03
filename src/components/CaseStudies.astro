@@ -13,14 +13,14 @@ const images: Record<string, typeof architecture[]> = {
 ---
 <section class="case-studies-section" id="case-studies" aria-labelledby="projects-title">
   <div class="atlas-container">
-    <div class="section-header"><h2 id="projects-title">Research &amp; engineering</h2></div>
+    <div class="section-header"><h2 id="projects-title">Research &amp; Engineering</h2></div>
     <div class="case-studies-grid">
       {caseStudies.map(project => <article class:list={['case-card', { featured: Boolean(images[project.id]), concise: !project.featured && !images[project.id] }]} id={'case-' + project.id}>
         <header class="case-meta">
           <p class="eyebrow">{project.affiliation} · {project.status}</p>
           <h3>{project.title}</h3>
           <p class="case-role">{project.role} · {project.period}</p>
-          <div class="case-actions"><a class="entry-primary" href={base + 'projects/' + project.id + '/'} aria-label={'Explore project: ' + project.title}>Explore project <Icon name="arrow-right" size={16} /></a></div>
+          <div class="case-actions"><a class="entry-primary" href={base + 'projects/' + project.id + '/'} aria-label={'Explore Project: ' + project.title}>Explore Project <Icon name="arrow-right" size={16} /></a></div>
         </header>
         {images[project.id] && <a class:list={['project-cover', project.id]} href={base + 'projects/' + project.id + '/'} tabindex="-1" aria-hidden="true">{images[project.id].map(image => <ThemeImage image={image} decorative />)}</a>}
         <div class="case-copy">

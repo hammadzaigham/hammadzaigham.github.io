@@ -65,7 +65,7 @@ test('project pages retain evidence, attribution, and static fallbacks', () => {
   assert.match(dygrav, /dygrav-architecture\.webp/);
   assert.match(dygrav, /dygrav-case\.webp/);
   assert.match(dygrav, /CC BY 4\.0/);
-  assert.match(dygrav, /R2R → RxR validation unseen · zero-shot/);
+  assert.match(dygrav, /R2R → RxR Validation Unseen · Zero-Shot/);
   for (const score of ['77.82%', '80.28%', '97.33%', '67.24%', '61.38%', '97.05%']) assert.ok(dygrav.includes(score));
   const ev = htmlByPage.get('projects/dwc-fastauth/index.html');
   assert.equal((ev.match(/<td>/g) ?? []).length, 16);
@@ -93,10 +93,10 @@ test('discovery documents and social metadata describe the same public routes', 
 });
 
 test('interactive routes preserve native controls and correct figure targets', () => {
-  assert.match(homepage, /aria-label="On this page"/);
+  assert.match(homepage, /aria-label="On This Page"/);
   assert.match(homepage, /class="reading-meter"/);
   assert.doesNotMatch(homepage, /reading-percent|data-reading-percent/);
-  assert.match(homepage, /Research &amp; engineering/);
+  assert.match(homepage, /Research &amp; Engineering/);
   for (const image of ['preysense-dashboard', 'preysense-games', 'dygrav-architecture', 'roadwatch-dashboard-light']) {
     assert.ok(homepage.includes('/research/' + image + '.webp'));
   }

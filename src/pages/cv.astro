@@ -6,10 +6,10 @@ import cvSource from '../../CV.tex?raw';
 import { renderCV } from '../lib/render-cv';
 const html = renderCV(cvSource);
 ---
-<Layout title="Hammad Ahmed · Curriculum vitae" description="Hammad Ahmed’s academic CV: education, publications, research, projects, experience, and awards.">
+<Layout title="Hammad Ahmed · Curriculum Vitae" description="Hammad Ahmed’s academic CV: education, publications, research, projects, experience, and awards.">
   <HeaderNav />
   <main id="main-content" tabindex="-1">
-    <div class="cv-toolbar"><a href={import.meta.env.BASE_URL} class="btn-academic"><Icon name="arrow-left" size={16} /> Back to research</a><span>Curriculum vitae</span></div>
-    <article class="cv-page" aria-label="Curriculum vitae" set:html={html} />
+    <div class="cv-toolbar"><a href={import.meta.env.BASE_URL} class="btn-academic"><Icon name="arrow-left" size={16} /> Back to Research</a><span>Curriculum Vitae</span></div>
+    <article class="cv-page" aria-label="Curriculum Vitae" set:html={html} />
   </main>
 </Layout>
