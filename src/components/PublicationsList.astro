@@ -17,8 +17,8 @@ const base = import.meta.env.BASE_URL;
           <p class="pub-authors">{pub.authors.map((author, index) => <>{author.isCandidate ? <strong>{author.name}</strong> : author.name}{index < pub.authors.length - 1 ? ', ' : '.'}</>)}</p>
           <p class="pub-venue-line">{pub.venue}{pub.statusNote && <> · {pub.statusNote}</>}</p>
           <div class="pub-actions-row">
-            {pub.relatedCase && <a class="entry-primary" href={base + 'projects/' + pub.relatedCase.id + '/' + (pub.pillar === 'trustworthy' ? '#taxonomy' : '')}>Explore research <span aria-hidden="true">↗</span></a>}
-            {pub.doiUrl && <a href={pub.doiUrl}>View paper</a>}
+            {pub.relatedCase && <a class="entry-primary" href={base + 'projects/' + pub.relatedCase.id + '/' + (pub.pillar === 'trustworthy' ? '#taxonomy' : '')}>Explore research <span aria-hidden="true">→</span></a>}
+            {pub.doiUrl && <a href={pub.doiUrl}>View paper <span aria-hidden="true">↗</span></a>}
             {pub.bibtex && <button hidden type="button" class="open-bibtex-btn" data-title={pub.title} data-bibtex={pub.bibtex} aria-label={'Open BibTeX for ' + pub.title} aria-haspopup="dialog">BibTeX</button>}
           </div>
         </header>

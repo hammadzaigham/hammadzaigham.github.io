@@ -14,7 +14,7 @@ const images: Record<string, typeof architecture> = { dygrav: architecture, prey
           <p class="eyebrow">{project.affiliation} · {project.status}</p>
           <h3>{project.title}</h3>
           <p class="case-role">{project.role} · {project.period}</p>
-          <div class="case-actions"><a class="entry-primary" href={base + 'projects/' + project.id + '/'} aria-label={'Explore project: ' + project.title}>Explore project <span aria-hidden="true">↗</span></a></div>
+          <div class="case-actions"><a class="entry-primary" href={base + 'projects/' + project.id + '/'} aria-label={'Explore project: ' + project.title}>Explore project <span aria-hidden="true">→</span></a></div>
         </header>
         {images[project.id] && <a class:list={['project-cover', project.id]} href={base + 'projects/' + project.id + '/'} tabindex="-1" aria-hidden="true"><img src={base + 'research/' + (project.id === 'dygrav' ? 'dygrav-architecture-preview.webp' : images[project.id].file)} width={images[project.id].width} height={images[project.id].height} alt="" loading="lazy" /></a>}
         <div class="case-copy">
