@@ -18,7 +18,11 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       <span class="taxonomy-stop-icon" hidden><Icon name="square" size={16} /></span>
       <span class="taxonomy-replay-label">Replay Preview</span>
     </button>
-    <p class="taxonomy-selection" aria-live="polite" aria-atomic="true" hidden>Select a cell to see how its communication interface and cryptographic family intersect.</p>
+    <div class="taxonomy-selection">
+      <h3>{taxonomy.interfaces[0]} · {taxonomy.families[0]}</h3>
+      <p>{taxonomy.notes[0]}</p>
+    </div>
+    <span class="assistive-text" role="status"></span>
   </div>
   <div class="taxonomy-grid">
     <div class="taxonomy-interfaces"><h3>Communication Interface</h3><ul role="list">{taxonomy.interfaces.map((item, index) => <li>
@@ -32,31 +36,38 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
 
 <script>
   const table = document.querySelector<HTMLTableElement>('.taxonomy-table');
-  const result = document.querySelector<HTMLElement>('.taxonomy-selection');
+  const heading = document.querySelector('.taxonomy-selection h3');
+  const description = document.querySelector('.taxonomy-selection p');
+  const status = document.querySelector('.taxonomy-tools [role="status"]');
   const replay = document.querySelector<HTMLButtonElement>('.taxonomy-replay');
   const label = replay?.querySelector('.taxonomy-replay-label');
   const playIcon = replay?.querySelector<HTMLElement>('.taxonomy-play-icon');
   const stopIcon = replay?.querySelector<HTMLElement>('.taxonomy-stop-icon');
   const definitions = [...document.querySelectorAll('.taxonomy-families details p')];
 
-  if (table && result && replay && label && playIcon && stopIcon) {
+  if (table && heading && description && status && replay && label && playIcon && stopIcon) {
     const buttons = [...table.querySelectorAll<HTMLButtonElement>('button')];
     const rows = [...table.tBodies[0].rows];
     const columns = [...(table.tHead?.rows[0].cells ?? [])];
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
-    let selected: HTMLButtonElement | undefined;
     let timer: number | undefined;
     let observer: IntersectionObserver | undefined;
 
-    const highlight = (active?: HTMLButtonElement) => {
-      const row = Number(active?.dataset.row);
-      const column = Number(active?.dataset.column);
+    const select = (active: HTMLButtonElement, announce = false) => {
+      const row = Number(active.dataset.row);
+      const column = Number(active.dataset.column);
       rows.forEach((tr, index) => tr.classList.toggle('taxonomy-axis', index === row));
       columns.forEach((heading, index) => heading.classList.toggle('taxonomy-axis', index === column + 1));
       for (const button of buttons) {
         button.closest('td')?.classList.toggle('taxonomy-axis', Number(button.dataset.column) === column);
         button.classList.toggle('taxonomy-highlight', button === active);
+        button.setAttribute('aria-pressed', String(button === active));
       }
+      const title = rows[row].cells[0].textContent + ' · ' + columns[column + 1].getAttribute('aria-label');
+      const note = definitions[column].textContent ?? '';
+      heading.textContent = title;
+      description.textContent = note;
+      if (announce) status.textContent = title + '. ' + note;
     };
 
     const stop = () => {
@@ -69,7 +80,6 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       label.textContent = 'Replay Preview';
       playIcon.hidden = false;
       stopIcon.hidden = true;
-      highlight(selected);
     };
 
     const play = () => {
@@ -87,8 +97,8 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
           stop();
           return;
         }
-        highlight(button);
-        timer = window.setTimeout(advance, 400);
+        select(button);
+        timer = window.setTimeout(advance, 2000);
       };
       advance();
     };
@@ -99,15 +109,12 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       button.hidden = false;
       button.addEventListener('click', () => {
         stop();
-        selected = button;
-        highlight(button);
-        buttons.forEach(candidate => candidate.setAttribute('aria-pressed', String(candidate === button)));
-        result.textContent = (button.getAttribute('aria-label') ?? '') + '. ' + (definitions[Number(button.dataset.column)]?.textContent ?? '');
+        select(button, true);
       });
     }
 
     table.classList.add('taxonomy-interactive');
-    result.hidden = false;
+    select(buttons[0]);
     replay.hidden = preference.matches;
     replay.addEventListener('click', () => timer === undefined ? play() : stop());
     preference.addEventListener('change', () => {
