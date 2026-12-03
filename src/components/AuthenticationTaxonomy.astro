@@ -8,11 +8,38 @@ const columnLabels = ['Cert. / hardware', 'Tokens / keys', 'Signatures', 'Anon. 
   <table class="taxonomy-table">
     <caption>Interface × cryptographic family. Every combination is represented in the survey.</caption>
     <thead><tr><th scope="col">Interface</th>{taxonomy.families.map((family, index) => <th scope="col" aria-label={family}>{columnLabels[index]}</th>)}</tr></thead>
-    <tbody>{taxonomy.interfaces.map(item => <tr><th scope="row">{item}</th>{taxonomy.families.map(() => <td><span aria-hidden="true">●</span><span class="assistive-text">Represented</span></td>)}</tr>)}</tbody>
+    <tbody>{taxonomy.interfaces.map((item, row) => <tr><th scope="row">{item}</th>{taxonomy.families.map((family, column) => <td><span aria-hidden="true">●</span><span class="assistive-text">Represented</span><button type="button" hidden data-row={row} data-column={column} aria-label={item + ' · ' + family + ' · represented'} aria-pressed="false">●</button></td>)}</tr>)}</tbody>
   </table>
+  <p class="taxonomy-selection" aria-live="polite" hidden></p>
   <div class="taxonomy-grid">
     <div class="taxonomy-interfaces"><h3>Communication interface</h3><ul>{taxonomy.interfaces.map(item => <li>{item}</li>)}</ul></div>
     <div class="taxonomy-families"><h3>Cryptographic family</h3>{taxonomy.families.map((family,index) => <details><summary>{family}</summary><p>{taxonomy.notes[index]}</p></details>)}</div>
   </div>
   <p class="research-credit">Classification framework from “Novel Classification of Authentication Schemes in Electric Vehicle Charging,” ISBCom 2026.</p>
 </section>
+
+<script>
+  const table = document.querySelector<HTMLTableElement>('.taxonomy-table');
+  const result = document.querySelector<HTMLElement>('.taxonomy-selection');
+  const definitions = [...document.querySelectorAll('.taxonomy-families details p')];
+  if (table && result) {
+    const buttons = [...table.querySelectorAll<HTMLButtonElement>('button')];
+    for (const button of buttons) {
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        const row = Number(button.dataset.row);
+        const column = Number(button.dataset.column);
+        for (const [i, tr] of [...table.tBodies[0].rows].entries()) tr.classList.toggle('taxonomy-axis', i === row);
+        for (const [i, cell] of [...(table.tHead?.rows[0].cells ?? [])].entries()) cell.classList.toggle('taxonomy-axis', i === column + 1);
+        for (const candidate of buttons) {
+          candidate.setAttribute('aria-pressed', String(candidate === button));
+          candidate.closest('td')?.classList.toggle('taxonomy-axis', Number(candidate.dataset.column) === column);
+        }
+        result.hidden = false;
+        result.textContent = (button.getAttribute('aria-label') ?? '') + '. ' + (definitions[column]?.textContent ?? '');
+      });
+    }
+    table.classList.add('taxonomy-interactive');
+    table.querySelector('caption')?.append(' Select a dot to highlight its interface and cryptographic family.');
+  }
+</script>

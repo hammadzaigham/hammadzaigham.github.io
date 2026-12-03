@@ -1,0 +1,50 @@
+---
+interface Props {
+  system: { title: string; caption: string; stages: { name: string; description: string }[] };
+}
+const { system } = Astro.props;
+---
+<section class="project-block walkthrough" id="walkthrough" aria-labelledby="system-title">
+  <h2 id="system-title">{system.title}</h2>
+  <p>{system.caption}</p>
+  <div class="walkthrough-layout">
+    <nav class="walkthrough-map" aria-label="Methodology stages">
+      <ol>{system.stages.map((stage, index) => <li><a href={'#stage-' + (index + 1)}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{stage.name}</a></li>)}</ol>
+    </nav>
+    <ol class="walkthrough-steps">
+      {system.stages.map((stage,index) => <li id={'stage-' + (index + 1)}>
+        <h3>{stage.name}</h3><p>{stage.description}</p>
+      </li>)}
+    </ol>
+  </div>
+</section>
+<script>
+  const walkthrough = document.querySelector('.walkthrough');
+  if (walkthrough) {
+    const steps = [...walkthrough.querySelectorAll('.walkthrough-steps li')];
+    const links = [...walkthrough.querySelectorAll<HTMLAnchorElement>('.walkthrough-map a')];
+    let pending = false;
+    let active = -1;
+    const update = () => {
+      pending = false;
+      const marker = (parseFloat(getComputedStyle(steps[0]).scrollMarginTop) || 0) + 8;
+      const index = Math.max(0, steps.findLastIndex(step => step.getBoundingClientRect().top <= marker));
+      if (index === active) return;
+      active = index;
+      links.forEach((link, i) => {
+        if (i === index) link.setAttribute('aria-current', 'step');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const schedule = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('pageshow', schedule);
+    window.addEventListener('hashchange', schedule);
+    update();
+  }
+</script>

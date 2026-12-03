@@ -6,7 +6,7 @@ const { image, preview } = Astro.props;
 const url = import.meta.env.BASE_URL + 'research/' + image.file;
 ---
 <figure class="evidence-image">
-  <a class="figure-link" href={url} data-figure={image.title} aria-label={'Enlarge ' + image.title}>
+  <a class="figure-link" href={url} data-figure={image.title} data-width={image.width} data-height={image.height} data-source={image.source} data-credit={image.credit} data-thumb={import.meta.env.BASE_URL + 'research/thumbs/' + image.file} aria-label={'Enlarge ' + image.title}>
     <img src={preview ? import.meta.env.BASE_URL + 'research/' + preview : url} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
     <span class="figure-expand"><Icon name="maximize" /></span>
   </a>

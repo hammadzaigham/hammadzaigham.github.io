@@ -1,33 +1,104 @@
-<dialog class="figure-dialog" aria-labelledby="figure-dialog-title">
-  <div class="modal-header-row"><h2 id="figure-dialog-title">Research figure</h2><button type="button" class="modal-close-btn" aria-label="Close figure">×</button></div>
-  <div class="figure-stage"></div>
-  <a class="figure-original">Open image at original size</a>
-</dialog>
+---
+import 'photoswipe/style.css';
+---
 <script>
-  const dialog = document.querySelector<HTMLDialogElement>('.figure-dialog');
-  const title = dialog?.querySelector('h2');
-  const stage = dialog?.querySelector('.figure-stage');
-  const original = dialog?.querySelector<HTMLAnchorElement>('.figure-original');
-  if (dialog && title && stage && original && typeof dialog.showModal === 'function') {
-    let opener: HTMLAnchorElement | undefined;
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-figure]')) {
-      link.setAttribute('aria-haspopup', 'dialog');
-      link.addEventListener('click', event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const thumbnail = link.querySelector('img');
-        if (!thumbnail) return;
-        event.preventDefault();
-        opener = link;
-        const image = new Image();
-        image.src = link.href;
-        image.alt = thumbnail.alt;
-        stage.replaceChildren(image);
-        original.href = link.href;
-        title.textContent = link.dataset.figure ?? '';
-        dialog.showModal();
-      });
-    }
-    dialog.querySelector('button')?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => opener?.focus());
-  }
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-figure]')];
+  let opening = false;
+  links.forEach((link, index) => {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', async event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || opening) return;
+      event.preventDefault();
+      opening = true;
+      try {
+        const { default: PhotoSwipe } = await import('photoswipe');
+        const items = links.map(anchor => ({
+          src: anchor.href,
+          width: Number(anchor.dataset.width),
+          height: Number(anchor.dataset.height),
+          alt: anchor.querySelector('img')?.alt,
+          element: anchor,
+        }));
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const pswp = new PhotoSwipe({
+          dataSource: items, index, loop: false, pinchToClose: false, closeOnVerticalDrag: false,
+          paddingFn: viewport => ({ top: 48, bottom: viewport.x < 550 ? 116 : 72, left: 8, right: 8 }),
+          showHideAnimationType: reduced ? 'none' : 'fade',
+        });
+        pswp.on('afterInit', () => {
+          pswp.element?.setAttribute('aria-modal', 'true');
+          pswp.element?.setAttribute('aria-label', 'Research figure explorer');
+          pswp.element?.addEventListener('keydown', event => {
+            if (event.key !== 'Tab') return;
+            const controls = [...(pswp.element?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') ?? [])]
+              .filter(control => control.tabIndex >= 0 && control.getClientRects().length > 0 && getComputedStyle(control).visibility !== 'hidden');
+            if (!controls.length) return;
+            const first = controls[0];
+            const last = controls.at(-1);
+            if (event.shiftKey && (document.activeElement === first || document.activeElement === pswp.element)) {
+              event.preventDefault();
+              last?.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          });
+        });
+        pswp.on('openingAnimationEnd', () => {
+          pswp.element?.querySelector<HTMLButtonElement>('.pswp__button--close')?.focus();
+        });
+        pswp.on('uiRegister', () => {
+          pswp.ui?.registerElement({
+            name: 'research-caption', order: 9, appendTo: 'root',
+            onInit: element => {
+              const title = document.createElement('strong');
+              const source = document.createElement('a');
+              const original = document.createElement('a');
+              original.textContent = 'Original image';
+              const strip = document.createElement('div');
+              strip.className = 'figure-picker';
+              strip.setAttribute('role', 'group');
+              strip.setAttribute('aria-label', 'Figures');
+              const buttons = links.length > 1 ? links.map((anchor, slide) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                const thumbnail = document.createElement('img');
+                thumbnail.src = anchor.dataset.thumb ?? anchor.href;
+                thumbnail.alt = '';
+                button.append(thumbnail);
+                button.setAttribute('aria-label', anchor.dataset.figure ?? 'Figure ' + (slide + 1));
+                button.addEventListener('click', () => pswp.goTo(slide));
+                strip.append(button);
+                return button;
+              }) : [];
+              element.append(title, source, original, strip);
+              const update = () => {
+                const item = links[pswp.currIndex];
+                title.textContent = item.dataset.figure ?? '';
+                source.href = item.dataset.source ?? item.href;
+                source.textContent = item.dataset.credit ?? 'Source';
+                original.href = item.href;
+                buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === pswp.currIndex)));
+              };
+              pswp.on('change', update);
+              update();
+            },
+          });
+          if (document.fullscreenEnabled) pswp.ui?.registerElement({
+            name: 'research-fullscreen', order: 8, isButton: true,
+            title: 'Toggle fullscreen', html: '⛶',
+            onClick: () => {
+              if (document.fullscreenElement === pswp.element) void document.exitFullscreen().catch(() => {});
+              else void pswp.element?.requestFullscreen().catch(() => {});
+            },
+          });
+        });
+        pswp.on('destroy', () => { opening = false; link.focus(); });
+        pswp.init();
+      } catch {
+        opening = false;
+        location.assign(link.href);
+      }
+    });
+  });
 </script>

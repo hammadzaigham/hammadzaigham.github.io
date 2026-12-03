@@ -9,7 +9,7 @@ const images: Record<string, typeof architecture> = { dygrav: architecture, prey
   <div class="atlas-container">
     <div class="section-header"><h2 id="projects-title">Selected projects</h2></div>
     <div class="case-studies-grid">
-      {caseStudies.map(project => <article class:list={['case-card', { featured: project.featured, concise: !project.featured && !images[project.id] }]} id={'case-' + project.id}>
+      {caseStudies.map(project => <article class:list={['case-card', { featured: Boolean(images[project.id]), concise: !project.featured && !images[project.id] }]} id={'case-' + project.id}>
         {images[project.id] && <a class:list={['project-cover', project.id]} href={base + 'projects/' + project.id + '/'} tabindex="-1" aria-hidden="true"><img src={base + 'research/' + (project.id === 'dygrav' ? 'dygrav-architecture-preview.webp' : images[project.id].file)} width={images[project.id].width} height={images[project.id].height} alt="" loading="lazy" /></a>}
         <div class="case-copy">
           <p class="eyebrow">{project.affiliation} · {project.status}</p>

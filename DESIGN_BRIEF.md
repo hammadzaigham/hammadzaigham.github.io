@@ -6,6 +6,8 @@ Faculty and collaborators should see Hammad Ahmed’s affiliation, research agen
 
 The second pass uses a research gallery. A broad portrait and a neutral introduction share the hero, followed by bibliographic entries alongside real figures. The project gallery leads with the RoadWatch dashboard and gives DyGRAV, PreySense, DWC-FastAuth, and LegalBhai dedicated reading pages. Mobile keeps portrait and identity adjacent, then stacks the explanatory text, figures, and project links. The alternative broadsheet layout retained the text-heavy hierarchy of the first pass.
 
+The interactive branch uses a compact SVG research constellation, native section links, and a reading rail when the viewport has enough outer margin. On narrow screens the header provides the reading bar. Published evidence stays primary; methodology walkthroughs highlight a textual stage map beside readable content and stack on mobile. See [interaction references](INTERACTION_REFERENCES.md).
+
 ## Design system
 
 White paper (#fff) with an off-white hero (#f8f7f4), charcoal ink (#24282b), and academic blue (#1558a0). Dark mode uses neutral backgrounds (#141414), section surfaces (#1b1b1b), raised surfaces (#242424), borders (#383838), and text (#eeeeee and #ababab). Pale blue (#a5ccff) identifies links and research accents. The tighter neutral treatment was chosen after comparing browser captures against the prior slate hero. Shared semantic tokens cover navigation, controls, figures, publications, cards, and the CV. Palatino-family display and spacious system sans use local fonts. Keep transitions short, with static equivalents for reduced motion.
@@ -14,6 +16,6 @@ White paper (#fff) with an off-white hero (#f8f7f4), charcoal ink (#24282b), and
 
 Use static Astro pages at the configured base, /cv/, and /projects/[id]/. Render the public CV at build time with the restricted TeX renderer. Keep complete private CV files and restricted manuscript material outside the repository. Evidence must distinguish publication settings, project screenshots, and conceptual diagrams. See [research asset credits](RESEARCH_ASSETS.md) for figures, sources, and use conditions.
 
-Native links provide image and project access. Native dialogs enhance figure inspection. Light mode is the default. The single sun/moon button stores an explicit visitor choice. The production build includes a base-aware sitemap, robots links, and a local share card using the existing portrait. Validate at 375, 390, 768, 1024, 1440, and 1920 px, including keyboard, reduced-motion, no-JavaScript, print, and base-path checks.
+Native links provide image and project access. The figure explorer enhances original image links with a lazy PhotoSwipe gallery. Light mode is the default. The single sun/moon button stores an explicit visitor choice. The production build includes a base-aware sitemap, robots links, and a local share card using the existing portrait. Validate at 375, 390, 768, 1024, 1440, and 1920 px, including keyboard, reduced-motion, no-JavaScript, print, and base-path checks.
 
 See [Astro static paths](https://docs.astro.build/en/reference/routing-reference/#getstaticpaths), [the native dialog](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog), and the [Lucide license](https://lucide.dev/license).

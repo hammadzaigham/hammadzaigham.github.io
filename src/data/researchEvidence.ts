@@ -72,11 +72,23 @@ export const roadwatchImages: ResearchImage[] = [
 export const projectSystems = {
   dygrav: {
     title: 'Inside the architecture',
-    caption: 'Explore how DyGRAV decides when specialist reasoning is worth its compute cost.',
+    caption: 'Conceptual reading guide to the published architecture. The budget-aware gate can bypass the specialist modules.',
     stages: [
       { name: 'Navigation backbone', description: 'The backbone combines the current view, instruction, and pose to propose the next action.' },
       { name: 'Budget-aware gate', description: 'The gate weighs grounding uncertainty and the remaining budget to decide whether to invoke an expert.' },
-      { name: 'Expert modules', description: 'Contextual querying scores candidate regions. A scene graph tracks instruction-relevant objects and relations.' },
+      { name: 'Expert modules', description: 'When invoked, contextual querying scores candidate regions and a scene graph tracks instruction-relevant objects and relations.' },
+      { name: 'Action selection', description: 'The policy chooses the next navigation action using the available grounding and relational context.' },
+    ],
+  },
+  roadwatch: {
+    title: 'From detection to reporting',
+    caption: 'Workflow of the roadway inspection prototype.',
+    stages: [
+      { name: 'Detect defects', description: 'YOLOv8s proposes pothole and crack detections in dashcam frames.' },
+      { name: 'Segment the roadway', description: 'The quantized SegFormer-B0 model provides the road mask against which detections are assessed.' },
+      { name: 'Filter candidates', description: 'Spatial gating and temporal deduplication suppress off-road detections and repeat reports.' },
+      { name: 'Review uncertain cases', description: 'The inspector reviews candidate evidence and assigns a decision and severity in the dashboard.' },
+      { name: 'Map reports', description: 'The prototype surfaces GPS-linked hazard records on its map.' },
     ],
   },
   preysense: {

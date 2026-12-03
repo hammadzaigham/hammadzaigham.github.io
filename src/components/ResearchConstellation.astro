@@ -1,0 +1,41 @@
+---
+import { RESEARCH_DATA } from '../data/researchData';
+const { candidate, caseStudies, publications } = RESEARCH_DATA;
+const base = import.meta.env.BASE_URL;
+const nodes = [
+  { x: 185, y: 25, shortLabel: 'Embodied AI', detail: 'Ground navigation instructions in visual landmarks and relational context.' },
+  { x: 52, y: 107, shortLabel: 'Mobility', detail: 'Detect road hazards and route uncertain findings to human review.' },
+  { x: 318, y: 107, shortLabel: 'Trusted systems', detail: 'Study pre-authorization for vehicles approaching wireless charging pads.' },
+];
+const interests = candidate.interests.map((interest, index) => {
+  const project = caseStudies.find(item => 'case-' + item.id === interest.target)!;
+  const paper = publications.find(item => item.relatedCase?.id === project.id);
+  return { ...interest, project, paper, ...nodes[index] };
+});
+---
+<section class="constellation" aria-labelledby="constellation-title">
+  <fieldset class="constellation-map">
+    <legend>Choose a research interest</legend>
+    <svg viewBox="0 0 370 155" aria-hidden="true">
+      <circle cx="185" cy="84" r="49" class="constellation-orbit"/>
+      {interests.map(({x,y}, i) => <path class={'connection connection-' + i} d={'M185 84 L' + x + ' ' + y}/>)}
+      <circle cx="185" cy="84" r="8" class="constellation-core"/>
+    </svg>
+    {interests.map((interest,i) => <label class={'constellation-node node-' + i} style={'--x:' + interest.x / 3.7 + '%;--y:' + interest.y / 1.55 + '%'}>
+      <input type="radio" name="research-pillar" value={i} checked={i === 0}/>
+      <span class="node-dot" aria-hidden="true"></span>
+      <span>{interest.shortLabel}</span>
+    </label>)}
+  </fieldset>
+  <div class="constellation-copy">
+    <h2 id="constellation-title">Research interests</h2>
+    <div class="constellation-notes">
+      {interests.map((interest, i) => <article class:list={['constellation-note', 'note-' + i]}>
+        <h3>{interest.label}</h3>
+        <p>{interest.detail}</p>
+        <a href={base + 'projects/' + interest.project.id + '/'}>{interest.project.title.split(':')[0]} case study</a>
+        {interest.paper && <a href={'#pub-' + interest.paper.id}>Related publication</a>}
+      </article>)}
+    </div>
+  </div>
+</section>

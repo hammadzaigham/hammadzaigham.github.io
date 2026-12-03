@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import test from 'node:test';
 
-const root = fileURLToPath(new URL('../dist/', import.meta.url));
+const root = process.env.TEST_DIST_DIR ?? fileURLToPath(new URL('../dist/', import.meta.url));
 const projects = ['roadwatch', 'dygrav', 'preysense', 'dwc-fastauth', 'legalbhai'];
 const pages = ['index.html', 'cv/index.html', ...projects.map(id => 'projects/' + id + '/index.html')];
 const htmlByPage = new Map(pages.map(page => [page, readFileSync(path.join(root, page), 'utf8')]));
@@ -88,4 +88,20 @@ test('discovery documents and social metadata describe the same public routes', 
     assert.match(html, /name="twitter:card" content="summary_large_image"/);
   }
   assert.match(homepage, /"@type":"ProfilePage"/);
+});
+
+test('interactive routes preserve native controls and correct figure targets', () => {
+  assert.match(homepage, /aria-label="On this page"/);
+  assert.equal((homepage.match(/name="research-pillar"/g) ?? []).length, 3);
+  for (const project of ['roadwatch', 'dygrav', 'preysense', 'dwc-fastauth']) {
+    const html = htmlByPage.get('projects/' + project + '/index.html');
+    assert.match(html, /id="walkthrough"/);
+    assert.match(html, /href="#stage-1"/);
+  }
+  const dygrav = htmlByPage.get('projects/dygrav/index.html');
+  assert.match(dygrav, /name="benchmark" value="trained"/);
+  assert.match(dygrav, /name="benchmark" value="transfer"/);
+  assert.match(dygrav, /Gain \(pp\)/);
+  assert.match(dygrav, /data-thumb="[^"]*\/research\/thumbs\/dygrav-architecture\.webp"/);
+  assert.ok(existsSync(path.join(root, 'research/thumbs/dygrav-architecture.webp')));
 });
