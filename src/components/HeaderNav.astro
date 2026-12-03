@@ -7,7 +7,7 @@ const isCV = Astro.url.pathname.replace(/\/$/, '').endsWith('/cv');
 const isHome = Astro.url.pathname === base;
 const links = [['publications', 'Publications'], ['case-studies', 'Projects'], ['experience', 'Experience'], ['honors', 'Honors']];
 ---
-<header class="site-nav">
+<header class:list={['site-nav', { 'site-nav-home': isHome }]}>
   <div class="atlas-container nav-inner">
     <a href={base} class="nav-brand">{candidate.name}</a>
     <nav aria-label="Main navigation">
@@ -21,7 +21,6 @@ const links = [['publications', 'Publications'], ['case-studies', 'Projects'], [
 </header>
 {isHome && <nav class="reading-rail" aria-label="On this page">
   <ol>{[['identity','Introduction'], ...links].map(([id,label]) => <li><a href={'#' + id}>{label}</a></li>)}</ol>
-  <div class="reading-percent" aria-hidden="true"><span>Reading progress</span><span data-reading-percent>0%</span></div>
 </nav>}
 
 <script>
@@ -31,7 +30,6 @@ const links = [['publications', 'Publications'], ['case-studies', 'Projects'], [
     const anchors = [...rail.querySelectorAll<HTMLAnchorElement>('a')];
     const headerLinks = [...header.querySelectorAll<HTMLAnchorElement>('.nav-links a')];
     const sections = anchors.map(link => document.getElementById(link.hash.slice(1)));
-    const label = rail.querySelector('[data-reading-percent]');
     const meter = header.querySelector<HTMLElement>('.reading-meter');
     let pending = false;
     let previous = -1;
@@ -39,8 +37,10 @@ const links = [['publications', 'Publications'], ['case-studies', 'Projects'], [
       pending = false;
       const max = document.documentElement.scrollHeight - innerHeight;
       const progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      meter?.style.setProperty('--reading', String(progress));
+      const atBottom = max > 0 && scrollY >= max - 2;
       const marker = Math.max(28, header.getBoundingClientRect().bottom + 35);
-      const current = progress >= .995 ? anchors.length - 1
+      const current = atBottom ? anchors.length - 1
         : Math.max(0, sections.findLastIndex(section => section && section.getBoundingClientRect().top <= marker));
       if (current !== previous) {
         previous = current;
@@ -49,9 +49,6 @@ const links = [['publications', 'Publications'], ['case-studies', 'Projects'], [
           else link.removeAttribute('aria-current');
         }
       }
-      rail.setAttribute('style', '--reading:' + progress);
-      meter?.style.setProperty('--reading', String(progress));
-      if (label) label.textContent = Math.round(progress * 100) + '%';
     };
     const schedule = () => {
       if (pending) return;

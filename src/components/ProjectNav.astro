@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import type { ComponentProps } from 'astro/types';
+interface Props {
+  sections: readonly (readonly [id: string, label: string, icon: ComponentProps<typeof Icon>['name']])[];
+}
+const { sections } = Astro.props;
+---
+<nav class="project-toc" aria-label="Project contents">
+  <ul>{sections.map(([id, label, icon]) => <li>
+    <a href={'#' + id}><Icon name={icon} />{label}</a>
+  </li>)}</ul>
+</nav>
+<script>
+  const nav = document.querySelector('.project-toc');
+  const header = document.querySelector('.site-nav');
+  if (nav && header) {
+    const sections = [...nav.querySelectorAll<HTMLAnchorElement>('a')].flatMap(link => {
+      const target = document.getElementById(link.hash.slice(1));
+      return target ? [{ link, target }] : [];
+    });
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const marker = header.getBoundingClientRect().bottom + 40;
+      const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const current = atBottom ? sections.at(-1) : sections.findLast(({ target }) => target.getBoundingClientRect().top <= marker);
+      for (const section of sections) {
+        if (section === current) section.link.setAttribute('aria-current', 'location');
+        else section.link.removeAttribute('aria-current');
+      }
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('hashchange', schedule);
+    window.addEventListener('pageshow', schedule);
+    new ResizeObserver(schedule).observe(document.body);
+    update();
+  }
+</script>

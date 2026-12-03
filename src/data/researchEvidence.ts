@@ -1,4 +1,5 @@
 export interface ResearchImage {
+  dark?: Omit<ResearchImage, 'dark'>;
   file: string;
   width: number;
   height: number;
@@ -59,7 +60,7 @@ export const benchmarks = [
 ];
 
 const roadwatchDemo = 'https://3-141-198-95.sslip.io/';
-export const roadwatchImages: ResearchImage[] = [
+const roadwatchCaptures: ResearchImage[] = [
   { file: 'roadwatch-dashboard-dark.webp', width: 1280, height: 1100, title: 'Hazard triage dashboard',
     alt: 'Dark RoadWatch dashboard with filters, detection confidence, severity, and a grid of rejected, verified, and pending items.' },
   { file: 'roadwatch-review.webp', width: 1280, height: 1049, title: 'Inspector review workspace',
@@ -71,6 +72,13 @@ export const roadwatchImages: ResearchImage[] = [
   { file: 'roadwatch-map-satellite.webp', width: 1280, height: 1000, title: 'Satellite map',
     alt: 'Satellite view of Mississippi with markers for verified and pending hazards.' },
 ].map(image => ({ ...image, source: roadwatchDemo, credit: 'RoadWatch · interface capture' }));
+
+export const roadwatchImages: ResearchImage[] = [
+  { ...roadwatchCaptures[3], dark: roadwatchCaptures[0] },
+  roadwatchCaptures[1],
+  roadwatchCaptures[2],
+  roadwatchCaptures[4],
+];
 
 export const projectSystems = {
   dygrav: {

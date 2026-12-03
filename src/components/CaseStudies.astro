@@ -1,20 +1,19 @@
 ---
 import Icon from "./Icon.astro";
+import ThemeImage from "./ThemeImage.astro";
 import { RESEARCH_DATA } from '../data/researchData';
 import { architecture, appImages, roadwatchImages } from '../data/researchEvidence';
 const { caseStudies } = RESEARCH_DATA;
 const base = import.meta.env.BASE_URL;
-const lightDashboard = roadwatchImages[3];
-const darkDashboard = roadwatchImages[0];
 const images: Record<string, typeof architecture[]> = {
   dygrav: [architecture],
   preysense: [appImages[0], appImages[2]],
-  roadwatch: [lightDashboard],
+  roadwatch: [roadwatchImages[0]],
 };
 ---
 <section class="case-studies-section" id="case-studies" aria-labelledby="projects-title">
   <div class="atlas-container">
-    <div class="section-header"><h2 id="projects-title">Selected projects</h2></div>
+    <div class="section-header"><h2 id="projects-title">Research &amp; engineering</h2></div>
     <div class="case-studies-grid">
       {caseStudies.map(project => <article class:list={['case-card', { featured: Boolean(images[project.id]), concise: !project.featured && !images[project.id] }]} id={'case-' + project.id}>
         <header class="case-meta">
@@ -23,10 +22,7 @@ const images: Record<string, typeof architecture[]> = {
           <p class="case-role">{project.role} · {project.period}</p>
           <div class="case-actions"><a class="entry-primary" href={base + 'projects/' + project.id + '/'} aria-label={'Explore project: ' + project.title}>Explore project <Icon name="arrow-right" size={16} /></a></div>
         </header>
-        {images[project.id] && <a class:list={['project-cover', project.id]} href={base + 'projects/' + project.id + '/'} tabindex="-1" aria-hidden="true">{images[project.id].map(image => <img src={base + 'research/' + image.file}
-          width={image.width} height={image.height} alt="" loading="lazy" decoding="async"
-          data-dark-src={project.id === 'roadwatch' ? base + 'research/' + darkDashboard.file : undefined}
-          data-dark-height={project.id === 'roadwatch' ? darkDashboard.height : undefined} />)}</a>}
+        {images[project.id] && <a class:list={['project-cover', project.id]} href={base + 'projects/' + project.id + '/'} tabindex="-1" aria-hidden="true">{images[project.id].map(image => <ThemeImage image={image} decorative />)}</a>}
         <div class="case-copy">
           <p>{project.summary}</p>
           {project.featured && <dl class="case-metrics-grid">{project.verifiedMetrics.map(metric => <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}</dl>}
@@ -35,19 +31,3 @@ const images: Record<string, typeof architecture[]> = {
     </div>
   </div>
 </section>
-
-<script>
-  const dashboard = document.querySelector<HTMLImageElement>('[data-dark-src]');
-  if (dashboard) {
-    const light = { src: dashboard.getAttribute('src')!, height: dashboard.getAttribute('height')! };
-    const dark = { src: dashboard.dataset.darkSrc!, height: dashboard.dataset.darkHeight! };
-    const root = document.documentElement;
-    const update = () => {
-      const image = root.dataset.theme === 'dark' ? dark : light;
-      dashboard.setAttribute('height', image.height);
-      dashboard.setAttribute('src', image.src);
-    };
-    new MutationObserver(update).observe(root, { attributeFilter: ['data-theme'] });
-    update();
-  }
-</script>

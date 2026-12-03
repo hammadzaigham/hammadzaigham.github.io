@@ -14,13 +14,14 @@ import 'photoswipe/style.css';
       opening = true;
       try {
         const { default: PhotoSwipe } = await import('photoswipe');
-        const items = links.map(anchor => ({
+        const figureData = (anchor: HTMLAnchorElement) => ({
           src: anchor.href,
           width: Number(anchor.dataset.width),
           height: Number(anchor.dataset.height),
           alt: anchor.querySelector('img')?.alt,
           element: anchor,
-        }));
+        });
+        const items = links.map(figureData);
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const pswp = new PhotoSwipe({
           dataSource: items, index, loop: false, pinchToClose: false, closeOnVerticalDrag: false,
@@ -49,6 +50,7 @@ import 'photoswipe/style.css';
         pswp.on('openingAnimationEnd', () => {
           pswp.element?.querySelector<HTMLButtonElement>('.pswp__button--close')?.focus();
         });
+        const variants = new AbortController();
         pswp.on('uiRegister', () => {
           pswp.ui?.registerElement({
             name: 'research-caption', order: 9, appendTo: 'root',
@@ -82,6 +84,19 @@ import 'photoswipe/style.css';
                 original.href = item.href;
                 buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === pswp.currIndex)));
               };
+              document.addEventListener('figurevariantchange', event => {
+                const anchor = event.target as HTMLAnchorElement;
+                const slide = links.indexOf(anchor);
+                if (slide < 0) return;
+                items[slide] = figureData(anchor);
+                const button = buttons[slide];
+                if (button) {
+                  button.setAttribute('aria-label', anchor.dataset.figure ?? 'Figure ' + (slide + 1));
+                  button.querySelector('img')!.src = anchor.dataset.thumb ?? anchor.href;
+                }
+                pswp.refreshSlideContent(slide);
+                update();
+              }, { signal: variants.signal });
               pswp.on('change', update);
               update();
             },
@@ -95,7 +110,7 @@ import 'photoswipe/style.css';
             },
           });
         });
-        pswp.on('destroy', () => { opening = false; link.focus(); });
+        pswp.on('destroy', () => { variants.abort(); opening = false; link.focus(); });
         pswp.init();
       } catch {
         opening = false;

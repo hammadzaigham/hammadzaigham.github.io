@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { benchmarks } from '../data/researchEvidence';
 ---
 <section aria-labelledby="benchmarks-heading" class="project-block">
@@ -6,22 +7,22 @@ import { benchmarks } from '../data/researchEvidence';
   <p>Success rate and success weighted by path length (SPL), with episode-level compute-budget compliance. Each bar uses a full 0–100% scale.</p>
   <fieldset class="benchmark-select">
     <legend>Evaluation setting</legend>
-    <label><input type="radio" name="benchmark" value="trained" checked /> Trained R2R</label>
-    <label><input type="radio" name="benchmark" value="transfer" /> Zero-shot RxR</label>
+    <label><input type="radio" name="benchmark" value="trained" checked /><span>Trained R2R</span></label>
+    <label><input type="radio" name="benchmark" value="transfer" /><span>Zero-shot RxR</span></label>
   </fieldset>
   <div class="benchmark-grid">
     {benchmarks.map((group,index) => <figure class:list={['benchmark', 'benchmark-' + index]}>
       <figcaption>{group.title}</figcaption>
-      <table>
-        <thead><tr><th scope="col">Metric</th><th scope="col">GOAT</th><th scope="col">DyGRAV</th><th scope="col">Gain (pp)</th></tr></thead>
-        <tbody>{group.rows.map(row => <tr>
-          <th scope="row">{row.metric}</th>
-          <td><span>{row.baseline.toFixed(2)}%</span><span aria-hidden="true" class="bar baseline" style={'--value:' + row.baseline + '%'}></span></td>
-          <td><span>{row.result.toFixed(2)}%</span><span aria-hidden="true" class="bar result" style={'--value:' + row.result + '%'}></span></td>
-          <td>+{(row.result - row.baseline).toFixed(2)}</td>
-        </tr>)}</tbody>
-      </table>
-      <a href="https://www.mdpi.com/2078-2489/17/10/1030">Chaudhary et al. · {group.reference}</a>
+      <div class="benchmark-legend" aria-hidden="true"><span>GOAT</span><span>DyGRAV</span></div>
+      <dl class="benchmark-values">
+        {group.rows.map(row => <div class="benchmark-metric">
+          <dt>{row.metric}</dt>
+          <dd class="benchmark-gain"><span class="assistive-text">Gain </span>+{(row.result - row.baseline).toFixed(2)} pp</dd>
+          <dd class="benchmark-series"><span class="assistive-text">GOAT </span><span aria-hidden="true" class="bar baseline" style={'--value:' + row.baseline + '%'}></span><span>{row.baseline.toFixed(2)}%</span></dd>
+          <dd class="benchmark-series"><span class="assistive-text">DyGRAV </span><span aria-hidden="true" class="bar result" style={'--value:' + row.result + '%'}></span><span>{row.result.toFixed(2)}%</span></dd>
+        </div>)}
+      </dl>
+      <a href="https://www.mdpi.com/2078-2489/17/10/1030">Chaudhary et al. · {group.reference} <Icon name="arrow-up-right" size={16} /></a>
     </figure>)}
   </div>
 </section>

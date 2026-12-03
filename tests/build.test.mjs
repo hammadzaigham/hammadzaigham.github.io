@@ -71,7 +71,8 @@ test('project pages retain evidence, attribution, and static fallbacks', () => {
   assert.equal((ev.match(/<td>/g) ?? []).length, 16);
   assert.match(ev, /53 studies/);
   const roadwatch = htmlByPage.get('projects/roadwatch/index.html');
-  assert.equal((roadwatch.match(/class="figure-link" href="[^"]*roadwatch-/g) ?? []).length, 5);
+  assert.equal((roadwatch.match(/class="figure-link" href="[^"]*roadwatch-/g) ?? []).length, 4);
+  assert.match(roadwatch, /data-dark-src="[^"]*roadwatch-dashboard-dark\.webp"/);
   assert.match(roadwatch, /class="system-evidence"[^>]*><img src="[^"]*thumbs\/roadwatch-review/);
   const preysense = htmlByPage.get('projects/preysense/index.html');
   assert.equal((preysense.match(/<img src="[^"]*preysense-/g) ?? []).length, 5);
@@ -93,6 +94,9 @@ test('discovery documents and social metadata describe the same public routes', 
 
 test('interactive routes preserve native controls and correct figure targets', () => {
   assert.match(homepage, /aria-label="On this page"/);
+  assert.match(homepage, /class="reading-meter"/);
+  assert.doesNotMatch(homepage, /reading-percent|data-reading-percent/);
+  assert.match(homepage, /Research &amp; engineering/);
   for (const image of ['preysense-dashboard', 'preysense-games', 'dygrav-architecture', 'roadwatch-dashboard-light']) {
     assert.ok(homepage.includes('/research/' + image + '.webp'));
   }
@@ -111,7 +115,7 @@ test('interactive routes preserve native controls and correct figure targets', (
   const dygrav = htmlByPage.get('projects/dygrav/index.html');
   assert.match(dygrav, /name="benchmark" value="trained"/);
   assert.match(dygrav, /name="benchmark" value="transfer"/);
-  assert.match(dygrav, /Gain \(pp\)/);
+  assert.match(dygrav, /Gain /);
   assert.match(dygrav, /data-thumb="[^"]*\/research\/thumbs\/dygrav-architecture\.webp"/);
   assert.ok(existsSync(path.join(root, 'research/thumbs/dygrav-architecture.webp')));
 });
