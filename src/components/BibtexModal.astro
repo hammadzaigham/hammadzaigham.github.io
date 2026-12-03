@@ -30,6 +30,6 @@ import Icon from "./Icon.astro";
   document.getElementById('modal-copy-btn')?.addEventListener('click', async () => {
     if (!code || !status) return;
     try { await navigator.clipboard.writeText(code.textContent ?? ''); status.textContent = 'Citation copied.'; }
-    catch { const range = document.createRange(); range.selectNodeContents(code); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); code.focus(); status.textContent = 'Copy unavailable. Citation selected; press Ctrl+C or ⌘C.'; }
+    catch { const range = document.createRange(); range.selectNodeContents(code); const selection = window.getSelection(); selection?.removeAllRanges(); selection?.addRange(range); code.focus(); status.textContent = 'The citation is selected. Press Ctrl+C or ⌘C to copy it.'; }
   });
 </script>

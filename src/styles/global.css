@@ -49,8 +49,6 @@ h3 { font-size: clamp(1.35rem, 2.2vw, 1.85rem); letter-spacing: -.024em; }
 .btn-primary { color: white; background: var(--blue); border-color: var(--blue); }
 .btn-primary:hover { color: white; background: var(--blue-dark); }
 .icon { flex: none; }
-.portrait-block { border-block-end: 1px solid var(--rule); padding-block-end: .4rem; }
-.portrait-block img { width: 100%; height: auto; aspect-ratio: 4 / 4.8; object-fit: cover; object-position: 50% 36%; background: var(--wash); }
 .portrait-block figcaption { margin-block-start: .32rem; color: var(--muted); font: .75rem/1.45 var(--mono); }
 .publications-section, .case-studies-section, .experience-section, .honors-section { padding-block: clamp(2.55rem, 6vw, 5.5rem); }
 .section-header { margin-block-end: 1.35rem; }
@@ -202,9 +200,11 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .hero-standfirst { font-size: clamp(1.05rem, 1.5vw, 1.25rem); margin-block-start: 1rem; }
 .hero-availability { color: var(--blue); font-weight: 650; font-size: .91rem; margin-block-start: .85rem; }
 .hero-actions-row { margin-block-start: .95rem; }
-.portrait-block { border: 0; padding: 0; max-width: 22rem; }
-.portrait-block img { aspect-ratio: 1.12; object-position: 50% 41%; }
-.portrait-block figcaption { margin-block-start: .52rem; }
+.portrait-block { --portrait-gap: 10px; width: min(100%, 14rem); justify-self: center; padding: var(--portrait-gap); }
+.portrait-frame { position: relative; }
+.portrait-frame::after { content: ''; position: absolute; inset: calc(-1 * var(--portrait-gap)); border: 1px solid var(--rule); border-radius: 999px; pointer-events: none; }
+.portrait-frame img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 40%; border-radius: 999px; background: var(--wash); }
+.portrait-block figcaption { margin-block-start: calc(var(--portrait-gap) + .35rem); text-align: center; }
 .btn-primary { background: var(--action); border-color: var(--action); color: var(--action-text); }
 .btn-primary:hover { background: var(--action-hover); color: var(--action-text); }
 .publications-section, .case-studies-section, .experience-section, .honors-section { padding-block: clamp(2.4rem, 4.5vw, 4.25rem); }
@@ -296,7 +296,7 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
   .hero-layout h1 { margin-block-start: .2rem; }
   .hero-layout { grid-template-columns: minmax(0,1fr) clamp(7rem, 25vw, 10rem); align-items: start; gap: .68rem; }
   .hero-layout h1 { font-size: clamp(2.65rem, 10vw, 4.6rem); }
-  .portrait-block img { aspect-ratio: .82; }
+  .portrait-block { --portrait-gap: 6px; }
   .hero-availability { grid-column: 1 / -1; margin-block-start: 0; }
   .hero-actions-row { margin-block-start: 0; }
   .hero-standfirst { margin-block-start: .35rem; }
@@ -495,7 +495,7 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
   html:not(:has(.dialog-open, .pswp--open)) { scroll-behavior: smooth; }
 }
 .project-cover { display: block; min-width: 0; border: 1px solid var(--rule); background: var(--paper); }
-.project-cover.preysense { display: grid; grid-template-columns: minmax(0,500fr) minmax(0,576fr); gap: .35rem; align-items: start; }
+.project-cover.preysense { display: grid; grid-template-columns: minmax(0,84fr) minmax(0,100fr); gap: .35rem; align-items: start; }
 @media (prefers-reduced-motion: no-preference) and (min-width: 45.01rem) {
   .case-card.featured .project-cover { transition: transform 225ms var(--ease); }
   .case-card.featured:focus-within .project-cover { transform: scale(1.015); }

@@ -92,7 +92,7 @@ export const RESEARCH_DATA = {
   author = {Chaudhary, Zohaib and Ahmed, Hammad and Manzoor, Munteeq and Ahmad, Malik Hasaan and Sherif, Ahmed and Elsersy, Mohamed and Abdelfattah, Rabab},
   booktitle = {International Conference on Intelligent Systems, Blockchain, and Communication Technologies (ISBCom 2026)},
   year = {2026},
-  note = {Accepted; proceedings forthcoming in Springer Lecture Notes in Networks and Systems}
+  note = {Accepted, with proceedings forthcoming in Springer Lecture Notes in Networks and Systems}
 }`
     }
   ] satisfies Publication[],
@@ -103,17 +103,17 @@ export const RESEARCH_DATA = {
       role: 'Backend & UI Lead',
       period: 'Sep 2026 – Present',
       pillar: 'perception',
-      summary: 'An AI roadway-inspection pipeline that combines pothole and crack detection with road segmentation. Uncertain detections go to human review; perspective geometry and temporal deduplication reduce off-road and repeated reports.',
+      summary: 'An AI roadway-inspection pipeline that combines pothole and crack detection with road segmentation. Uncertain detections go to human review. Perspective geometry and temporal deduplication reduce off-road and repeated reports.',
       verifiedMetrics: [
         { label: 'Frames evaluated', value: '19,784' },
         { label: 'Off-road detections filtered', value: '162' },
         { label: 'Verified hazards', value: '18' }
       ],
       technicalHighlights: [
-        'Fine-tuned YOLOv8s on 5,700+ training images with 9,600+ bounding-box annotations; combined detection with INT8 SegFormer-B0 road segmentation in ONNX.',
+        'Fine-tuned YOLOv8s on 5,700+ training images with 9,600+ bounding-box annotations. Combined detection with INT8 SegFormer-B0 road segmentation in ONNX.',
         'Designed accept/review/reject gating using road-mask overlap and perspective geometry, preserving uncertain detections for human review.',
         'Implemented 3-second temporal deduplication and confidence-weighted keyframes.',
-        'Built a GPS-linked review dashboard with FastAPI, SQLite, React/TypeScript, and Leaflet; deployed on AWS EC2 with Nginx and HTTPS.'
+        'Built a GPS-linked review dashboard with FastAPI, SQLite, React/TypeScript, and Leaflet. Deployed on AWS EC2 with Nginx and HTTPS.'
       ],
       affiliation: 'Mississippi AI Innovation Hub',
       status: 'Deployed prototype',
@@ -134,7 +134,7 @@ export const RESEARCH_DATA = {
         { label: 'SPL gain over GOAT', value: '+8.28 pp' }
       ],
       technicalHighlights: [
-        'Adapted and debugged vision–language navigation training and evaluation code; conducted R2R training, ablation studies, and hyperparameter tuning.',
+        'Adapted and debugged vision–language navigation training and evaluation code. Conducted R2R training, ablation studies, and hyperparameter tuning.',
         'Compiled published VLN baselines, analyzed experimental results, and developed manuscript figures and comparative tables.',
         'The co-authored paper reports 80.28% success rate and 76.41% SPL on R2R val_unseen: improvements of 2.46 and 8.28 percentage points over GOAT.',
         'Reported episode-level compute-budget compliance is 97.33%.'
@@ -179,8 +179,8 @@ export const RESEARCH_DATA = {
       ],
       technicalHighlights: [
         'Co-designing an authentication protocol for dynamic wireless charging, using roadside-unit assistance, pre-authorization, and short-lived pad keys.',
-        'Investigating authentication latency and compromised-pad threats; this protocol remains ongoing research.',
-        'Related survey work classifies 53 EV charging studies using a two-step 4 × 4 taxonomy. That survey is accepted at ISBCom 2026; proceedings are forthcoming in Springer LNNS.',
+        'The ongoing study examines authentication latency and threats from compromised charging pads.',
+        'Related survey work classifies 53 EV charging studies using a two-step 4 × 4 taxonomy. ISBCom 2026 accepted the survey, with proceedings forthcoming in Springer LNNS.',
         'Co-developed and presented a proposal on low-latency charging authentication through CRA UR2PhD research-methods training.'
       ],
       affiliation: 'SPEN Lab, USM',
@@ -221,40 +221,40 @@ export const RESEARCH_DATA = {
       location: 'Research-methods program',
       role: 'Program participant',
       period: 'Summer 2026',
-      topics: [{ title: 'Research methods & proposal development', bullets: ['Completed mentored research-methods training; co-developed and presented a research proposal on low-latency authentication for dynamic wireless EV charging.'] }]
+      topics: [{ title: 'Research methods & proposal development', bullets: ['Completed mentored research-methods training and co-developed and presented a research proposal on low-latency authentication for dynamic wireless EV charging.'] }]
     },
     {
       organization: 'BitStorm Solutions',
       location: 'Gujranwala, Pakistan',
       role: 'Full Stack Developer',
       period: 'May 2023 – Dec 2023',
-      topics: [{ title: 'Application & API development', bullets: ['Developed React Native applications and MongoDB-backed services; implemented APIs and optimized database queries.'] }]
+      topics: [{ title: 'Application & API development', bullets: ['Developed React Native applications and MongoDB-backed services. Implemented APIs and optimized database queries.'] }]
     }
   ],
   honors: [
     {
-      title: 'Radiance Technologies Innovation Bowl — Joint Runner-Up',
+      title: 'Radiance Technologies Innovation Bowl (Joint Runner-Up)',
       issuer: 'Team USM · Radiance Technologies / Independence Bowl',
       year: '2025–26',
       link: 'https://www.radiancetechnologiesindependencebowl.com/radiance-technologies-announces-winner-of-2025-26-innovation-bowl/',
-      description: 'Co-developed Neuro-Symbolic Validation of LLM Output via Multi-Agent Planning. Implemented citation verification in a three-validator, PDDL-planned pipeline; team evaluation flagged 11 potential hallucinations across 97 claims.'
+      description: 'Co-developed Neuro-Symbolic Validation of LLM Output via Multi-Agent Planning. Implemented citation verification in a three-validator, PDDL-planned pipeline. Our evaluation flagged 11 potential hallucinations across 97 claims.'
     },
     {
-      title: 'Innovative Design for Computing Competition — 2nd Place',
+      title: 'Innovative Design for Computing Competition (2nd Place)',
       issuer: 'NASA–Mississippi Space Grant Consortium',
       year: '2026',
       description: 'Co-authored a study on AI capabilities and global security implications.'
     },
     {
-      title: 'Academic Excellence Scholarship — Full Tuition',
+      title: 'Academic Excellence Scholarship (Full Tuition)',
       issuer: 'University of Southern Mississippi',
       year: '2024 – Present',
-      description: 'Full-tuition academic scholarship. Cumulative GPA: 4.00/4.00; President’s List, 2024–2026.'
+      description: 'Full-tuition academic scholarship. Cumulative GPA: 4.00/4.00. President’s List, 2024–2026.'
     }
   ],
   leadership: [
     { role: 'Student Advisor', organization: 'International Student Advisory Board, USM', period: 'Aug 2025 – Present' },
-    { role: 'International Student Mentor', organization: 'University of Southern Mississippi', period: 'Winter 2024; Summer 2025' }
+    { role: 'International Student Mentor', organization: 'University of Southern Mississippi', period: 'Winter 2024 and Summer 2025' }
   ],
   skillsTaxonomy: [
     { domain: 'Languages', skills: ['Python', 'C', 'C++', 'C#', 'Java', 'JavaScript/TypeScript', 'SQL'] },

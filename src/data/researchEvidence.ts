@@ -25,7 +25,7 @@ export const qualitative: ResearchImage = {
 export const appImages: ResearchImage[] = [
   ['dashboard', 500, 602, 'Dashboard', 'PreySense Graphite dashboard showing system telemetry and power profiles.'],
   ['fans', 560, 880, 'Software fan curves', 'PreySense fan interface showing a configurable software fan curve.'],
-  ['games', 576, 622, 'Game launcher', 'PreySense game launcher and per-game profile interface.'],
+  ['games', 920, 932, 'Game launcher', 'PreySense game library showing a grid of cover art, search, sorting, and import controls.'],
   ['overlay', 520, 492, 'Performance overlay', 'PreySense overlay showing performance and hardware telemetry.'],
   ['tuning', 500, 594, 'Game tuning', 'PreySense game tuning controls for application-specific power and performance settings.'],
 ].map(([file, width, height, title, alt]) => ({
