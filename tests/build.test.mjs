@@ -84,9 +84,9 @@ test('discovery documents and social metadata describe the same public routes', 
   assert.deepEqual(new Set(indexed), new Set(pages.map(page => new URL(base + page.replace(/index\.html$/, ''), canonical).href)));
   const robots = readFileSync(path.join(root, 'robots.txt'), 'utf8');
   assert.ok(robots.includes('Sitemap: ' + new URL('sitemap.xml', canonical).href));
-  assert.ok(existsSync(path.join(root, 'social-preview-capsule.jpg')));
+  assert.ok(existsSync(path.join(root, 'social-preview-capsule-v2.jpg')));
   for (const [page, html] of htmlByPage) {
-    assert.ok(html.includes('content="' + new URL('social-preview-capsule.jpg', canonical).href + '"'), page);
+    assert.ok(html.includes('content="' + new URL('social-preview-capsule-v2.jpg', canonical).href + '"'), page);
     assert.match(html, /name="twitter:card" content="summary_large_image"/);
   }
   assert.match(homepage, /"@type":"ProfilePage"/);
