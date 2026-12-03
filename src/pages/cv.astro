@@ -9,7 +9,7 @@ const html = renderCV(cvSource);
 <Layout title="Hammad Ahmed · Curriculum Vitae" description="Hammad Ahmed’s academic CV: education, publications, research, projects, experience, and awards.">
   <HeaderNav />
   <main id="main-content" tabindex="-1">
-    <div class="cv-toolbar"><a href={import.meta.env.BASE_URL} class="btn-academic"><Icon name="arrow-left" size={16} /> Back to Research</a><span>Curriculum Vitae</span></div>
+    <div class="cv-toolbar"><a href={import.meta.env.BASE_URL} class="btn-academic"><Icon name="arrow-left" size={16} /> Back to Research</a></div>
     <article class="cv-page" aria-label="Curriculum Vitae" set:html={html} />
   </main>
 </Layout>

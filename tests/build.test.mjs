@@ -101,7 +101,7 @@ test('interactive routes preserve native controls and correct figure targets', (
     assert.ok(homepage.includes('/research/' + image + '.webp'));
   }
   assert.match(homepage, /data-dark-src="[^"]*roadwatch-dashboard-dark\.webp"/);
-  assert.equal((homepage.match(/name="research-pillar"/g) ?? []).length, 3);
+  assert.equal((homepage.match(/<input[^>]*name="research-pillar"/g) ?? []).length, 3);
   for (const [project, count] of Object.entries({ roadwatch: 5, dygrav: 4, preysense: 3, 'dwc-fastauth': 3 })) {
     const html = htmlByPage.get('projects/' + project + '/index.html');
     assert.match(html, /id="walkthrough"/);
@@ -109,7 +109,7 @@ test('interactive routes preserve native controls and correct figure targets', (
     assert.equal((html.match(/aria-controls="system-explanation"/g) ?? []).length, count);
     const fallback = html.match(/<ol class="system-explanations"[^>]*>(.*?)<\/ol>/s);
     assert.ok(fallback);
-    assert.equal((fallback[1].match(/<li><h3>/g) ?? []).length, count);
+    assert.equal((fallback[1].match(/<li\b[^>]*>\s*<h3\b[^>]*>/g) ?? []).length, count);
     assert.doesNotMatch(html, /href="#stage-/);
   }
   const dygrav = htmlByPage.get('projects/dygrav/index.html');

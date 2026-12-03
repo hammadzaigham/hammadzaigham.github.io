@@ -20,6 +20,7 @@ const interests = candidate.interests.map((interest, index) => {
     <svg viewBox="0 0 370 155" aria-hidden="true">
       <circle cx="185" cy="84" r="49" class="constellation-orbit"/>
       {interests.map(({x,y}, i) => <path class={'connection connection-' + i} d={'M185 84 L' + x + ' ' + y}/>)}
+      {interests.map(({x,y}, i) => <path class={'connection-preview connection-preview-' + i} pathLength="1" d={'M185 84 L' + x + ' ' + y}/>)}
       <circle cx="185" cy="84" r="8" class="constellation-core"/>
     </svg>
     {interests.map((interest,i) => <label class={'constellation-node node-' + i} style={'--x:' + interest.x / 3.7 + '%;--y:' + interest.y / 1.55 + '%'}>
@@ -29,7 +30,13 @@ const interests = candidate.interests.map((interest, index) => {
     </label>)}
   </fieldset>
   <div class="constellation-copy">
-    <h2 id="constellation-title">Research Interests</h2>
+    <div class="constellation-heading">
+      <h2 id="constellation-title">Research Interests</h2>
+      <button type="button" class="preview-button constellation-preview" aria-label="Replay Preview" title="Replay Preview" hidden>
+        <span data-replay-icon><Icon name="rotate-ccw" /></span>
+        <span data-stop-icon hidden><Icon name="square" /></span>
+      </button>
+    </div>
     <div class="constellation-notes">
       {interests.map((interest, i) => <article class:list={['constellation-note', 'note-' + i]}>
         <h3>{interest.label}</h3>
@@ -40,3 +47,130 @@ const interests = candidate.interests.map((interest, index) => {
     </div>
   </div>
 </section>
+
+<script>
+  const constellation = document.querySelector<HTMLElement>('.constellation');
+  const preview = constellation?.querySelector<HTMLButtonElement>('.constellation-preview');
+  const replayIcon = preview?.querySelector<HTMLElement>('[data-replay-icon]');
+  const stopIcon = preview?.querySelector<HTMLElement>('[data-stop-icon]');
+
+  if (constellation && preview && replayIcon && stopIcon && CSS.supports('selector(:has(*))') && 'IntersectionObserver' in window) {
+    const radios = [...constellation.querySelectorAll<HTMLInputElement>('input[name="research-pillar"]')];
+    const notes = [...constellation.querySelectorAll<HTMLElement>('.constellation-note')];
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const dwell = 4500;
+    let introPending = !preference.matches;
+    let visible = false;
+    let playing = false;
+    let stage = 0;
+    let remaining = dwell;
+    let deadline = 0;
+    let timer: number | undefined;
+
+    const updateNotes = () => {
+      notes.forEach((note, index) => { note.inert = !radios[index].checked; });
+    };
+
+    const updateButton = () => {
+      const action = playing ? 'Stop Preview' : 'Replay Preview';
+      preview.setAttribute('aria-label', action);
+      preview.title = action;
+      stopIcon.hidden = !playing;
+      replayIcon.hidden = playing;
+    };
+
+    const pause = () => {
+      if (timer === undefined) return;
+      window.clearTimeout(timer);
+      remaining = Math.max(0, deadline - performance.now());
+      timer = undefined;
+    };
+
+    const stop = (keepTransition = false) => {
+      introPending = false;
+      playing = false;
+      pause();
+      if (!keepTransition) constellation.classList.remove('constellation-motion');
+      updateButton();
+    };
+
+    const schedule = () => {
+      if (!playing || !visible || document.hidden || timer !== undefined) return;
+      deadline = performance.now() + remaining;
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        if (!visible || document.hidden) return;
+        stage += 1;
+        radios[stage % radios.length].checked = true;
+        updateNotes();
+        if (stage === radios.length) {
+          stop(true);
+          return;
+        }
+        remaining = dwell;
+        schedule();
+      }, remaining);
+    };
+
+    const play = () => {
+      if (preference.matches) return;
+      introPending = false;
+      playing = true;
+      stage = 0;
+      remaining = dwell;
+      constellation.classList.add('constellation-motion');
+      radios[0].checked = true;
+      updateNotes();
+      updateButton();
+      schedule();
+    };
+
+    const updatePlayback = () => {
+      if (!visible || document.hidden) pause();
+      else if (introPending) play();
+      else schedule();
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .35;
+      updatePlayback();
+    }, { threshold: .35 });
+    observer.observe(constellation);
+    document.addEventListener('visibilitychange', updatePlayback);
+    preview.addEventListener('click', () => playing ? stop() : play());
+    const stopOnInteraction = (event: Event) => {
+      if (event.target instanceof Node && !preview.contains(event.target)) stop();
+    };
+    constellation.addEventListener('pointerdown', stopOnInteraction);
+    constellation.addEventListener('focusin', stopOnInteraction);
+    constellation.addEventListener('change', () => { stop(); updateNotes(); });
+    preference.addEventListener('change', () => {
+      if (preference.matches) stop();
+      preview.hidden = preference.matches;
+    });
+    preview.hidden = preference.matches;
+    updateNotes();
+  }
+</script>
+
+<style>
+  .constellation-heading { display: flex; min-height: 36px; align-items: center; justify-content: space-between; gap: .75rem; }
+  .constellation-heading h2 { margin-block-end: 0; }
+  .constellation-preview { flex: none; }
+  .connection-preview { display: none; fill: none; stroke: var(--blue); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .constellation-motion .constellation-note { opacity: 0; pointer-events: none; transition: opacity 350ms var(--ease), visibility 0ms 350ms; }
+    .constellation-motion:has(.node-0 :checked) .note-0,
+    .constellation-motion:has(.node-1 :checked) .note-1,
+    .constellation-motion:has(.node-2 :checked) .note-2 { opacity: 1; pointer-events: auto; transition-delay: 0ms; }
+    .constellation-motion .node-dot { border-width: 2px; transition: border-color 350ms var(--ease); }
+    .constellation-motion .node-dot::after { transition: background-color 350ms var(--ease); }
+    .constellation-motion .constellation-node > span:last-child { transition: color 350ms var(--ease); }
+    .constellation-motion .connection { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 5; }
+    .constellation-motion .connection-preview { display: inline; transition: stroke-dashoffset 350ms var(--ease), opacity 350ms var(--ease); }
+    .constellation-motion:has(.node-0 :checked) .connection-preview-0,
+    .constellation-motion:has(.node-1 :checked) .connection-preview-1,
+    .constellation-motion:has(.node-2 :checked) .connection-preview-2 { stroke-dashoffset: 0; opacity: 1; }
+  }
+</style>

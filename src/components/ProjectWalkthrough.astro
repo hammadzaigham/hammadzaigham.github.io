@@ -41,29 +41,29 @@ const researchBase = import.meta.env.BASE_URL + 'research/thumbs/';
   <h2 id="system-title">{system.title}</h2>
   <p>{system.caption}</p>
   <div class="system-explorer">
-    <svg class="system-diagram" viewBox="0 0 560 206" aria-hidden="true">
+    <svg class="system-diagram" viewBox={roadside ? '0 0 560 258' : '0 0 560 206'} aria-hidden="true">
       <defs>
         <marker id="system-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
           <path d="m0 0 5 3-5 3z" fill="context-stroke" />
         </marker>
       </defs>
       {roadside ? <>
-        <rect class="system-road" x="25" y="130" width="510" height="52" rx="5" />
-        <path class="system-lane" d="M34 156H525" />
+        <rect class="system-road" x="25" y="142" width="510" height="55" rx="5" />
+        <path class="system-lane" d="M34 169H400M498 169H525" />
         <g data-stages="0 1" class="system-node">
-          <path class="system-wire" d="M280 68v51m-16 0h32M261 40h38v28h-38zM270 34q10-11 20 0m-27-7q17-18 34 0" />
-          <text x="280" y="17">Roadside Unit</text>
+          <path class="system-wire" d="M280 68v31m-16 0h32M261 40h38v28h-38zM270 34q10-11 20 0m-27-7q17-18 34 0" transform="translate(0 10)" />
+          <text x="280" y="23">Roadside Unit</text>
         </g>
-        <path data-stages="0" class="system-wire system-signal" d="M111 131Q155 52 259 55" />
-        <path data-stages="1" class="system-wire system-signal" d="M222 131Q239 94 269 69" />
+        <path data-stages="0" class="system-wire system-signal" d="M132 126Q179 67 259 65" />
+        <path data-stages="1" class="system-wire system-signal" d="M230 126Q248 95 267 79" />
         <g data-stages="2" class="system-node">
-          <rect class="system-pad" x="409" y="150" width="80" height="23" rx="4" />
-          <path class="system-wire" d="m450 151-7 10h9l-5 10" />
-          <text x="449" y="200">Charging Pad</text>
+          <rect x="409" y="157" width="80" height="28" rx="4" />
+          <path class="system-wire" d="m451 160-8 11h10l-6 11" />
+          <text x="449" y="247">Charging Pad</text>
         </g>
         <g class="system-car">
-          <svg x="74" y="103" width="60" height="60" viewBox="0 0 24 24"><Icon name="car-front" size={24} /></svg>
-          <text x="104" y="174">Vehicle</text>
+          <svg x="78" y="107" width="52" height="52" viewBox="0 0 24 24"><Icon name="car-front" size={24} /></svg>
+          <text x="104" y="219">Vehicle</text>
         </g>
       </> : <>
         {diagram.edges.map(([d, stages]) => <path d={d} data-stages={stages} class="system-wire" marker-end="url(#system-arrow)" />)}
@@ -114,3 +114,12 @@ const researchBase = import.meta.env.BASE_URL + 'research/thumbs/';
     controls.hidden = false;
   }
 </script>
+
+<style>
+  .system-explorer[data-stage="1"] .system-car { transform: translateX(100px); }
+  .system-explorer[data-stage="2"] .system-car { transform: translateX(345px); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .system-car { transition: transform 360ms var(--ease); }
+  }
+</style>

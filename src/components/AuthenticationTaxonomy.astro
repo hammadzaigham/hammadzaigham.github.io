@@ -5,7 +5,13 @@ const interfaces = [['car-front', 'ev-charger'], ['car-front', 'server'], ['ev-c
 const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] as const;
 ---
 <section class="project-block" id="taxonomy" aria-labelledby="taxonomy-title">
-  <h2 id="taxonomy-title">EV Charging Authentication Taxonomy</h2>
+  <div class="taxonomy-heading">
+    <h2 id="taxonomy-title">EV Charging Authentication Taxonomy</h2>
+    <button type="button" class="preview-button taxonomy-replay" aria-label="Replay Preview" title="Replay Preview" hidden>
+      <span class="taxonomy-play-icon"><Icon name="rotate-ccw" /></span>
+      <span class="taxonomy-stop-icon" hidden><Icon name="square" /></span>
+    </button>
+  </div>
   <p>The survey classified {taxonomy.studyCount} studies along two dimensions: which parties communicate and how they establish trust. Read the family definitions below the matrix.</p>
   <table class="taxonomy-table">
     <caption>Communication interface by cryptographic family. Every combination is represented in the survey.</caption>
@@ -13,11 +19,6 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
     <tbody>{taxonomy.interfaces.map((item, row) => <tr><th scope="row">{item}</th>{taxonomy.families.map((family, column) => <td><span aria-hidden="true">●</span><span class="assistive-text">Represented</span><button type="button" hidden data-row={row} data-column={column} aria-label={item + ' · ' + family + ' · represented'} aria-pressed="false"><span aria-hidden="true">●</span></button></td>)}</tr>)}</tbody>
   </table>
   <div class="taxonomy-tools">
-    <button type="button" class="btn-academic taxonomy-replay" hidden>
-      <span class="taxonomy-play-icon"><Icon name="rotate-ccw" size={16} /></span>
-      <span class="taxonomy-stop-icon" hidden><Icon name="square" size={16} /></span>
-      <span class="taxonomy-replay-label">Replay Preview</span>
-    </button>
     <div class="taxonomy-selection">
       <h3>{taxonomy.interfaces[0]} · {taxonomy.families[0]}</h3>
       <p>{taxonomy.notes[0]}</p>
@@ -40,12 +41,11 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
   const description = document.querySelector('.taxonomy-selection p');
   const status = document.querySelector('.taxonomy-tools [role="status"]');
   const replay = document.querySelector<HTMLButtonElement>('.taxonomy-replay');
-  const label = replay?.querySelector('.taxonomy-replay-label');
   const playIcon = replay?.querySelector<HTMLElement>('.taxonomy-play-icon');
   const stopIcon = replay?.querySelector<HTMLElement>('.taxonomy-stop-icon');
   const definitions = [...document.querySelectorAll('.taxonomy-families details p')];
 
-  if (table && heading && description && status && replay && label && playIcon && stopIcon) {
+  if (table && heading && description && status && replay && playIcon && stopIcon) {
     const buttons = [...table.querySelectorAll<HTMLButtonElement>('button')];
     const rows = [...table.tBodies[0].rows];
     const columns = [...(table.tHead?.rows[0].cells ?? [])];
@@ -70,6 +70,14 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       if (announce) status.textContent = title + '. ' + note;
     };
 
+    const updateControl = (playing: boolean) => {
+      const label = playing ? 'Stop Preview' : 'Replay Preview';
+      replay.setAttribute('aria-label', label);
+      replay.title = label;
+      playIcon.hidden = playing;
+      stopIcon.hidden = !playing;
+    };
+
     const stop = () => {
       observer?.disconnect();
       observer = undefined;
@@ -77,9 +85,7 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       window.clearTimeout(timer);
       timer = undefined;
       table.classList.remove('taxonomy-playing');
-      label.textContent = 'Replay Preview';
-      playIcon.hidden = false;
-      stopIcon.hidden = true;
+      updateControl(false);
     };
 
     const play = () => {
@@ -87,9 +93,7 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       observer?.disconnect();
       observer = undefined;
       table.classList.add('taxonomy-playing');
-      label.textContent = 'Stop Preview';
-      playIcon.hidden = true;
-      stopIcon.hidden = false;
+      updateControl(true);
       let index = 0;
       const advance = () => {
         const button = buttons[index++];
