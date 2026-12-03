@@ -71,7 +71,8 @@ test('project pages retain evidence, attribution, and static fallbacks', () => {
   assert.equal((ev.match(/<td>/g) ?? []).length, 16);
   assert.match(ev, /53 studies/);
   const roadwatch = htmlByPage.get('projects/roadwatch/index.html');
-  assert.equal((roadwatch.match(/<img src="[^"]*roadwatch-/g) ?? []).length, 5);
+  assert.equal((roadwatch.match(/class="figure-link" href="[^"]*roadwatch-/g) ?? []).length, 5);
+  assert.match(roadwatch, /class="system-evidence"[^>]*><img src="[^"]*thumbs\/roadwatch-review/);
   const preysense = htmlByPage.get('projects/preysense/index.html');
   assert.equal((preysense.match(/<img src="[^"]*preysense-/g) ?? []).length, 5);
 });
@@ -92,11 +93,20 @@ test('discovery documents and social metadata describe the same public routes', 
 
 test('interactive routes preserve native controls and correct figure targets', () => {
   assert.match(homepage, /aria-label="On this page"/);
+  for (const image of ['preysense-dashboard', 'preysense-games', 'dygrav-architecture', 'roadwatch-dashboard-light']) {
+    assert.ok(homepage.includes('/research/' + image + '.webp'));
+  }
+  assert.match(homepage, /data-dark-src="[^"]*roadwatch-dashboard-dark\.webp"/);
   assert.equal((homepage.match(/name="research-pillar"/g) ?? []).length, 3);
-  for (const project of ['roadwatch', 'dygrav', 'preysense', 'dwc-fastauth']) {
+  for (const [project, count] of Object.entries({ roadwatch: 5, dygrav: 4, preysense: 3, 'dwc-fastauth': 3 })) {
     const html = htmlByPage.get('projects/' + project + '/index.html');
     assert.match(html, /id="walkthrough"/);
-    assert.match(html, /href="#stage-1"/);
+    assert.match(html, /class="system-diagram"/);
+    assert.equal((html.match(/aria-controls="system-explanation"/g) ?? []).length, count);
+    const fallback = html.match(/<ol class="system-explanations"[^>]*>(.*?)<\/ol>/s);
+    assert.ok(fallback);
+    assert.equal((fallback[1].match(/<li><h3>/g) ?? []).length, count);
+    assert.doesNotMatch(html, /href="#stage-/);
   }
   const dygrav = htmlByPage.get('projects/dygrav/index.html');
   assert.match(dygrav, /name="benchmark" value="trained"/);

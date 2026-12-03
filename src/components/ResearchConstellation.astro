@@ -1,4 +1,5 @@
 ---
+import Icon from "./Icon.astro";
 import { RESEARCH_DATA } from '../data/researchData';
 const { candidate, caseStudies, publications } = RESEARCH_DATA;
 const base = import.meta.env.BASE_URL;
@@ -33,8 +34,8 @@ const interests = candidate.interests.map((interest, index) => {
       {interests.map((interest, i) => <article class:list={['constellation-note', 'note-' + i]}>
         <h3>{interest.label}</h3>
         <p>{interest.detail}</p>
-        <a class="interest-action" href={base + 'projects/' + interest.project.id + '/'}>{interest.project.title.split(':')[0]} case study <span aria-hidden="true">→</span></a>
-        {interest.paper && <a class="interest-action" href={'#pub-' + interest.paper.id}>Related publication <span aria-hidden="true">→</span></a>}
+        <a class="interest-action" href={base + 'projects/' + interest.project.id + '/'}>{interest.project.title.split(':')[0]} case study <Icon name="arrow-right" size={16} /></a>
+        {interest.paper && <a class="interest-action" href={'#pub-' + interest.paper.id}>Related publication <Icon name="arrow-right" size={16} /></a>}
       </article>)}
     </div>
   </div>

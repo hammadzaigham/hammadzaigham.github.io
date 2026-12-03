@@ -1,6 +1,8 @@
 ---
+import Icon from "./Icon.astro";
 import 'photoswipe/style.css';
 ---
+<template id="research-fullscreen-icon"><Icon name="maximize" /></template>
 <script>
   const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-figure]')];
   let opening = false;
@@ -86,7 +88,7 @@ import 'photoswipe/style.css';
           });
           if (document.fullscreenEnabled) pswp.ui?.registerElement({
             name: 'research-fullscreen', order: 8, isButton: true,
-            title: 'Toggle fullscreen', html: '⛶',
+            title: 'Toggle fullscreen', html: document.getElementById('research-fullscreen-icon')?.innerHTML ?? '',
             onClick: () => {
               if (document.fullscreenElement === pswp.element) void document.exitFullscreen().catch(() => {});
               else void pswp.element?.requestFullscreen().catch(() => {});

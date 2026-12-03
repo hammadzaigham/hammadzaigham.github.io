@@ -89,7 +89,7 @@ export const projectSystems = {
     stages: [
       { name: 'Detect defects', description: 'YOLOv8s proposes pothole and crack detections in dashcam frames.' },
       { name: 'Segment the roadway', description: 'The quantized SegFormer-B0 model provides the road mask against which detections are assessed.' },
-      { name: 'Filter candidates', description: 'Spatial gating and temporal deduplication suppress off-road detections and repeat reports.' },
+      { name: 'Filter candidates', description: 'Spatial gating and temporal deduplication suppress off-road detections and repeat reports. The filter can pass a candidate, send it for review, or discard it.' },
       { name: 'Review uncertain cases', description: 'The inspector reviews candidate evidence and assigns a decision and severity in the dashboard.' },
       { name: 'Map reports', description: 'The prototype surfaces GPS-linked hazard records on its map.' },
     ],

@@ -6,7 +6,7 @@ Faculty and collaborators should see Hammad Ahmed’s affiliation, research agen
 
 The second pass uses a research gallery. A broad portrait and a neutral introduction share the hero, followed by bibliographic entries alongside real figures. The project gallery leads with the RoadWatch dashboard and gives DyGRAV, PreySense, DWC-FastAuth, and LegalBhai dedicated reading pages. Mobile keeps portrait and identity adjacent, then stacks the explanatory text, figures, and project links. The alternative broadsheet layout retained the text-heavy hierarchy of the first pass.
 
-The interactive branch uses a compact SVG research constellation, native section links, and a reading rail when the viewport has enough outer margin. On narrow screens the header provides the reading bar. Published evidence stays primary; methodology walkthroughs highlight a textual stage map beside readable content and stack on mobile. See [interaction references](INTERACTION_REFERENCES.md).
+The interactive branch uses a compact SVG research constellation, native section links, and a reading rail when the viewport has enough outer margin. On narrow screens the header provides the reading bar. Published evidence stays primary; methodology diagrams let readers highlight system components in place alongside a concise explanation. Every stage remains readable without JavaScript. Project media stays at its original proportions, and the RoadWatch cover follows the selected site theme. See [interaction references](INTERACTION_REFERENCES.md).
 
 ## Design system
 

@@ -1,4 +1,5 @@
 ---
+import Icon from "./Icon.astro";
 import ResearchImage from './ResearchImage.astro';
 import { architecture, taxonomy } from '../data/researchEvidence';
 import { RESEARCH_DATA } from '../data/researchData';
@@ -17,13 +18,13 @@ const base = import.meta.env.BASE_URL;
           <p class="pub-authors">{pub.authors.map((author, index) => <>{author.isCandidate ? <strong>{author.name}</strong> : author.name}{index < pub.authors.length - 1 ? ', ' : '.'}</>)}</p>
           <p class="pub-venue-line">{pub.venue}{pub.statusNote && <> · {pub.statusNote}</>}</p>
           <div class="pub-actions-row">
-            {pub.relatedCase && <a class="entry-primary" href={base + 'projects/' + pub.relatedCase.id + '/' + (pub.pillar === 'trustworthy' ? '#taxonomy' : '')}>Explore research <span aria-hidden="true">→</span></a>}
-            {pub.doiUrl && <a href={pub.doiUrl}>View paper <span aria-hidden="true">↗</span></a>}
+            {pub.relatedCase && <a class="entry-primary" href={base + 'projects/' + pub.relatedCase.id + '/' + (pub.pillar === 'trustworthy' ? '#taxonomy' : '')}>Explore research <Icon name="arrow-right" size={16} /></a>}
+            {pub.doiUrl && <a href={pub.doiUrl}>View paper <Icon name="arrow-up-right" size={16} /></a>}
             {pub.bibtex && <button hidden type="button" class="open-bibtex-btn" data-title={pub.title} data-bibtex={pub.bibtex} aria-label={'Open BibTeX for ' + pub.title} aria-haspopup="dialog">BibTeX</button>}
           </div>
         </header>
         <div class="publication-visual">
-          {visualByKind[pub.pillar] ? <ResearchImage image={architecture} preview="dygrav-architecture-preview.webp" /> :
+          {visualByKind[pub.pillar] ? <ResearchImage image={architecture} /> :
             <figure class="taxonomy-preview">
               <figcaption>EV charging authentication</figcaption>
               <table aria-label="Survey coverage by communication interface and cryptographic family">

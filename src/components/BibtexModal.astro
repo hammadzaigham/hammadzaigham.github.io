@@ -1,7 +1,10 @@
+---
+import Icon from "./Icon.astro";
+---
 <dialog id="bibtex-dialog" aria-labelledby="modal-title" aria-describedby="modal-paper-name">
-  <div class="modal-header-row"><h2 id="modal-title">BibTeX citation</h2><button type="button" class="modal-close-btn" aria-label="Close citation dialog">×</button></div>
+  <div class="modal-header-row"><h2 id="modal-title">BibTeX citation</h2><button type="button" class="modal-close-btn" aria-label="Close citation dialog"><Icon name="x" /></button></div>
   <p id="modal-paper-name"></p><pre id="modal-bibtex-code" tabindex="0" aria-label="BibTeX citation text"></pre>
-  <div class="modal-footer-row"><p id="copy-status" role="status" aria-live="polite"></p><button type="button" class="btn-academic btn-primary" id="modal-copy-btn">Copy citation</button></div>
+  <div class="modal-footer-row"><p id="copy-status" role="status" aria-live="polite"></p><button type="button" class="btn-academic btn-primary" id="modal-copy-btn"><Icon name="copy" size={16} /> Copy citation</button></div>
 </dialog>
 <script>
   const dialog = document.querySelector<HTMLDialogElement>('#bibtex-dialog');
