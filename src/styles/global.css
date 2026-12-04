@@ -113,6 +113,12 @@ dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--w
 .cv-heading { text-align: center; }
 .cv-heading h1 { font-size: clamp(2.35rem, 6vw, 4.1rem); letter-spacing: -.055em; }
 .cv-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.2rem; margin-block-start: .5rem; color: var(--muted); }
+.cv-contact > span { position: relative; }
+.cv-contact > span + span::before { content: ""; position: absolute; inset-inline-start: -.6rem; inset-block: .25em; border-inline-start: 1px solid var(--rule); }
+@media screen and (max-width: 36rem) {
+  .cv-contact { flex-direction: column; align-items: center; }
+  .cv-contact > span + span::before { content: none; }
+}
 .cv-page h2 { font-size: 1.48rem; margin-block: 1.5rem .55rem; padding-block-end: .25rem; border-block-end: 1px solid var(--rule); }
 .cv-page h3 { font: 700 .94rem/1.45 var(--sans); letter-spacing: 0; }
 .cv-entry-heading, .cv-balanced-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; align-items: baseline; }
