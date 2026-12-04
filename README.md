@@ -27,7 +27,7 @@ The source tests cover CV rendering and publication consistency. Generated-site 
 
 ## Content and CV
 
-- `CV.tex` is the public-safe CV build input. Git history is public, so keep complete private CVs and confidential manuscript material outside this checkout. The static site serves the rendered HTML CV.
+- `CV.tex` is the public-safe CV build input. Git history is public, so keep complete private CVs and confidential manuscript material outside this checkout. The static site serves the rendered HTML CV and a public PDF. After editing the CV, regenerate `public/hammad-ahmed-cv.pdf` using the web CV print layout at A4 size with browser headers and footers disabled.
 - `/cv/` renders that source as readable HTML. There are no source-download or print/export controls.
 - `src/lib/render-cv.ts` supports the LaTeX commands used in the document. Unknown commands deliberately fail the build instead of silently dropping content. Extend the renderer and its tests when introducing new commands.
 - `src/data/researchData.ts` contains the homepage summaries. Keep authorship, status, dates, and metrics consistent with the CV.

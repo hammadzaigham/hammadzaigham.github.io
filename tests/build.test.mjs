@@ -48,6 +48,10 @@ test('the rendered CV includes content and no publicly served TeX copy', () => {
 test('the static output excludes review-only manuscripts and private CV artifacts', () => {
   const files = readdirSync(root, { recursive: true });
   for (const file of files) {
+    if (file === 'hammad-ahmed-cv.pdf') {
+      assert.equal(readFileSync(path.join(root, file)).subarray(0, 5).toString(), '%PDF-');
+      continue;
+    }
     assert.doesNotMatch(file, /\.(?:tex|pdf|zip|map)$/i);
     if (!/\.(?:html|js|json|svg)$/i.test(file)) continue;
     const content = readFileSync(path.join(root, file), 'utf8');
