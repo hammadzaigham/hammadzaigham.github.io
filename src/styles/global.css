@@ -11,6 +11,7 @@
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: system-ui, sans-serif;
   --mono: "Cascadia Mono", Consolas, monospace;
+  --atlas-max-width: 72rem;
   --gutter: clamp(1.125rem, 4vw, 3rem);
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -26,7 +27,7 @@ h1, h2, h3, h4, p, figure, dl, dd { margin: 0; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.13; text-wrap: pretty; }
 h2 { font-size: clamp(2.15rem, 4vw, 3.45rem); letter-spacing: -.045em; }
 h3 { font-size: clamp(1.35rem, 2.2vw, 1.85rem); letter-spacing: -.024em; }
-.atlas-container { width: min(100% - 2 * var(--gutter), 72rem); margin-inline: auto; }
+.atlas-container { width: min(100% - 2 * var(--gutter), var(--atlas-max-width)); margin-inline: auto; }
 .skip-link { position: fixed; z-index: 10; inset: .5rem auto auto .5rem; padding: .65rem 1rem; transform: translateY(-160%); background: var(--surface); }
 .skip-link:focus { transform: none; }
 .site-nav { position: sticky; top: 0; z-index: 2; background: var(--paper); border-block-end: 1px solid var(--rule); }
@@ -343,11 +344,11 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .reading-meter { position: absolute; inset: auto 0 0; height: 2px; pointer-events: none; }
 .reading-meter span { display: block; height: 100%; background: var(--blue); transform: scaleX(var(--reading, 0)); transform-origin: left; }
 .site-nav { position: sticky; inset-block-start: 0; }
-/* 72rem content plus 14rem per side for the rail, 5.5rem gap, and outer gutter. */
+/* Budget 14rem per side of the 72rem content for the rail and clearance. */
 @media (min-width: 100rem) {
   .site-nav-home .nav-inner { grid-template-columns: 1fr auto; }
   .site-nav-home nav { display: none; }
-  .reading-rail { position: fixed; display: block; inset: 50% calc(50% + 41.5rem) auto auto; transform: translateY(-50%); width: max-content; z-index: 2; font-size: .76rem; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .reading-rail { position: fixed; display: block; top: 50%; left: calc(max(var(--gutter), (100% - var(--atlas-max-width)) / 2) / 2); transform: translate(-50%, -50%); width: max-content; z-index: 2; font-size: .76rem; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   @supports not ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
     .reading-rail { background: var(--paper); }
   }
