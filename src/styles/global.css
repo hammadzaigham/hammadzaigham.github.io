@@ -348,7 +348,21 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 @media (min-width: 100rem) {
   .site-nav-home .nav-inner { grid-template-columns: 1fr auto; }
   .site-nav-home nav { display: none; }
-  .reading-rail { position: fixed; display: block; top: 50%; left: calc(max(var(--gutter), (100% - var(--atlas-max-width)) / 2) / 2); transform: translate(-50%, -50%); width: max-content; z-index: 2; font-size: .76rem; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .reading-rail { position: fixed; display: block; top: 50%; left: calc(max(var(--gutter), (100% - var(--atlas-max-width)) / 2) / 2); transform: translate(-50%, -50%); width: max-content; z-index: 2; font-size: .76rem; }
+  .reading-rail::before {
+    --feather: 22px;
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--feather));
+    z-index: -1;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    mask-image:
+      linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
+    mask-composite: intersect;
+  }
   @supports not ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
     .reading-rail { background: var(--paper); }
   }
