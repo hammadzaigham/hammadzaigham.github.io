@@ -62,6 +62,11 @@ const interests = candidate.interests.map((interest, index) => {
     const notes = [...constellation.querySelectorAll<HTMLElement>('.constellation-note')];
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const dwell = 4500;
+    let revealed = false;
+    const reveal = () => {
+      revealed = true;
+      preview.hidden = preference.matches;
+    };
     let introPending = !preference.matches;
     let visible = false;
     let playing = false;
@@ -102,6 +107,7 @@ const interests = candidate.interests.map((interest, index) => {
       deadline = performance.now() + remaining;
       timer = window.setTimeout(() => {
         timer = undefined;
+        remaining = 0;
         if (!visible || document.hidden) return;
         stage += 1;
         radios[stage % radios.length].checked = true;
@@ -141,17 +147,15 @@ const interests = candidate.interests.map((interest, index) => {
     observer.observe(constellation);
     document.addEventListener('visibilitychange', updatePlayback);
     preview.addEventListener('click', () => playing ? stop() : play());
-    const stopOnInteraction = (event: Event) => {
-      if (event.target instanceof Node && !preview.contains(event.target)) stop();
-    };
-    constellation.addEventListener('pointerdown', stopOnInteraction);
-    constellation.addEventListener('focusin', stopOnInteraction);
-    constellation.addEventListener('change', () => { stop(); updateNotes(); });
+    constellation.addEventListener('focusin', reveal);
+    for (const radio of radios) {
+      radio.addEventListener('click', () => { reveal(); stop(); updateNotes(); });
+      radio.addEventListener('change', () => { reveal(); stop(); updateNotes(); });
+    }
     preference.addEventListener('change', () => {
       if (preference.matches) stop();
-      preview.hidden = preference.matches;
+      preview.hidden = !revealed || preference.matches;
     });
-    preview.hidden = preference.matches;
     updateNotes();
   }
 </script>

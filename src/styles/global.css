@@ -343,11 +343,11 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .reading-meter { position: absolute; inset: auto 0 0; height: 2px; pointer-events: none; }
 .reading-meter span { display: block; height: 100%; background: var(--blue); transform: scaleX(var(--reading, 0)); transform-origin: left; }
 .site-nav { position: sticky; inset-block-start: 0; }
-/* 72rem content, plus 8.5rem per side for the rail, gap and outer gutter. */
-@media (min-width: 89rem) {
+/* 72rem content, plus 10rem per side for rail, clearance, and outer gutter. */
+@media (min-width: 92rem) {
   .site-nav-home .nav-inner { grid-template-columns: 1fr auto; }
   .site-nav-home nav { display: none; }
-  .reading-rail { position: fixed; display: block; inset: 30vh calc(50% + 37.5rem) auto auto; width: min(10rem, calc((100vw - 72rem) / 2 - 2.5rem)); z-index: 2; font-size: .76rem; background: var(--paper); }
+  .reading-rail { position: fixed; display: block; inset: 50% calc(50% + 38.75rem) auto auto; transform: translateY(-50%); width: min(10rem, calc((100vw - 72rem) / 2 - 3.75rem)); z-index: 2; font-size: .76rem; background: var(--paper); }
   .reading-rail ol { margin: 0; padding: 0; list-style: none; border-inline-start: 1px solid var(--rule); }
   .reading-rail a { display: block; padding: .37rem .65rem; color: var(--muted); text-decoration: none; border-inline-start: 2px solid transparent; }
   .reading-rail a[aria-current] { border-color: var(--blue); color: var(--ink); }
@@ -396,7 +396,7 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .taxonomy-table button:hover, .taxonomy-table .taxonomy-axis, .taxonomy-table tr.taxonomy-axis > td { background: var(--wash); }
 .taxonomy-table button.taxonomy-highlight { box-shadow: inset 0 0 0 2px var(--blue); background: color-mix(in srgb, var(--surface), var(--blue) 14%); }
 .taxonomy-table button:focus-visible { outline-offset:-4px; }
-.taxonomy-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: .75rem; margin-block-end: .65rem; }
+.taxonomy-heading { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: start; column-gap: .75rem; margin-block-end: .65rem; }
 .taxonomy-heading h2 { margin: 0; }
 .taxonomy-replay { grid-column: 2; }
 .taxonomy-tools { margin-block-start: .75rem; }
