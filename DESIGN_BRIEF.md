@@ -8,7 +8,7 @@ The second pass uses a research gallery. A broad portrait and a neutral introduc
 
 The interactive branch uses a compact SVG research constellation, native section links, and a reading rail when the viewport has enough outer margin. The rail replaces homepage header section links at that breakpoint, and the thin header bar tracks scroll position. Published evidence stays primary; methodology diagrams let readers highlight system components in place alongside a concise explanation. Every stage remains readable without JavaScript. Project media stays at its original proportions, and paired RoadWatch dashboard captures follow the selected site theme. See [interaction references](INTERACTION_REFERENCES.md).
 
-The creative branch keeps publications first and uses three original SVG scenes in the existing research-interest slot. Native radios control the scene and its related project links together. The scene preview reuses the visibility-aware timer and honors reduced motion. The separate Research Playground offers a synthetic grid exercise linked from the footer. Conceptual artwork and synthetic examples never serve as experimental evidence.
+The creative branch keeps publications first and uses three original SVG scenes in the existing research-interest slot. Native radios control the scene and its related project links together. The scene preview reuses the visibility-aware timer and honors reduced motion. The separate DyGRAV Interactive Lab uses a procedural first-person environment and synthetic decision traces to explain the published inference pipeline. It is linked from the project and footer. Conceptual artwork and synthetic examples never serve as experimental evidence.
 
 ## Design system
 

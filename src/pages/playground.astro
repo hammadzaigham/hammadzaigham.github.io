@@ -1,197 +1,169 @@
 ---
 import HeaderNav from '../components/HeaderNav.astro';
+import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
-import { columns, rows, start, goal, scenarios, findRoute, routePoints, routeSummary } from '../lib/navigation-sandbox';
-
-const initialWalls = new Set<number>(scenarios.corridor);
-const initialRoute = findRoute(initialWalls);
-const cells = Array.from({ length: columns * rows }, (_, index) => index);
-const scenarioLabels = { corridor: 'Open Passage', detour: 'Long Detour', blocked: 'Blocked Goal' };
+import DygravLabResults from '../components/DygravLabResults.astro';
+const base = import.meta.env.BASE_URL;
+const paper = 'https://doi.org/10.3390/info17101030';
 ---
-<Layout title="Research Playground · Hammad Ahmed" description="An interactive, illustrative sandbox for exploring grid navigation and obstacle avoidance.">
+<Layout title="DyGRAV Interactive Lab | Hammad Ahmed" description="An educational simulator for uncertainty-aware vision and language navigation.">
   <HeaderNav />
-  <main id="main-content" tabindex="-1" class="atlas-container playground">
-    <header class="playground-heading">
-      <h1>Research Playground</h1>
-      <p>Small experiments for exploring ideas behind my research.</p>
+  <main id="main-content" tabindex="-1" class="atlas-container lab">
+    <a class="btn-academic" href={base + 'projects/dygrav/'}><Icon name="arrow-left" /> DyGRAV Project</a>
+    <header class="lab-heading">
+      <p class="eyebrow">Vision–Language Navigation</p>
+      <h1>DyGRAV Interactive Lab</h1>
+      <p class="lab-question">When should an agent spend more compute to resolve what it sees?</p>
+      <p class="lab-disclosure">An educational simulation inspired by the published DyGRAV architecture. It uses synthetic observations and deterministic surrogate policies. The original trained model does not run in the browser.</p>
     </header>
-    <section class="sandbox" aria-labelledby="sandbox-title" data-sandbox>
-      <div class="sandbox-copy">
-        <h2 id="sandbox-title">Navigation Sandbox</h2>
-        <p class="question">What happens when an obstacle blocks the shortest route?</p>
-        <p>The planner finds the fewest moves between the start and goal. It moves one square at a time in four directions, using breadth-first search.</p>
-        <div class="sandbox-controls" data-controls hidden>
-          <label for="navigation-scenario">Map Scenario</label>
-          <select id="navigation-scenario">
-            {Object.entries(scenarioLabels).map(([value, label]) => <option value={value}>{label}</option>)}
-            <option value="custom" disabled>Custom Map</option>
-          </select>
-          <button type="button" class="btn-academic" data-reset><Icon name="rotate-ccw" size={16} /> Reset Map</button>
-        </div>
+
+    <section data-dygrav-lab aria-label="Navigation Simulator">
+      <div data-lab-fallback>
+        <p>Enable JavaScript to run the interactive simulator, or explore the <a href={base + 'projects/dygrav/'}>published architecture and qualitative example</a>.</p>
+        <img src={base + 'research/dygrav-lab-preview.webp'} width="687" height="387" loading="lazy" decoding="async" alt="Two competing bowl candidates in the synthetic room junction." />
       </div>
-      <figure class="sandbox-figure">
-        <div class="map-heading">
-          <span>Route Map</span>
-          <output aria-live="polite" data-status>{routeSummary(initialRoute)}</output>
+      <div data-lab-content hidden>
+        <div class="lab-settings">
+          <label class="lab-scenario">Scenario<select data-scenario></select></label>
+          <label>Reasoning Mode<select data-mode><option value="full">Full Simulation</option><option value="fast">Fast Path Only</option><option value="vlm">Contextual Only</option><option value="graph">Relational Only</option></select></label>
+          <label class="lab-budget">Episode Budget <output data-budget-value></output><input data-budget type="range" min="0" max="100" value="70" /></label>
         </div>
-        <div class="sandbox-map" style={`--columns: ${columns}; --rows: ${rows}`}>
-          <div class="map-cells" role="group" aria-label="Map Tiles" aria-describedby="map-instructions">
-            {cells.map(cell => {
-              const endpoint = cell === start ? 'Start' : cell === goal ? 'Goal' : '';
-              return endpoint ? <span class="map-endpoint" aria-label={endpoint}>{endpoint[0]}</span> : (
-                <button
-                  type="button"
-                  class:list={['map-tile', { wall: initialWalls.has(cell) }]}
-                  aria-label={`Row ${Math.floor(cell / columns) + 1}, Column ${cell % columns + 1}, Obstacle`}
-                  aria-pressed={initialWalls.has(cell) ? 'true' : 'false'}
-                  data-cell={cell}
-                  disabled
-                  tabindex="-1"
-                />
-              );
-            })}
+        <div class="lab-instruction">
+          <p class="eyebrow">Navigation Instruction</p>
+          <p data-instruction></p>
+          <p class="lab-clause">Active Clause <strong data-clause></strong></p>
+        </div>
+        <div class="lab-grid">
+          <div class="lab-observation">
+            <figure class="lab-view">
+              <figcaption><span><Icon name="camera" size={16} /> Agent Observation</span><span data-viewpoint></span></figcaption>
+              <div data-agent-scene></div>
+            </figure>
+            <div class="lab-transport">
+              <button type="button" class="btn-academic lab-play" data-play><span data-play-start aria-hidden="true"><Icon name="play" size={16} /></span><span data-play-pause aria-hidden="true" hidden><Icon name="pause" size={16} /></span><span data-play-text>Play</span></button>
+              <button type="button" class="btn-academic" data-prev aria-label="Previous Step"><Icon name="arrow-left" size={16} /></button>
+              <button type="button" class="btn-academic" data-next aria-label="Next Step"><Icon name="arrow-right" size={16} /></button>
+              <button type="button" class="btn-academic" data-reset><Icon name="rotate-ccw" size={16} /> Restart</button>
+              <label><span class="assistive-text">Playback Speed</span><select data-speed><option value="1400">1×</option><option value="700">2×</option><option value="2300">0.6×</option></select></label>
+              <label class="lab-frame-mode"><input data-detail type="checkbox" /> Inspect Each Stage</label>
+            </div>
+            <details class="lab-map">
+              <summary>Floor Plan <span>Observer Overview</span></summary>
+              <div data-floor-map></div>
+              <p>The overview can show the floor plan and traveled route. The surrogate policy receives only its current observations and retained evidence.</p>
+            </details>
           </div>
-          <svg class="map-route" viewBox={`0 0 ${columns} ${rows}`} aria-hidden="true">
-            <polyline points={routePoints(initialRoute)} data-route />
-          </svg>
+
+          <div class="lab-inspector">
+            <div class="lab-inspector-head"><h2>Decision Inspector</h2><span data-step></span></div>
+            <p class="lab-stage" data-stage></p>
+            <ol class="lab-pathway" data-pathway aria-label="Computational Pathway"></ol>
+            <p class="lab-status" data-status aria-live="polite"></p>
+            <div class="lab-tabs" aria-label="Inspector Views">
+              <button type="button" aria-pressed="true" data-panel="grounding">Grounding</button>
+              <button type="button" aria-pressed="false" data-panel="graph">Scene Graph</button>
+              <button type="button" aria-pressed="false" data-panel="budget">Gate &amp; Budget</button>
+              <button type="button" aria-pressed="false" data-panel="trace">Decision Trace</button>
+            </div>
+            <div class="lab-panel" data-pane="grounding"></div>
+            <div class="lab-panel" data-pane="graph" hidden></div>
+            <div class="lab-panel" data-pane="budget" hidden></div>
+            <div class="lab-panel" data-pane="trace" hidden></div>
+          </div>
         </div>
-        <figcaption>
-          <ul class="map-key" aria-label="Map Legend">
-            <li><span aria-hidden="true">S</span> Start</li>
-            <li><span aria-hidden="true">G</span> Goal</li>
-            <li><span class="key-wall" aria-hidden="true"></span> Obstacle</li>
-            <li><span class="key-route" aria-hidden="true"></span> Route</li>
-          </ul>
-          <p id="map-instructions" hidden>Tap a tile to add or remove an obstacle. With a keyboard, use arrow keys to move and Space to toggle.</p>
-        </figcaption>
-      </figure>
-      <div class="sandbox-context">
-        <p class="sandbox-note">Illustrative grid and routes. DyGRAV uses visual observations and language instructions to navigate 3D environments.</p>
-        <a class="btn-academic" href={import.meta.env.BASE_URL + 'projects/dygrav/'}>
-          Explore DyGRAV <Icon name="arrow-right" size={16} />
-        </a>
+        <details class="lab-explainer">
+          <summary>Compare Reasoning Modes</summary>
+          <p>Each mode starts from the same viewpoint with the same instruction and budget. Results below are synthetic episode outcomes.</p>
+          <div data-comparison></div>
+        </details>
+        <details class="lab-explainer">
+          <summary>How the Simulator Models Uncertainty</summary>
+          <p>The surrogate normalizes observed candidate alignment scores, combines normalized entropy with the one minus the positive top-two separation, and smooths the result with an exponential moving average. A threshold and hysteresis govern escalation. Episode quota, per-step allowance, and cooldown can block an expert even when grounding remains ambiguous.</p>
+          <p>The contextual expert scores synthetic observed attributes. The relational expert uses bounded memory and geometric relationships. Compute units, calibration, and similarity scores belong to this teaching simulator.</p>
+          <a href={paper}>Read the Paper <Icon name="arrow-up-right" size={16} /></a>
+        </details>
       </div>
     </section>
+
+    <DygravLabResults />
   </main>
+  <Footer />
 </Layout>
 
 <script>
-  import { columns, rows, scenarios, findRoute, routePoints, routeSummary } from '../lib/navigation-sandbox';
-
-  const sandbox = document.querySelector<HTMLElement>('[data-sandbox]')!;
-  const controls = sandbox.querySelector<HTMLElement>('[data-controls]')!;
-  const instructions = sandbox.querySelector<HTMLElement>('#map-instructions')!;
-  const select = sandbox.querySelector<HTMLSelectElement>('#navigation-scenario')!;
-  const reset = sandbox.querySelector<HTMLButtonElement>('[data-reset]')!;
-  const status = sandbox.querySelector<HTMLOutputElement>('[data-status]')!;
-  const routeLine = sandbox.querySelector<SVGPolylineElement>('[data-route]')!;
-  const tiles = new Map([...sandbox.querySelectorAll<HTMLButtonElement>('[data-cell]')].map(tile =>
-    [Number(tile.dataset.cell), tile] as const,
-  ));
-  let walls = new Set<number>();
-  let current = tiles.values().next().value!;
-
-  function updateMap() {
-    for (const [cell, tile] of tiles) {
-      tile.classList.toggle('wall', walls.has(cell));
-      tile.setAttribute('aria-pressed', String(walls.has(cell)));
-    }
-    const route = findRoute(walls);
-    routeLine.setAttribute('points', routePoints(route));
-    status.value = routeSummary(route);
-  }
-
-  function loadScenario(scenario: keyof typeof scenarios) {
-    select.value = scenario;
-    walls = new Set(scenarios[scenario]);
-    updateMap();
-  }
-
-  function setCurrent(tile: HTMLButtonElement) {
-    current.tabIndex = -1;
-    current = tile;
-    current.tabIndex = 0;
-  }
-
-  for (const [cell, tile] of tiles) {
-    tile.disabled = false;
-    tile.addEventListener('focus', () => setCurrent(tile));
-    tile.addEventListener('click', () => {
-      if (walls.has(cell)) walls.delete(cell);
-      else walls.add(cell);
-      select.value = 'custom';
-      updateMap();
-    });
-    tile.addEventListener('keydown', event => {
-      const directions: Record<string, [number, number]> = {
-        ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1],
-      };
-      const step = directions[event.key];
-      if (!step) return;
-      event.preventDefault();
-      const [dx, dy] = step;
-      let x = cell % columns + dx;
-      let y = Math.floor(cell / columns) + dy;
-      while (x >= 0 && x < columns && y >= 0 && y < rows) {
-        const next = tiles.get(y * columns + x);
-        if (next) {
-          next.focus({ preventScroll: true });
-          return;
-        }
-        x += dx;
-        y += dy;
-      }
-    });
-  }
-  select.addEventListener('change', () => {
-    if (select.value in scenarios) loadScenario(select.value as keyof typeof scenarios);
-  });
-  reset.addEventListener('click', () => loadScenario('corridor'));
-  setCurrent(current);
-  loadScenario('corridor');
-  controls.hidden = false;
-  instructions.hidden = false;
+  import { mountDygravLab } from '../lib/dygrav-lab';
+  const lab = document.querySelector<HTMLElement>('[data-dygrav-lab]');
+  if (lab) mountDygravLab(lab);
 </script>
 
 <style>
-  .playground { padding-block: clamp(2.5rem, 7vw, 5.5rem); }
-  .playground-heading { padding-block-end: clamp(1.4rem, 4vw, 2.7rem); border-block-end: 1px solid var(--rule); }
-  .playground-heading h1 { font-size: clamp(2.6rem, 6vw, 5.7rem); letter-spacing: -.055em; }
-  .playground-heading p { margin-block-start: .7rem; color: var(--muted); }
-  .sandbox { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.55fr); grid-template-areas: "copy map" "context map"; grid-template-rows: auto 1fr; gap: 0 clamp(1.5rem, 5vw, 4rem); margin-block-start: clamp(1.4rem, 4vw, 2.7rem); }
-  .sandbox-copy { grid-area: copy; }
-  .sandbox-context { grid-area: context; }
-  .sandbox h2 { font-size: clamp(1.8rem, 3.7vw, 3rem); }
-  .sandbox-copy p { margin-block: .9rem; }
-  .question { color: var(--blue); font-weight: 650; }
-  .sandbox-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; margin-block: 1.25rem; }
-  .sandbox-controls label { grid-column: 1 / -1; font-size: .88rem; font-weight: 650; }
-  .sandbox-controls select { max-inline-size: 100%; min-inline-size: 0; min-block-size: 44px; font: inherit; font-size: .9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 0; padding: .45rem; }
-  .sandbox-note { margin-block: 0 .9rem; font-size: .9rem; color: var(--muted); }
-  .sandbox-figure { grid-area: map; min-inline-size: 0; align-self: start; border: 1px solid var(--rule); background: var(--surface); }
-  .map-heading, figcaption { padding: .75rem clamp(.65rem, 2vw, 1.1rem); }
-  .map-heading { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: .86rem; font-weight: 650; }
-  output { font-variant-numeric: tabular-nums; color: var(--blue); }
-  .sandbox-map { position: relative; background: var(--rule); border-block: 1px solid var(--rule); }
-  .map-cells { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
-  .map-tile, .map-endpoint { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-inline-end: 1px solid var(--rule); border-block-end: 1px solid var(--rule); color: var(--ink); background: var(--paper); }
-  .map-tile:focus-visible { z-index: 2; outline-offset: -3px; }
-  .map-tile:disabled { cursor: default; }
-  @media (hover: hover) { .map-tile:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--blue); } }
-  .map-tile.wall, .map-key .key-wall { background: repeating-linear-gradient(135deg, var(--wash) 0 4px, var(--rule) 4px 5px); }
-  .map-endpoint { z-index: 1; background: var(--blue); color: var(--paper); font-size: .85rem; font-weight: 750; }
-  .map-route { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
-  .map-route polyline { fill: none; stroke: var(--blue); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-  .map-key { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: 0; margin: 0; list-style: none; font-size: .83rem; }
-  .map-key li { display: flex; align-items: center; gap: .32rem; }
-  .map-key span { display: inline-grid; place-items: center; width: 1rem; height: 1rem; background: var(--blue); color: var(--paper); font-size: .69rem; font-weight: 700; }
-  .map-key .key-wall { border: 1px solid var(--rule); }
-  .map-key .key-route { height: 2px; }
-  #map-instructions { color: var(--muted); font-size: .85rem; margin-block-start: .55rem; }
-  @media (max-width: 47rem) {
-    .playground { padding-block-start: 1.5rem; }
-    .sandbox { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "map" "context"; grid-template-rows: auto; row-gap: 1.2rem; }
-    .sandbox-controls { max-inline-size: 24rem; margin-block-end: 0; }
+  .lab { padding-block: 1.15rem 4rem; }
+  .lab-heading { margin-block: 1.15rem 1.15rem; max-width: 61rem; }
+  .lab-heading h1 { font-size: clamp(2.35rem, 5vw, 4.35rem); letter-spacing: -.05em; margin-block: .3rem .6rem; }
+  .lab-question { font-size: clamp(1.1rem, 2vw, 1.4rem); }
+  .lab-disclosure { margin-top: .65rem; color: var(--muted); max-width: 90ch; font-size: .91rem; }
+  .lab-settings, .lab-instruction, .lab-inspector, .lab-view, .lab-map, .lab-explainer { border: 1px solid var(--rule); background: var(--surface); }
+  .lab-settings { display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 1rem; padding: .85rem; }
+  .lab-settings label, .lab-transport label { min-width: 0; font-size: .83rem; font-weight: 650; }
+  .lab select { min-height: 42px; max-width: 100%; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font: inherit; padding: .35rem .55rem; }
+  .lab-settings select, .lab-settings input { display: block; width: 100%; margin-top: .3rem; }
+  .lab-budget output { float: inline-end; color: var(--blue); }
+  .lab input[type="range"] { accent-color: var(--blue); height: 36px; }
+  .lab-instruction { border-top: 0; padding: .85rem; margin-bottom: 1.2rem; }
+  .lab-instruction [data-instruction] { font-size: clamp(1.05rem, 2vw, 1.25rem); font-weight: 650; }
+  .lab-clause { color: var(--muted); font-size: .84rem; margin-top: .25rem; }
+  .lab-clause strong { color: var(--blue); margin-inline-start: .4rem; }
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; gap: 1.2rem; }
+  .lab-view { overflow: hidden; }
+  .lab-view figcaption, .lab-inspector-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; padding: .7rem .85rem; }
+  .lab-view figcaption { color: var(--muted); font-size: .8rem; font-weight: 650; }
+  .lab-view figcaption span:first-child, .lab-transport button, .lab-play span { display: inline-flex; align-items: center; gap: .35rem; }
+  [data-agent-scene] { min-height: 1px; background: #d1c8b6; }
+  [data-agent-scene] :global(svg), [data-floor-map] :global(svg) { display: block; width: 100%; height: auto; }
+  .lab-transport { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; padding-block: .7rem; }
+  .lab-transport button { min-height: 42px; }
+  .lab-transport button:disabled { opacity: .45; cursor: default; }
+  .lab-frame-mode { display: inline-flex; align-items: center; gap: .35rem; min-height: 42px; }
+  .lab-inspector h2 { font-size: 1.4rem; }
+  .lab-inspector-head span, .lab-stage { font-size: .8rem; font-weight: 650; }
+  .lab-stage { color: var(--blue); padding: 0 .85rem; }
+  .lab-pathway { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; padding: 0 .85rem; margin: .55rem 0; }
+  .lab-pathway :global(li) { padding: .15rem .35rem; border: 1px solid var(--rule); color: var(--muted); font-size: .71rem; }
+  .lab-pathway :global([aria-current]) { border-color: var(--blue); color: var(--blue); }
+  .lab-status { min-height: 3.5em; padding: .3rem .85rem .6rem; font-size: .84rem; }
+  .lab-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lab-tabs button { min-height: 44px; padding: .3rem .2rem; background: var(--paper); border: 0; border-block: 1px solid var(--rule); color: var(--muted); font-size: .74rem; }
+  .lab-tabs button[aria-pressed="true"] { border-bottom: 2px solid var(--blue); color: var(--ink); font-weight: 650; }
+  .lab-panel { padding: .85rem; min-height: 15rem; font-size: .83rem; }
+  .lab-panel :global(h3) { font-size: 1.1rem; margin: .55rem 0 .35rem; }
+  .lab-panel :global(p) { margin-block: .3rem; }
+  .lab-panel :global(meter) { width: 100%; accent-color: var(--blue); height: .7rem; }
+  .lab-panel :global(meter::-webkit-meter-bar) { background: var(--wash); border: 0; border-radius: 0; }
+  .lab-panel :global(meter::-webkit-meter-optimum-value) { background: var(--blue); }
+  .lab-panel :global(meter::-moz-meter-bar) { background: var(--blue); }
+  .lab-panel :global(.score-row) { display: grid; grid-template-columns: 1fr auto; gap: .1rem .5rem; margin-block: .4rem; }
+  .lab-panel :global(.score-row meter) { grid-column: 1 / -1; }
+  .lab-panel :global(.crop-grid) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
+  .lab-panel :global(.crop-grid svg) { display: block; width: 100%; max-height: 6rem; background: #d1c8b6; }
+  .lab-panel :global(.graph-svg) { width: 100%; display: block; }
+  .lab-panel :global(.graph-node) { border: 1px solid var(--rule); color: var(--ink); background: var(--paper); margin: .16rem; padding: .25rem .4rem; min-height: 36px; }
+  .lab-panel :global(.graph-node[aria-pressed="true"]) { border-color: var(--blue); }
+  .lab-panel :global(.trace-button) { background: transparent; border: 0; color: var(--blue); padding: .2rem; text-align: start; }
+  .lab-map, .lab-explainer { padding: .75rem .85rem; }
+  .lab-map p, .lab-explainer p { color: var(--muted); font-size: .89rem; margin: .4rem 0; }
+  .lab-map summary span { font-size: .75rem; color: var(--muted); padding-inline-start: .35rem; }
+  .lab-explainer { margin-top: .85rem; }
+  .lab-explainer summary, .lab-map summary { font-weight: 650; }
+  [data-comparison] :global(.comparison-grid) { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .65rem; }
+  [data-comparison] :global(.comparison-item) { padding: .65rem; border: 1px solid var(--rule); }
+  [data-comparison] :global(h3) { font-size: 1.05rem; }
+  @media (max-width: 55rem) {
+    .lab-grid { grid-template-columns: minmax(0,1fr); }
+  }
+  @media (max-width: 42rem) {
+    .lab-settings, [data-comparison] :global(.comparison-grid) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .lab-scenario { grid-column: 1 / -1; }
+    .lab-heading { margin-block-start: 1.45rem; }
   }
 </style>

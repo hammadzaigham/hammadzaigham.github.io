@@ -38,6 +38,7 @@ const sections = [
       <div class="case-actions">{project.artifacts.map(artifact => artifact.url && <a href={artifact.url.startsWith('#') ? base + artifact.url : artifact.url}>{artifact.label} <Icon name={artifact.url.startsWith('#') ? 'arrow-right' : 'arrow-up-right'} size={16} /></a>)}</div>
       <p class="project-question">{project.question}</p>
       <p class="project-deck">{project.summary}</p>
+      {project.id === 'dygrav' && <a href={base + 'playground/'} class="btn-academic btn-primary"><Icon name="compass" /> Explore Interactive Lab <Icon name="arrow-right" size={16} /></a>}
     </header>
     {sections.length > 1 && <ProjectNav sections={sections} />}
     {project.id === 'dygrav' && <>
@@ -45,6 +46,14 @@ const sections = [
       {system && <ProjectWalkthrough system={system} projectId={project.id} />}
       <Benchmarks />
       <ResearchImage image={qualitative} />
+      <section class="project-block" aria-labelledby="lab-preview-title">
+        <h2 id="lab-preview-title">Inside the Interactive Lab</h2>
+        <p>Follow a synthetic episode and compare what happens when uncertain grounding triggers extra reasoning.</p>
+        <a href={base + 'playground/'} class="lab-preview-link" aria-label="Explore Interactive Lab">
+          <img src={base + 'research/dygrav-lab-preview.webp'} width="687" height="387" loading="lazy" decoding="async" alt="Simulator view at the room junction with candidate bowls outlined on the counter and dining table." />
+        </a>
+        <p class="research-credit">Captured from the educational simulator.</p>
+      </section>
     </>}
     {project.id === 'preysense' && <section class="project-block" aria-labelledby="gallery-title"><h2 id="gallery-title">Application Gallery</h2><p>Dashboard, fan control, launcher, tuning, and performance overlay from the public project repository.</p><div class="app-gallery">{appImages.map(image => <ResearchImage image={image} />)}</div><p class="research-credit"><a href={base + 'research/preysense-license.txt'}>PreySense MIT license</a></p></section>}
     {project.id === 'dwc-fastauth' && <AuthenticationTaxonomy />}
@@ -61,3 +70,7 @@ const sections = [
   <ResearchViewer />
   <Footer />
 </Layout>
+<style>
+  .lab-preview-link { display: block; width: fit-content; border: 1px solid var(--rule); margin-top: .75rem; }
+  .lab-preview-link img { height: auto; }
+</style>

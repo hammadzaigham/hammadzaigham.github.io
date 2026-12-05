@@ -1,0 +1,81 @@
+---
+import Icon from './Icon.astro';
+import { benchmarks } from '../data/researchEvidence';
+
+const trainedRows = [
+  { metric: 'Expert Trigger Rate', baseline: 12.14, result: 8.19 },
+  { metric: 'Mean Latency (ms/step)', baseline: 300.38, result: 230.44 },
+  { metric: 'Attribute F1', baseline: 70.27, result: 82.38 },
+  { metric: 'Relational F1', baseline: 68.39, result: 79.22 },
+];
+const transferRows = [{ metric: 'Attribute F1', baseline: 50.72, result: 70.49 }];
+const ablationRows = [
+  ['Success Rate', 78.23, 77.17, 80.34],
+  ['SPL', 68.41, 67.05, 76.19],
+  ['Attribute F1', 80.12, 75.49, 82.22],
+  ['Relational F1', 73.33, 78.26, 79.47],
+  ['Mean Latency (ms/step)', 225.28, 210.31, 230.16],
+  ['Expert Trigger Rate', 8.09, 8.14, 8.08],
+] as const;
+const formatMetric = (name: string, value: number) => value.toFixed(2) + (name.includes('ms/step') ? '' : '%');
+---
+<section class="lab-results" aria-labelledby="published-results-title">
+  <h2 id="published-results-title">Published Results</h2>
+  <p>Measured in the paper’s benchmark settings. The lab above reports individual synthetic episodes and uses illustrative compute units.</p>
+  <div class="lab-result-tables">
+    {benchmarks.map((group, index) => (
+      <table>
+        <caption>{group.title} <span>{group.reference}</span></caption>
+        <thead><tr><th scope="col">Metric</th><th scope="col">GOAT</th><th scope="col">DyGRAV</th></tr></thead>
+        <tbody>
+          {[...group.rows, ...(index === 0 ? trainedRows : transferRows)].map(row => (
+            <tr>
+              <th scope="row">{row.metric}</th>
+              <td>{formatMetric(row.metric, row.baseline)}</td>
+              <td>{formatMetric(row.metric, row.result)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ))}
+  </div>
+  <details class="lab-ablation">
+    <summary>Component Ablations <Icon name="chevron-down" size={16} /></summary>
+    <table>
+      <caption>R2R Validation Unseen <span>Table 4</span></caption>
+      <thead><tr><th scope="col">Metric</th><th scope="col">VLM Only</th><th scope="col">IRSG Only</th><th scope="col">Full</th></tr></thead>
+      <tbody>
+        {ablationRows.map(([label, ...values]) => (
+          <tr><th scope="row">{label}</th>{values.map(value => <td>{formatMetric(label, value)}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+    <p>The ablation and main benchmark tables report separate runs. Table 4 contains no fast-path-only result.</p>
+  </details>
+  <p>SR is success rate. SPL is success weighted by path length. Trigger rate is the share of steps that invoked expert reasoning. Hardware latency and episode budget adherence are separate measurements.</p>
+  <a href="https://doi.org/10.3390/info17101030">Read the DyGRAV Paper <Icon name="arrow-up-right" size={16} /></a>
+</section>
+
+<style>
+  .lab-results { margin-block: clamp(2rem, 5vw, 4rem); padding-block-start: 1.25rem; border-block-start: 1px solid var(--rule); }
+  .lab-results h2 { font-size: clamp(1.75rem, 3vw, 2.4rem); }
+  .lab-results p { max-width: 72ch; margin-block: .6rem 1rem; color: var(--muted); }
+  .lab-result-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+  .lab-results table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: .87rem; font-variant-numeric: tabular-nums; }
+  .lab-results caption { padding: .6rem .5rem; text-align: start; font-weight: 700; background: var(--wash); }
+  .lab-results caption span { display: inline-block; margin-inline-start: .3rem; color: var(--muted); font-size: .8em; font-weight: 500; }
+  .lab-results th, .lab-results td { padding: .45rem .5rem; border-block-end: 1px solid var(--rule); text-align: start; }
+  .lab-results th[scope="row"] { font-weight: 500; }
+  .lab-results td { text-align: end; white-space: nowrap; }
+  .lab-results th[scope="col"]:not(:first-child) { text-align: end; }
+  .lab-ablation { margin-block: 1.25rem; border-block: 1px solid var(--rule); }
+  .lab-ablation summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; font-weight: 700; list-style: none; }
+  .lab-ablation summary::-webkit-details-marker { display: none; }
+  .lab-ablation[open] summary :global(svg) { transform: rotate(180deg); }
+  .lab-results a { display: inline-flex; align-items: center; gap: .35rem; }
+  @media (max-width: 50rem) { .lab-result-tables { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 25rem) {
+    .lab-results table { font-size: .8rem; }
+    .lab-results td, .lab-results th { padding-inline: .28rem; }
+  }
+</style>

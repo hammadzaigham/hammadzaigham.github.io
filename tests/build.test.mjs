@@ -125,3 +125,14 @@ test('interactive routes preserve native controls and correct figure targets', (
   assert.match(dygrav, /data-thumb="[^"]*\/research\/thumbs\/dygrav-architecture\.webp"/);
   assert.ok(existsSync(path.join(root, 'research/thumbs/dygrav-architecture.webp')));
 });
+
+test('the DyGRAV lab is optional and separates simulator assets from the homepage', () => {
+  const lab = htmlByPage.get('playground/index.html');
+  const project = htmlByPage.get('projects/dygrav/index.html');
+  assert.match(lab, /original trained model does not run in the browser/);
+  assert.match(lab, /data-agent-scene/);
+  assert.match(lab, /Published Results/);
+  assert.match(project, /Explore Interactive Lab/);
+  assert.match(project, /dygrav-lab-preview\.webp/);
+  assert.doesNotMatch(homepage, /dygrav-lab-preview\.webp|data-agent-scene/);
+});
