@@ -6,7 +6,7 @@ import test from 'node:test';
 
 const root = process.env.TEST_DIST_DIR ?? fileURLToPath(new URL('../dist/', import.meta.url));
 const projects = ['roadwatch', 'dygrav', 'preysense', 'dwc-fastauth', 'legalbhai'];
-const pages = ['index.html', 'cv/index.html', 'playground/index.html', ...projects.map(id => 'projects/' + id + '/index.html')];
+const pages = ['index.html', 'cv/index.html', 'research/index.html', 'work/index.html', 'journey/index.html', 'recognition/index.html', 'playground/index.html', ...projects.map(id => 'projects/' + id + '/index.html')];
 const htmlByPage = new Map(pages.map(page => [page, readFileSync(path.join(root, page), 'utf8')]));
 const homepage = htmlByPage.get('index.html');
 const canonical = new URL(homepage.match(/rel="canonical" href="([^"]+)"/)[1]);

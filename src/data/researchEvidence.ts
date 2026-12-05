@@ -73,6 +73,27 @@ const roadwatchCaptures: ResearchImage[] = [
     alt: 'Satellite view of Mississippi with markers for verified and pending hazards.' },
 ].map(image => ({ ...image, source: roadwatchDemo, credit: 'RoadWatch · interface capture' }));
 
+export const blenderScenes: Record<'embodied' | 'mobility' | 'trusted', ResearchImage> = {
+  embodied: {
+    file: 'scene-embodied-ai.webp', width: 1280, height: 800,
+    title: 'Embodied AI · Compositional Navigation Environment',
+    alt: '3D indoor living and dining room with a sage couch, navigation path curving toward an oak dining table with a ceramic bowl next to a sunlit window, and a second bowl on the counter.',
+    source: dygrav, credit: 'Original 3D scene · Blender 5.3 Cycles',
+  },
+  mobility: {
+    file: 'scene-intelligent-mobility.webp', width: 1280, height: 800,
+    title: 'Intelligent Mobility · Roadway Hazard Localization',
+    alt: '3D roadway environment showing an approaching inspection vehicle, a localized pothole defect in the lane, lane markings, and a roadside camera mast.',
+    source: roadwatchDemo, credit: 'Original 3D scene · Blender 5.3 Cycles',
+  },
+  trusted: {
+    file: 'scene-trusted-systems.webp', width: 1280, height: 800,
+    title: 'Trusted Systems · Dynamic Wireless EV Charging',
+    alt: '3D EV charging lane with an electric vehicle approaching an embedded wireless charging pad, a roadside unit mast, backend cabinet, and pre-authorization signal arcs.',
+    source: 'https://hammadzaigham.github.io/research/#pub-ev-auth-2026', credit: 'Original 3D scene · Blender 5.3 Cycles',
+  },
+};
+
 export const roadwatchImages: ResearchImage[] = [
   { ...roadwatchCaptures[3], dark: roadwatchCaptures[0] },
   roadwatchCaptures[1],

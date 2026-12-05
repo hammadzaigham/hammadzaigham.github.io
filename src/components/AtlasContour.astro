@@ -1,0 +1,75 @@
+---
+const contourCount = 15;
+const pointCount = 48;
+const phase = (angle: number, radius: number) => {
+  const relief = 1 + .16 * Math.cos(3 * angle + .58 * radius) + .105 * Math.sin(5 * angle - .4 * radius);
+  const x = radius * relief * Math.cos(angle);
+  const y = radius * relief * Math.sin(angle);
+  return {
+    x: 341 + x * 241 + y * 45,
+    y: 191 + y * 112 - x * 33 - 142 * Math.exp(-3.8 * radius ** 2) + 9 * radius * Math.sin(2 * angle),
+  };
+};
+const point = ({ x, y }: ReturnType<typeof phase>) => x.toFixed(1) + ' ' + y.toFixed(1);
+const contours = Array.from({ length: contourCount }, (_, i) =>
+  'M' + Array.from({ length: pointCount }, (_, j) => point(phase(j * 2 * Math.PI / pointCount, .11 + i * .061))).join('L') + 'Z'
+);
+const landmarks = [[.58,2.9],[.32,1.58],[.58,.88],[.77,.18],[.89,5.25],[.56,4.65],[.29,5.81],[.42,3.98],[.83,2.15],[.67,3.42]]
+  .map(([radius, angle]) => phase(angle, radius));
+const routes = [[8,0,1,2,3,4],[9,0,7,5,6,2],[7,1,6,3]].map(route => 'M' + route.map(i => point(landmarks[i])).join('L'));
+---
+<div class="atlas-contour" data-atlas-contour>
+  <svg viewBox="0 0 680 360" fill="none" aria-hidden="true" focusable="false">
+    <path class="contour-frame" d="M48 55v-15h15m554 0h15v15m0 250v15h-15m-554 0H48v-15 M40 180h16m568 0h16 M340 34v12m0 268v12" />
+    <path class="contour-grid" d="M76 112h528M76 180h528M76 248h528M142 58v244M241 58v244M340 58v244M439 58v244M538 58v244" />
+    <g class="contour-lines">
+      {contours.toReversed().map((path, index) => <path d={path} class:list={[index % 4 === 0 && 'contour-major']} />)}
+    </g>
+    <g class="contour-network">
+      {routes.map((route, index) => <path class:list={['network-edge', index === 0 && 'network-main']} d={route} pathLength="1" style={'--order:' + index} />)}
+      {landmarks.map(({ x, y }, index) => <circle cx={x} cy={y} r={index === 0 || index === 4 ? 4.4 : 2.9} />)}
+    </g>
+  </svg>
+</div>
+
+<script>
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if ('IntersectionObserver' in window) {
+    for (const artwork of document.querySelectorAll<HTMLElement>('[data-atlas-contour]')) {
+      let inView = false;
+      const sync = () => {
+        const playing = inView && !document.hidden && !motion.matches;
+        if (playing) artwork.dataset.started = '';
+        artwork.toggleAttribute('data-playing', playing);
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        sync();
+      }, { threshold: .15 });
+      observer.observe(artwork);
+      document.addEventListener('visibilitychange', sync);
+      motion.addEventListener('change', sync);
+    }
+  }
+</script>
+
+<style>
+  .atlas-contour { inline-size: 100%; color: var(--blue); display: grid; place-items: center; }
+  .atlas-contour svg { inline-size: 100%; block-size: auto; overflow: visible; }
+  .contour-frame { stroke: var(--muted); opacity: .38; }
+  .contour-grid { stroke: var(--rule); stroke-dasharray: 2 6; opacity: .65; }
+  .contour-lines { stroke: currentColor; stroke-width: 1.05; opacity: .52; }
+  .contour-major { stroke-width: 1.85; }
+  .network-edge { stroke: currentColor; stroke-width: 1.6; opacity: .68; }
+  .network-main { stroke-width: 2.4; opacity: 1; }
+  .contour-network circle { stroke: currentColor; stroke-width: 2; fill: var(--hero, var(--surface)); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-started] .contour-lines { animation: settle-contours 4.4s ease-in-out both paused; }
+    [data-started] .network-edge { stroke-dasharray: 1; animation: draw-route 2s cubic-bezier(.3,.1,.2,1) calc(1s + var(--order) * .36s) both paused; }
+    [data-started] .contour-network circle { animation: resolve-landmarks 750ms ease-out 1.85s both paused; }
+    [data-playing] :is(.contour-lines, .network-edge, .contour-network circle) { animation-play-state: running; }
+  }
+  @keyframes settle-contours { from { opacity: .92; } 40% { opacity: .83; } to { opacity: .52; } }
+  @keyframes draw-route { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes resolve-landmarks { from { opacity: 0; } to { opacity: 1; } }
+</style>

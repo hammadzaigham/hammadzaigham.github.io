@@ -83,6 +83,11 @@ const paper = 'https://doi.org/10.3390/info17101030';
           <p>The contextual expert scores synthetic observed attributes. The relational expert uses bounded memory and geometric relationships. Compute units, calibration, and similarity scores belong to this teaching simulator.</p>
           <a href={paper}>Read the Paper <Icon name="arrow-up-right" size={16} /></a>
         </details>
+        <details class="lab-explainer">
+          <summary>Published Figure 4 Illustrative Values</summary>
+          <p>In Figure 4 of the published paper ("Walk past the couch and stop near the ceramic bowl on the dining table next to the window"), initial candidate attention is nearly tied (0.48 vs. 0.52, entropy 0.98, top-two margin 0.04, combined uncertainty 0.92 above the 0.80 trigger). Contextual VLM querying for "ceramic bowl" scores Candidate 1 at 0.89 vs. 0.11, shifting fused attention (β = 0.75) to 0.79 vs. 0.21 while the IRSG confirms <code>next_to(table, window)</code> with confidence 0.91 before returning to the fast path.</p>
+          <p>These numbers are published illustrative values from the article, separate from the deterministic browser surrogate above.</p>
+        </details>
       </div>
     </section>
 

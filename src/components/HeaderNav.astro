@@ -1,21 +1,33 @@
 ---
+import Icon from './Icon.astro';
 import ThemeControl from './ThemeControl.astro';
 import { RESEARCH_DATA } from '../data/researchData';
 const { candidate } = RESEARCH_DATA;
 const base = import.meta.env.BASE_URL;
 const isCV = Astro.url.pathname.replace(/\/$/, '').endsWith('/cv');
 const isHome = Astro.url.pathname === base;
+const destinations = [['', 'Home'], ['research/', 'Research'], ['work/', 'Work'], ['journey/', 'Journey'], ['recognition/', 'Recognition']];
+const currentPage = (path: string) => Astro.url.pathname === base + path ||
+  (path === 'work/' && Astro.url.pathname.startsWith(base + 'projects/'));
 const links = [['publications', 'Publications'], ['case-studies', 'Projects'], ['experience', 'Experience'], ['honors', 'Honors']];
 ---
 <header class:list={['site-nav', { 'site-nav-home': isHome }]}>
   <div class="atlas-container nav-inner">
     <a href={base} class="nav-brand">{candidate.name}</a>
-    <nav aria-label="Main Navigation">
+    <nav class="atlas-desktop-nav" aria-label="Main Navigation">
       <ul class="nav-links">
-        {links.map(([id, label]) => <li><a href={base + '#' + id}>{label}</a></li>)}
+        {destinations.map(([path, label]) => <li><a href={base + path} aria-current={currentPage(path) ? 'page' : undefined}>{label}</a></li>)}
       </ul>
     </nav>
-    <div class="nav-tools"><a href={base + 'cv/'} class="nav-cv" aria-label="CV (Curriculum Vitae)" aria-current={isCV ? 'page' : undefined}>CV</a><ThemeControl /></div>
+    <div class="nav-tools"><a href={base + 'cv/'} class="nav-cv" aria-label="CV (Curriculum Vitae)" aria-current={isCV ? 'page' : undefined}>CV</a><ThemeControl />
+      <details class="atlas-mobile-menu">
+        <summary aria-label="Menu"><Icon name="menu" size={20} /></summary>
+        <nav aria-label="Mobile Navigation">
+          <ul class="nav-links">
+            {destinations.map(([path, label]) => <li><a href={base + path} aria-current={currentPage(path) ? 'page' : undefined}>{label}</a></li>)}
+          </ul>
+        </nav>
+      </details></div>
   </div>
   {isHome && <div class="reading-meter" aria-hidden="true"><span></span></div>}
 </header>
@@ -28,7 +40,6 @@ const links = [['publications', 'Publications'], ['case-studies', 'Projects'], [
   const header = document.querySelector('.site-nav');
   if (rail && header) {
     const anchors = [...rail.querySelectorAll<HTMLAnchorElement>('a')];
-    const headerLinks = [...header.querySelectorAll<HTMLAnchorElement>('.nav-links a')];
     const sections = anchors.map(link => document.getElementById(link.hash.slice(1)));
     const meter = header.querySelector<HTMLElement>('.reading-meter');
     let pending = false;
@@ -44,7 +55,7 @@ const links = [['publications', 'Publications'], ['case-studies', 'Projects'], [
         : Math.max(0, sections.findLastIndex(section => section && section.getBoundingClientRect().top <= marker));
       if (current !== previous) {
         previous = current;
-        for (const link of [...anchors, ...headerLinks]) {
+        for (const link of anchors) {
           if (link.hash === anchors[current]?.hash) link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');
         }

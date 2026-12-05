@@ -1,0 +1,186 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeaderNav from '../components/HeaderNav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import ResearchImage from '../components/ResearchImage.astro';
+import ResearchViewer from '../components/ResearchViewer.astro';
+import PublicationsList from '../components/PublicationsList.astro';
+import BibtexModal from '../components/BibtexModal.astro';
+import { RESEARCH_DATA } from '../data/researchData';
+import { qualitative, roadwatchImages, taxonomy } from '../data/researchEvidence';
+
+const base = import.meta.env.BASE_URL;
+const { candidate, caseStudies, publications } = RESEARCH_DATA;
+const directions = {
+  dygrav: {
+    id: 'embodied-ai',
+    question: 'When should a navigation agent reason beyond its first visual guess?',
+    motivation: 'A language instruction can describe objects that look similar. Resolving which one the instruction refers to can change where the agent goes.',
+    work: 'DyGRAV adds on-demand visual querying and relational scene memory to a vision–language navigation backbone.',
+    methods: 'Grounding uncertainty, contextual visual queries, and a budget-aware inference gate.',
+    evidence: qualitative,
+    projectLabel: 'DyGRAV Case Study',
+  },
+  roadwatch: {
+    id: 'intelligent-mobility',
+    question: 'Which road detections are worth acting on?',
+    motivation: 'A detection in a dashboard camera frame may sit outside the road or repeat a hazard from an earlier frame. Field review needs useful records instead of repeated alerts.',
+    work: 'RoadWatch is a deployed roadway-inspection prototype with GPS-linked evidence and a dashboard for reviewing uncertain detections.',
+    methods: 'Pothole and crack detection, road segmentation, spatial filtering, temporal deduplication, and human review.',
+    evidence: roadwatchImages[1],
+    projectLabel: 'RoadWatch Case Study',
+  },
+  'dwc-fastauth': {
+    id: 'trusted-systems',
+    question: 'Can a vehicle authenticate before it reaches a charging pad?',
+    motivation: 'Dynamic wireless charging gives a moving vehicle a short window to establish trust. Authentication design has to account for latency and compromised infrastructure.',
+    work: 'DWC-FastAuth investigates roadside-assisted pre-authorization and short-lived pad keys. A separate accepted survey classifies EV charging authentication by interface and cryptographic technique.',
+    methods: 'Communication-interface analysis, cryptographic taxonomy, and a proposed roadside-assisted protocol.',
+    evidence: null,
+    projectLabel: 'DWC-FastAuth Proposal',
+  },
+} as const;
+const topics = candidate.interests.flatMap(interest => {
+  const project = caseStudies.find(item => interest.target === 'case-' + item.id);
+  if (!project || !(project.id in directions)) return [];
+  const direction = directions[project.id as keyof typeof directions];
+  const publication = publications.find(item => item.relatedCase?.id === project.id);
+  return [{ ...direction, label: interest.label, project, publication }];
+});
+---
+
+<Layout title="Research · Hammad Ahmed" description="Research directions, methods, and publications in embodied AI, intelligent mobility, and trusted systems.">
+  <HeaderNav />
+  <main id="main-content" tabindex="-1" class="research-page">
+    <header class="atlas-container atlas-page-heading research-intro">
+      <h1>Research</h1>
+      <p>How can intelligent systems interpret a scene, make a useful decision, and operate securely in the physical world?</p>
+      <nav class="research-index" aria-label="Research Page Sections">
+        <ul>
+          {topics.map(topic => <li><a href={'#' + topic.id}>{topic.label}</a></li>)}
+          <li><a href="#publications">Publication Archive</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="atlas-container research-directions">
+      {topics.map(topic => <section class:list={['research-topic', { 'research-topic-reverse': topic.id === 'intelligent-mobility' }]} id={topic.id} aria-labelledby={topic.id + '-title'}>
+        <div class="research-topic-copy">
+          <h2 id={topic.id + '-title'}>{topic.label}</h2>
+          <p class="research-question">{topic.question}</p>
+          <p>{topic.motivation}</p>
+          <p>{topic.work}</p>
+          <dl class="research-methods"><dt>Methods</dt><dd>{topic.methods}</dd></dl>
+          <div class="research-actions">
+            <a class="btn-academic" href={base + 'projects/' + topic.project.id + '/'}>{topic.projectLabel} <Icon name="arrow-right" size={16} /></a>
+            {topic.publication && <a href={'#pub-' + topic.publication.id}>Publication Details</a>}
+          </div>
+        </div>
+
+        <div class="research-topic-media">
+          {topic.evidence ? <ResearchImage image={topic.evidence} /> : (
+            <figure class="research-taxonomy">
+              <table>
+                <caption>EV Charging Authentication Taxonomy</caption>
+                <thead><tr><th scope="col">Interface</th>{taxonomy.families.map((family, i) => <th scope="col"><span aria-label={family}>{taxonomy.shortFamilies[i]}</span></th>)}</tr></thead>
+                <tbody>
+                  {taxonomy.interfaces.map((interfaceName, i) => <tr>
+                    <th scope="row"><span aria-label={interfaceName}>{taxonomy.shortInterfaces[i]}</span></th>
+                    {taxonomy.families.map(() => <td><span class="research-taxonomy-mark" aria-hidden="true"></span><span class="assistive-text">Represented</span></td>)}
+                  </tr>)}
+                </tbody>
+              </table>
+              <figcaption>Four communication interfaces crossed with four cryptographic families in the accepted survey of {taxonomy.studyCount} studies. <a href={base + 'projects/dwc-fastauth/#taxonomy'}>Explore the Taxonomy</a></figcaption>
+            </figure>
+          )}
+        </div>
+      </section>)}
+    </div>
+
+    <PublicationsList />
+  </main>
+  <BibtexModal />
+  <ResearchViewer />
+  <Footer />
+</Layout>
+
+<style>
+  .research-index { margin-block-start: clamp(1.4rem, 3vw, 2.5rem); }
+  .research-index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: 1px solid var(--rule);
+  }
+  .research-index a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--ink);
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .research-index a:hover { color: var(--blue); text-decoration: underline; }
+  .research-directions { padding-block-end: clamp(1.8rem, 4vw, 3.4rem); }
+  .research-topic {
+    display: grid;
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+    grid-template-areas: 'copy media';
+    gap: 1.8rem clamp(2rem, 5vw, 4.75rem);
+    align-items: center;
+    padding-block: clamp(2.4rem, 6vw, 5rem);
+    border-block-end: 1px solid var(--rule);
+  }
+  .research-topic-reverse {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    grid-template-areas: 'media copy';
+  }
+  .research-topic-copy { grid-area: copy; }
+  .research-topic-media { grid-area: media; min-width: 0; }
+  .research-topic h2 { font-size: clamp(2rem, 4vw, 3.55rem); max-width: 14ch; text-wrap: balance; }
+  .research-topic p { max-width: 51ch; margin-block-start: .8rem; }
+  .research-topic p.research-question {
+    margin-block: .95rem 1.15rem;
+    color: var(--blue);
+    font: 500 clamp(1.35rem, 2.1vw, 1.8rem)/1.23 var(--serif);
+  }
+  .research-methods {
+    margin-block-start: 1.3rem;
+    padding-block-start: .82rem;
+    border-block-start: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: .91rem;
+  }
+  .research-methods dt { font: 600 .8rem/1.5 var(--mono); color: var(--ink); }
+  .research-methods dd { margin-block-start: .22rem; }
+  .research-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1rem; margin-block-start: 1.2rem; }
+  .research-topic-media :global(.evidence-image) { max-width: 46rem; margin-inline: auto; }
+  .research-topic-reverse .research-topic-media :global(.evidence-image) { max-width: 36rem; }
+  .research-taxonomy { margin: 0; }
+  .research-taxonomy table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: clamp(.64rem, 1.05vw, .84rem);
+  }
+  .research-taxonomy caption { padding: .66rem; border: 1px solid var(--rule); border-block-end: 0; background: var(--surface); text-align: start; font-weight: 650; }
+  .research-taxonomy th, .research-taxonomy td { padding: .68rem .3rem; border: 1px solid var(--rule); overflow-wrap: anywhere; }
+  .research-taxonomy th:first-child { width: 31%; text-align: start; padding-inline-start: .6rem; }
+  .research-taxonomy td { text-align: center; }
+  .research-taxonomy-mark { display: inline-block; width: .48rem; height: .48rem; border-radius: 50%; background: var(--blue); }
+  .research-taxonomy figcaption { margin-block-start: .48rem; color: var(--muted); font-size: .83rem; }
+  .research-taxonomy figcaption a { display: inline-block; }
+  @media (max-width: 53rem) {
+    .research-topic, .research-topic-reverse { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'media'; }
+    .research-topic h2 { max-width: 20ch; }
+    .research-topic p { max-width: 62ch; }
+  }
+</style>

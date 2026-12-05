@@ -5,15 +5,16 @@ import { architecture, taxonomy } from '../data/researchEvidence';
 import { RESEARCH_DATA } from '../data/researchData';
 const { publications } = RESEARCH_DATA;
 const visualByKind = { reasoning: architecture, trustworthy: undefined };
+const { archive = false } = Astro.props as { archive?: boolean };
 const base = import.meta.env.BASE_URL;
 ---
 <section class="publications-section" id="publications" aria-labelledby="publications-title">
   <div class="atlas-container">
-    <div class="section-header"><h2 id="publications-title"><span class="chapter-number" aria-hidden="true">01</span>Publications</h2></div>
+    <div class="section-header atlas-section-header"><h2 id="publications-title">{!archive && <span class="chapter-number" aria-hidden="true">01</span>}Publications</h2>{!archive && <a class="btn-academic" href={base + 'research/#publications'}>Publication Archive <Icon name="arrow-right" size={16} /></a>}</div>
     <div class="pub-list">
-      {publications.map(pub => <article class="pub-item-card" id={'pub-' + pub.id}>
+      {publications.map((pub, index) => <article class="pub-item-card" id={'pub-' + pub.id}>
         <header class="publication-meta">
-          <p class="publication-status">{pub.year} · {pub.status === 'published' ? 'Published' : 'Accepted'}</p>
+          <p class="publication-status"><span class="notebook-fig">PAPER 0{index + 1}</span> · {pub.year} · {pub.status === 'published' ? 'Published' : 'Accepted'}</p>
           <h3>{pub.title}</h3>
           <p class="pub-authors">{pub.authors.map((author, index) => <>{author.isCandidate ? <strong>{author.name}</strong> : author.name}{index < pub.authors.length - 1 ? ', ' : '.'}</>)}</p>
           <p class="pub-venue-line">{pub.venue}{pub.statusNote && <> · {pub.statusNote}</>}</p>

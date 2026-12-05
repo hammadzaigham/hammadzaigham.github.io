@@ -10,7 +10,7 @@ import AuthenticationTaxonomy from '../../components/AuthenticationTaxonomy.astr
 import ProjectNav from '../../components/ProjectNav.astro';
 import ProjectWalkthrough from '../../components/ProjectWalkthrough.astro';
 import { RESEARCH_DATA, type CaseStudy } from '../../data/researchData';
-import { architecture, qualitative, appImages, roadwatchImages, projectSystems } from '../../data/researchEvidence';
+import { architecture, qualitative, appImages, roadwatchImages, blenderScenes, projectSystems } from '../../data/researchEvidence';
 
 export function getStaticPaths() {
   return RESEARCH_DATA.caseStudies.map(project => ({ params: { id: project.id }, props: { project } }));
@@ -30,13 +30,13 @@ const sections = [
 <Layout title={project.title + ' · Hammad Ahmed'} description={project.summary}>
   <HeaderNav />
   <main id="main-content" tabindex="-1" class="project-page atlas-container">
-    <a href={base + '#case-' + project.id} class="btn-academic project-back"><Icon name="arrow-left" size={16} /> All Projects</a>
+    <a href={base + 'work/#case-' + project.id} class="btn-academic project-back"><Icon name="arrow-left" size={16} /> All Projects</a>
     <header class="project-intro">
       <p class="eyebrow">{project.affiliation} · {project.status}</p>
       <h1>{project.title}</h1>
+      <p class="project-question">{project.question}</p>
       <p class="case-role">{project.role} · {project.period}</p>
       <div class="case-actions">{project.artifacts.map(artifact => artifact.url && <a href={artifact.url.startsWith('#') ? base + artifact.url : artifact.url}>{artifact.label} <Icon name={artifact.url.startsWith('#') ? 'arrow-right' : 'arrow-up-right'} size={16} /></a>)}</div>
-      <p class="project-question">{project.question}</p>
       <p class="project-deck">{project.summary}</p>
       {project.id === 'dygrav' && <a href={base + 'playground/'} class="btn-academic btn-primary"><Icon name="compass" /> Explore Interactive Lab <Icon name="arrow-right" size={16} /></a>}
     </header>
@@ -56,14 +56,21 @@ const sections = [
       </section>
     </>}
     {project.id === 'preysense' && <section class="project-block" aria-labelledby="gallery-title"><h2 id="gallery-title">Application Gallery</h2><p>Dashboard, fan control, launcher, tuning, and performance overlay from the public project repository.</p><div class="app-gallery">{appImages.map(image => <ResearchImage image={image} />)}</div><p class="research-credit"><a href={base + 'research/preysense-license.txt'}>PreySense MIT license</a></p></section>}
-    {project.id === 'dwc-fastauth' && <AuthenticationTaxonomy />}
+    {project.id === 'dwc-fastauth' && <>
+      <ResearchImage image={blenderScenes.trusted} />
+      <AuthenticationTaxonomy />
+    </>}
     {system && project.id !== 'dygrav' && project.id !== 'roadwatch' && <ProjectWalkthrough system={system} projectId={project.id} />}
     {project.figure === 'roadwatch' && <section class="project-block" aria-labelledby="roadwatch-gallery-title">
       <h2 id="roadwatch-gallery-title">Dashboard and Field Review</h2>
-      <p>Project screenshots show the review queue, inspector decisions, and mapped reports. The evaluation counts appear below.</p>
+      <p>Project screenshots show the review queue, inspector decisions, and mapped reports. Training used 5,700+ images (9,600+ annotations), while evaluation counts below come from 19,784 dashcam frames.</p>
       <div class="roadwatch-gallery">{roadwatchImages.map(image => <ResearchImage image={image} />)}</div>
     </section>}
     {project.id === 'roadwatch' && system && <ProjectWalkthrough system={system} projectId={project.id} />}
+    {project.id === 'legalbhai' && <section class="project-block" aria-labelledby="legalbhai-arch-title">
+      <h2 id="legalbhai-arch-title">System Scope &amp; Engineering</h2>
+      <p>Full-stack client delivery covering relational database schemas, REST APIs, role-based authentication, document uploads, case-management workflows, third-party integrations, SMS and email notifications, automated tests, and HTTPS deployment. Private client records and proprietary screenshots are excluded.</p>
+    </section>}
     {project.id !== 'dygrav' && project.verifiedMetrics.length > 0 && <dl class="case-metrics-grid project-metrics">{project.verifiedMetrics.map(metric => <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}</dl>}
     <section class="project-block" aria-labelledby="contributions-title"><h2 id="contributions-title">Methods &amp; Contributions</h2><ul>{project.technicalHighlights.map(highlight => <li>{highlight}</li>)}</ul></section>
   </main>

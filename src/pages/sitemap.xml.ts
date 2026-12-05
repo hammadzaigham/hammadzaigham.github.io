@@ -5,7 +5,7 @@ const xmlEscape = (value: string) => value.replaceAll('&', '&amp;').replaceAll('
 
 export const GET: APIRoute = ({ site }) => {
   const root = new URL(import.meta.env.BASE_URL, site);
-  const paths = ['', 'cv/', 'playground/', ...RESEARCH_DATA.caseStudies.map(({ id }) => 'projects/' + id + '/')];
+  const paths = ['', 'cv/', 'research/', 'work/', 'journey/', 'recognition/', 'playground/', ...RESEARCH_DATA.caseStudies.map(({ id }) => 'projects/' + id + '/')];
   const urls = paths.map(path => '  <url><loc>' + xmlEscape(new URL(path, root).href) + '</loc></url>');
   return new Response([
     '<?xml version="1.0" encoding="UTF-8"?>',

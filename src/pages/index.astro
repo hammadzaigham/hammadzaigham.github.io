@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import HeaderNav from '../components/HeaderNav.astro';
+import ResearchConstellation from '../components/ResearchConstellation.astro';
 import ResearchHero from '../components/ResearchHero.astro';
 
 import PublicationsList from '../components/PublicationsList.astro';
@@ -18,6 +19,7 @@ import Footer from '../components/Footer.astro';
     <ResearchHero />
 
     <PublicationsList />
+    <div class="atlas-container atlas-research-map"><ResearchConstellation /></div>
     <CaseStudies />
     <ResearchExperience />
     <HonorsAwards />

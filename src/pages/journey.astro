@@ -1,0 +1,161 @@
+---
+import Footer from '../components/Footer.astro';
+import HeaderNav from '../components/HeaderNav.astro';
+import Icon from '../components/Icon.astro';
+import Layout from '../layouts/Layout.astro';
+import { RESEARCH_DATA } from '../data/researchData';
+
+const base = import.meta.env.BASE_URL;
+const { candidate, leadership, researchExperience } = RESEARCH_DATA;
+const [spen, ur2phd, bitstorm] = researchExperience;
+---
+<Layout title="Journey | Hammad Ahmed" description="An academic and engineering journey from full-stack development to vision–language navigation and EV charging security.">
+  <HeaderNav />
+  <main id="main-content" class="atlas-container journey" tabindex="-1">
+    <header class="journey-header">
+      <div>
+        <p class="eyebrow">Journey</p>
+        <h1>From building systems <em>to testing them.</em></h1>
+        <p class="journey-intro">Working on applications and services taught me to follow problems across a stack. In the SPEN Lab, that same habit takes me from a research question to an experiment, and from a result back to the assumptions behind it.</p>
+      </div>
+      <figure class="journey-sketch">
+        <svg viewBox="0 0 420 255" role="img" aria-labelledby="journey-sketch-title journey-sketch-description">
+          <title id="journey-sketch-title">A schematic of an evolving research practice</title>
+          <desc id="journey-sketch-description">An application stack connects to a navigation experiment and then branches into a visual reasoning question and a security question.</desc>
+          <defs>
+            <pattern id="journey-dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="currentColor" /></pattern>
+          </defs>
+          <rect class="sketch-grid" width="420" height="255" fill="url(#journey-dots)" />
+          <g class="sketch-wiring">
+            <path d="M112 127H159m102 0h28v-59h32m-32 59v59h32" stroke-dasharray="4 5" />
+            <circle cx="289" cy="127" r="4" class="sketch-junction" />
+            <path d="m316 64 5 4-5 4m0 110 5 4-5 4" />
+          </g>
+          <g class="sketch-board">
+            <rect x="32" y="93" width="80" height="68" />
+            <path d="M45 110h24m-24 13h52m-52 13h37m-37 13h26" />
+            <rect x="159" y="93" width="102" height="68" />
+            <path d="m174 145 25-30 16 14 25-23" />
+            <circle cx="174" cy="145" r="3" /><circle cx="240" cy="106" r="3" />
+            <rect x="321" y="41" width="67" height="54" />
+            <path d="m331 79 15-22 8 12 8-7 15 17Z" />
+            <rect x="321" y="159" width="67" height="54" />
+            <path d="m355 172 12 5v8c0 7-4 11-12 15-8-4-12-8-12-15v-8Zm-5 12 4 4 7-7" />
+          </g>
+          <g class="sketch-label" text-anchor="middle">
+            <text x="72" y="182">APPLICATIONS</text>
+            <text x="210" y="182">EXPERIMENTS</text>
+            <text x="355" y="118">PERCEPTION</text>
+            <text x="355" y="235">SECURITY</text>
+          </g>
+        </svg>
+      </figure>
+    </header>
+
+    <section class="journey-chapters" aria-labelledby="journey-chapters-heading">
+      <h2 id="journey-chapters-heading">Academic &amp; Engineering Timeline</h2>
+      <ol class="journey-timeline">
+        <li>
+          <p class="journey-coordinate">{bitstorm.period}<span>{bitstorm.location}</span></p>
+          <div>
+            <h3>Building Applications at BitStorm</h3>
+            <p>As a full-stack developer at {bitstorm.organization}, I built React Native applications and MongoDB-backed services, implemented APIs, and optimized database queries.</p>
+          </div>
+        </li>
+        <li>
+          <p class="journey-coordinate">Expected May 2027<span>Hattiesburg, Mississippi</span></p>
+          <div>
+            <h3>Studying Computer Science at Southern Miss</h3>
+            <p>At {candidate.institution}, I’m pursuing a B.S. in Computer Science with a minor in Economic Data Analysis. The combination gives me a foundation in algorithms, statistics, and systems.</p>
+          </div>
+        </li>
+        <li>
+          <p class="journey-coordinate">{spen.period}<span>{spen.location}</span></p>
+          <div>
+            <h3>Turning Ideas Into Experiments at SPEN Lab</h3>
+            <p>As an undergraduate research assistant advised by {spen.advisor}, I adapted training and evaluation code for DyGRAV, ran experiments on the Room-to-Room navigation benchmark, and prepared figures and tables for the paper.</p>
+            <details>
+              <summary>What changed between the code and the paper?</summary>
+              <p>Running ablations meant changing individual components so that we could compare their effects. My work also included checking baseline results and revising the manuscript in response to peer review.</p>
+              <a href={base + 'projects/dygrav/'}>See the Published Research <Icon name="arrow-right" size={16} /></a>
+            </details>
+          </div>
+        </li>
+        <li>
+          <p class="journey-coordinate">{ur2phd.period}<span>CRA UR2PhD</span></p>
+          <div>
+            <h3>From Comparing Protocols to Designing One</h3>
+            <p>Through mentored research training in the Undergraduate Research to PhD program, I co-developed and presented a proposal for low-latency authentication in dynamic wireless EV charging. That protocol investigation continues alongside our separate survey of charging authentication schemes.</p>
+            <a href={base + 'projects/dwc-fastauth/'}>Explore the Protocol Investigation <Icon name="arrow-right" size={16} /></a>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <aside class="journey-service" aria-labelledby="journey-service-heading">
+      <div>
+        <p class="eyebrow">Campus Life</p>
+        <h2 id="journey-service-heading">Supporting International Students</h2>
+      </div>
+      <div>
+        <p>Outside the lab, I’ve worked with international students at Southern Miss as an international student mentor and as a student advisor on the International Student Advisory Board.</p>
+        <ul>{leadership.map(item => <li><strong>{item.role}</strong> <span>{item.period}</span></li>)}</ul>
+        <a href={base + 'recognition/#service'}>See Leadership &amp; Service <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </aside>
+
+    <section class="journey-next" aria-labelledby="journey-next-heading">
+      <p class="eyebrow">Fall 2027</p>
+      <h2 id="journey-next-heading">Preparing for Doctoral Research</h2>
+      <p>I’m looking for PhD opportunities where I can study how embodied systems perceive and reason about their surroundings, and how systems that operate in the physical world can be made more trustworthy.</p>
+      <div>
+        <a class="btn-academic" href={base + 'research/'}>Explore My Research <Icon name="arrow-right" size={16} /></a>
+        <a class="btn-academic" href={base + 'cv/'}>View My CV <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .journey { padding-block: clamp(3rem, 7vw, 7rem); }
+  .journey-header { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); }
+  .journey-header h1 { max-width: 14ch; margin-block: .55rem 1.15rem; font: 400 clamp(2.9rem, 6.2vw, 6.4rem)/.99 var(--serif); letter-spacing: -.055em; }
+  .journey-header h1 em { color: var(--blue); font-weight: inherit; }
+  .journey-intro { max-width: 51ch; font-size: clamp(1.03rem, 1.65vw, 1.25rem); line-height: 1.6; }
+  .journey-sketch { padding: clamp(.45rem, 2vw, 1.25rem); border-block: 1px solid var(--rule); color: var(--ink); background: var(--surface); margin: 0; }
+  .journey-sketch svg { width: 100%; display: block; }
+  .sketch-grid { opacity: .14; }
+  .sketch-wiring { fill: none; stroke: var(--blue); stroke-width: 1.5; }
+  .sketch-junction { fill: var(--blue); }
+  .sketch-board { fill: var(--surface); stroke: var(--ink); stroke-width: 1.25; }
+  .sketch-board path, .sketch-board circle { stroke: var(--blue); }
+  .sketch-label { fill: var(--muted); font: 10px var(--mono); letter-spacing: .07em; }
+  .journey-chapters { margin-block: clamp(3rem, 8vw, 7rem); }
+  .journey h2 { font: 400 clamp(1.95rem, 4vw, 3.2rem)/1.12 var(--serif); letter-spacing: -.04em; }
+  .journey-timeline { margin-block: 1.3rem 0; padding: 0; list-style: none; border-block-start: 1px solid var(--rule); }
+  .journey-timeline li { position: relative; display: grid; grid-template-columns: minmax(10rem, .42fr) minmax(0, 1fr); gap: 1.25rem 3rem; padding-block: clamp(1.3rem, 3.4vw, 2.5rem); border-block-end: 1px solid var(--rule); }
+  .journey-coordinate { margin: .25rem 0 0; color: var(--blue); font: .8rem/1.5 var(--mono); }
+  .journey-coordinate span { display: block; color: var(--muted); }
+  .journey-timeline h3 { font: 400 clamp(1.5rem, 3vw, 2.15rem)/1.15 var(--serif); letter-spacing: -.025em; margin: 0; }
+  .journey-timeline li div > p, .journey-next p:not(.eyebrow) { max-width: 65ch; margin-block: .7rem .9rem; }
+  .journey details { max-width: 64ch; margin-block-start: .8rem; }
+  .journey summary { color: var(--blue); cursor: pointer; min-height: 44px; align-content: center; font-weight: 650; }
+  .journey details p { margin: .45rem 0 .8rem; }
+  .journey a:not(.btn-academic) { display: inline-flex; align-items: center; gap: .45rem; }
+  .journey-service { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); gap: 1rem 3rem; padding: clamp(1.2rem, 4vw, 3rem); border-inline-start: 2px solid var(--blue); background: var(--surface); }
+  .journey-service h2 { margin-block-start: .45rem; font-size: clamp(1.75rem, 3.5vw, 2.6rem); }
+  .journey-service p { margin-block-start: 0; }
+  .journey-service ul { margin: .9rem 0; padding: 0; list-style: none; }
+  .journey-service li { display: flex; justify-content: space-between; gap: .3rem 1rem; flex-wrap: wrap; padding-block: .45rem; border-block-end: 1px solid var(--rule); }
+  .journey-service li span { color: var(--muted); font: .78rem var(--mono); }
+  .journey-next { padding-block-start: clamp(3rem, 6vw, 5rem); }
+  .journey-next h2 { margin-block-start: .45rem; }
+  .journey-next div { display: flex; flex-wrap: wrap; gap: .6rem; margin-block-start: 1.1rem; }
+  @media (max-width: 47.5rem) {
+    .journey-header, .journey-service { grid-template-columns: minmax(0, 1fr); }
+    .journey-sketch { max-width: 29rem; }
+    .journey-timeline li { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+    .journey-coordinate span { display: inline; margin-inline-start: .6rem; }
+  }
+</style>

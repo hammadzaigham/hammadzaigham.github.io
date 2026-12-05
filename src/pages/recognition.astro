@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeaderNav from '../components/HeaderNav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { RESEARCH_DATA } from '../data/researchData';
+
+const base = import.meta.env.BASE_URL;
+const { honors, leadership, skillsTaxonomy } = RESEARCH_DATA;
+---
+
+<Layout title="Recognition · Hammad Ahmed" description="Academic honors, competition awards, leadership, and technical capabilities.">
+  <HeaderNav />
+  <main id="main-content" tabindex="-1" class="recognition-page">
+    <header class="atlas-container atlas-page-heading">
+      <p class="eyebrow">Recognition &amp; Service</p>
+      <h1>Honors &amp; Leadership</h1>
+      <p>Academic scholarships, competitive research awards, student mentorship, and technical systems experience.</p>
+    </header>
+
+    <section class="atlas-container recognition-section" id="honors" aria-labelledby="recognition-honors-heading">
+      <div class="atlas-section-header">
+        <h2 id="recognition-honors-heading">Awards &amp; Scholarships</h2>
+        <a class="btn-academic" href={base + 'cv/'}>Full Academic CV <Icon name="arrow-right" size={16} /></a>
+      </div>
+      <div class="recognition-list">
+        {honors.map(honor => (
+          <article class="recognition-item">
+            <p class="recognition-year">{honor.year}</p>
+            <div class="recognition-body">
+              <h3>
+                {honor.link
+                  ? <a href={honor.link} target="_blank" rel="noopener noreferrer">{honor.title} <Icon name="arrow-up-right" size={16} /></a>
+                  : honor.title}
+              </h3>
+              <p class="recognition-issuer">{honor.issuer}</p>
+              <p>{honor.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="atlas-container recognition-section" id="service" aria-labelledby="recognition-service-heading">
+      <h2 id="recognition-service-heading">Leadership &amp; Service</h2>
+      <div class="recognition-service-grid">
+        {leadership.map(item => (
+          <article class="recognition-service-item">
+            <p class="recognition-year">{item.period}</p>
+            <h3>{item.role}</h3>
+            <p class="recognition-issuer">{item.organization}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="atlas-container recognition-section" id="capabilities" aria-labelledby="recognition-skills-heading">
+      <h2 id="recognition-skills-heading">Technical Foundations</h2>
+      <dl class="recognition-skills">
+        {skillsTaxonomy.map(group => (
+          <div>
+            <dt>{group.domain}</dt>
+            <dd>{group.skills.join(' · ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .recognition-page { padding-block-end: clamp(3rem, 6vw, 5.5rem); }
+  .recognition-section { padding-block-start: clamp(2rem, 4.5vw, 3.75rem); }
+  .recognition-section h2 { font-size: clamp(1.85rem, 3.4vw, 2.75rem); }
+  .recognition-list { margin-block-start: 1.25rem; border-block-start: 1px solid var(--rule); }
+  .recognition-item {
+    display: grid;
+    grid-template-columns: minmax(7rem, .24fr) minmax(0, 1fr);
+    gap: .65rem 2rem;
+    padding-block: clamp(1.2rem, 3vw, 2rem);
+    border-block-end: 1px solid var(--rule);
+  }
+  .recognition-year { color: var(--blue); font: 600 .84rem/1.5 var(--mono); }
+  .recognition-body h3 { font-size: clamp(1.3rem, 2.2vw, 1.75rem); }
+  .recognition-body h3 a { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; }
+  .recognition-body h3 a:hover { text-decoration: underline; }
+  .recognition-issuer { color: var(--muted); font-size: .92rem; margin-block: .25rem .45rem; }
+  .recognition-body p:last-child { max-width: 62ch; }
+  .recognition-service-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-block-start: 1.15rem;
+  }
+  .recognition-service-item {
+    padding: 1.25rem;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .recognition-service-item h3 { margin-block: .35rem .2rem; font-size: 1.35rem; }
+  .recognition-skills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 2rem;
+    margin-block-start: 1.15rem;
+    padding: 1.35rem;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .recognition-skills dt { font: 650 .8rem/1.4 var(--mono); color: var(--blue); text-transform: uppercase; letter-spacing: .04em; }
+  .recognition-skills dd { margin-block-start: .25rem; color: var(--ink); font-size: .95rem; }
+  @media (max-width: 45rem) {
+    .recognition-item, .recognition-service-grid, .recognition-skills { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,136 @@
+"""Shared procedural PBR material helpers for Research Atlas 3D scenes."""
+import bpy
+
+
+def clear_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def setup_cycles(samples=64, width=1280, height=800):
+    scene = bpy.context.scene
+    scene.render.engine = 'CYCLES'
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    prefs.compute_device_type = 'OPTIX'
+    prefs.get_devices()
+    for d in prefs.devices:
+        d.use = (d.type == 'OPTIX')
+    scene.cycles.device = 'GPU'
+    scene.cycles.samples = samples
+    scene.cycles.use_denoising = True
+    scene.cycles.denoiser = 'OPTIX'
+    scene.cycles.max_bounces = 8
+    scene.cycles.diffuse_bounces = 3
+    scene.cycles.glossy_bounces = 4
+    scene.cycles.transmission_bounces = 6
+    scene.render.resolution_x = width
+    scene.render.resolution_y = height
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    scene.view_settings.view_transform = 'AgX'
+    scene.view_settings.look = 'AgX - Medium High Contrast'
+    scene.view_settings.exposure = 0.0
+    return scene
+
+
+def new_pbr(name, base_color=(0.8, 0.8, 0.8, 1.0), roughness=0.5, metallic=0.0,
+            ior=1.45, coat_weight=0.0, transmission=0.0, emission=None, emission_strength=0.0):
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = base_color
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = metallic
+    if "IOR" in bsdf.inputs:
+        bsdf.inputs["IOR"].default_value = ior
+    if "Coat Weight" in bsdf.inputs and coat_weight > 0:
+        bsdf.inputs["Coat Weight"].default_value = coat_weight
+        bsdf.inputs["Coat Roughness"].default_value = 0.06
+    if "Transmission Weight" in bsdf.inputs and transmission > 0:
+        bsdf.inputs["Transmission Weight"].default_value = transmission
+    if emission is not None and "Emission Color" in bsdf.inputs:
+        bsdf.inputs["Emission Color"].default_value = emission
+        bsdf.inputs["Emission Strength"].default_value = emission_strength
+    return mat
+
+
+def add_noise_bump(mat, scale=18.0, strength=0.06, rough_min=0.35, rough_max=0.65):
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 6.0
+    noise.inputs["Roughness"].default_value = 0.6
+
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.inputs["From Min"].default_value = 0.3
+    ramp.inputs["From Max"].default_value = 0.7
+    ramp.inputs["To Min"].default_value = rough_min
+    ramp.inputs["To Max"].default_value = rough_max
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = strength
+    bump.inputs["Distance"].default_value = 0.01
+
+    nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Value"])
+    nt.links.new(ramp.outputs["Result"], bsdf.inputs["Roughness"])
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def add_wood_material(name="OakWood", color_a=(0.36, 0.23, 0.13, 1.0), color_b=(0.24, 0.14, 0.08, 1.0),
+                      roughness=0.42, scale=4.0):
+    mat = new_pbr(name, base_color=color_a, roughness=roughness)
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (scale, scale * 6.0, scale)
+
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = 'RINGS'
+    wave.rings_direction = 'X'
+    wave.inputs["Scale"].default_value = 2.5
+    wave.inputs["Distortion"].default_value = 5.0
+    wave.inputs["Detail"].default_value = 4.0
+
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = 'RGBA'
+    mix.inputs[6].default_value = color_a
+    mix.inputs[7].default_value = color_b
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.05
+    bump.inputs["Distance"].default_value = 0.005
+
+    nt.links.new(tc.outputs["Object"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], wave.inputs["Vector"])
+    nt.links.new(wave.outputs["Fac"], mix.inputs[0])
+    nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def add_bevel(obj, width=0.012, segments=2):
+    mod = obj.modifiers.new(name="Bevel", type='BEVEL')
+    mod.width = width
+    mod.segments = segments
+    mod.limit_method = 'ANGLE'
+    return mod
+
+
+def set_smooth(obj):
+    if obj.type == 'MESH':
+        for p in obj.data.polygons:
+            p.use_smooth = True
+
+
+def look_at(obj, target):
+    from mathutils import Vector
+    direction = Vector(target) - obj.location
+    rot_quat = direction.to_track_quat('-Z', 'Y')
+    obj.rotation_euler = rot_quat.to_euler()

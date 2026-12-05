@@ -353,8 +353,6 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .site-nav { position: sticky; inset-block-start: 0; }
 /* Budget 14rem per side of the 72rem content for the rail and clearance. */
 @media (min-width: 100rem) {
-  .site-nav-home .nav-inner { grid-template-columns: 1fr auto; }
-  .site-nav-home nav { display: none; }
   .reading-rail { position: fixed; display: block; top: 50%; left: calc(max(var(--gutter), (100% - var(--atlas-max-width)) / 2) / 2); transform: translate(-50%, -50%); width: max-content; z-index: 2; font-size: .76rem; }
   .reading-rail::before {
     --feather: 22px;

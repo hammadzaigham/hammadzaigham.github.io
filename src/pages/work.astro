@@ -1,0 +1,18 @@
+---
+import CaseStudies from '../components/CaseStudies.astro';
+import Footer from '../components/Footer.astro';
+import HeaderNav from '../components/HeaderNav.astro';
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Work | Hammad Ahmed" description="Project case studies spanning computer vision, firmware engineering, EV authentication, and software development.">
+  <HeaderNav />
+  <main id="main-content" tabindex="-1">
+    <header class="atlas-container atlas-page-heading">
+      <p class="eyebrow">Selected Work</p>
+      <h1>Research &amp; Engineering</h1>
+      <p>Five projects across vision–language navigation, roadway inspection, hardware control, authentication, and legal software. Each case study describes what I contributed and the evidence behind the work.</p>
+    </header>
+    <CaseStudies archive />
+  </main>
+  <Footer />
+</Layout>
