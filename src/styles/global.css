@@ -397,23 +397,6 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .constellation-map { width: min(100%, 21rem); margin: 0 auto; padding: 0; border: 0; position: relative; min-inline-size: 0; }
 .constellation-map legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .constellation-map svg { width:100%; display:block; }
-.constellation-orbit { fill: none; stroke: var(--rule); stroke-dasharray: 2 5; }
-.constellation-core { fill: var(--surface); stroke: var(--blue); stroke-width: 2; }
-.connection { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 3 5; opacity: .65; }
-.constellation-node { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%,-50%); display: grid; place-items: center; cursor: pointer; white-space: nowrap; font-size: clamp(.67rem,1.4vw,.85rem); font-weight: 650; }
-.constellation-node input { position: absolute; opacity: 0; }
-.node-dot { display: grid; place-items:center; width: 33px; height: 33px; border-radius: 50%; border: 2px solid var(--rule); background: var(--surface); }
-.node-dot::after { content:''; background: var(--muted); width: 7px; height: 7px; border-radius: 50%; }
-.constellation-node { min-width: 44px; min-height: 44px; }
-.constellation-node:hover .node-dot { border-color: var(--blue); background: var(--wash); }
-.constellation-node :checked + .node-dot { border-color: var(--blue); }
-.constellation-node :checked ~ span:last-child, .constellation-node:hover > span:last-child { color: var(--blue); }
-.constellation-node :checked + .node-dot::after { background: var(--blue); }
-.constellation-node :focus-visible + .node-dot { outline: 2px solid var(--blue); outline-offset: 3px; }
-.constellation:has(.node-0 :checked) .connection-0,
-.constellation:has(.node-1 :checked) .connection-1,
-.constellation:has(.node-2 :checked) .connection-2 { stroke: var(--blue); opacity: 1; }
-.constellation-node > span:last-child { background: var(--hero); padding-inline: .2rem; }
 @supports not selector(:has(*)) { .constellation-note { grid-area: auto; visibility: visible; } .constellation-map { display: none; } }
 
 .taxonomy-interactive td { position: relative; padding: 0; }
@@ -561,3 +544,7 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .benchmark-series { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 7ch; align-items: center; gap: .65rem; text-align: end; }
 .benchmark-series .bar { display: block; width: 100%; height: .55rem; background: var(--wash); }
 .benchmark a { display: inline-flex; align-items: center; gap: .35rem; font-size: .83rem; }
+
+/* Editorial chapter markers share the site's technical type and accent. */
+.chapter-number { display: block; margin-block-end: .35rem; color: var(--blue); font: 600 .75rem/1.4 var(--mono); }
+.project-question { margin-block: .85rem .4rem; font: italic 500 clamp(1.2rem, 2.1vw, 1.85rem)/1.3 var(--serif); color: var(--ink); max-width: 37ch; }

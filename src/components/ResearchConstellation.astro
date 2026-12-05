@@ -3,9 +3,11 @@ import Icon from "./Icon.astro";
 import { RESEARCH_DATA } from '../data/researchData';
 const { candidate, caseStudies, publications } = RESEARCH_DATA;
 const base = import.meta.env.BASE_URL;
-const frame = { width: 340, height: 204 };
-const center = { x: frame.width / 2, y: 114 };
-const radius = 63;
+const pointCloud = Array.from({ length: 62 }, (_, i) => ({
+  x: 26 + (i * 73 % 274),
+  y: 18 + (i * 43 % 112),
+  r: 1 + (i % 4) * .3,
+}));
 const nodes = [
   { shortLabel: 'Embodied AI', detail: 'Ground navigation instructions in visual landmarks and relational context.' },
   { shortLabel: 'Mobility', detail: 'Detect road hazards and route uncertain findings to human review.' },
@@ -14,25 +16,47 @@ const nodes = [
 const interests = candidate.interests.map((interest, index) => {
   const project = caseStudies.find(item => 'case-' + item.id === interest.target)!;
   const paper = publications.find(item => item.relatedCase?.id === project.id);
-  const angle = (-90 - index * 120) * Math.PI / 180;
-  const x = center.x + radius * Math.cos(angle);
-  const y = center.y + radius * Math.sin(angle);
-  return { ...interest, project, paper, ...nodes[index], x, y };
+  return { ...interest, project, paper, ...nodes[index] };
 });
 ---
 <section class="constellation" aria-labelledby="constellation-title">
   <fieldset class="constellation-map">
     <legend>Choose a Research Interest</legend>
-    <svg viewBox={`0 0 ${frame.width} ${frame.height}`} aria-hidden="true">
-      <circle cx={center.x} cy={center.y} r="39" class="constellation-orbit"/>
-      {interests.map(({x,y}, i) => <path class={'connection connection-' + i} d={`M${center.x} ${center.y} L${x} ${y}`}/>)}
-      <circle cx={center.x} cy={center.y} r="8" class="constellation-core"/>
-    </svg>
-    {interests.map((interest,i) => <label class={'constellation-node node-' + i} style={'--x:' + interest.x / frame.width * 100 + '%;--y:' + interest.y / frame.height * 100 + '%'}>
-      <input type="radio" name="research-pillar" value={i} checked={i === 0}/>
-      <span class="node-dot" aria-hidden="true"></span>
-      <span class="constellation-label">{interest.shortLabel}</span>
-    </label>)}
+    <figure class="atlas-plate">
+      <svg viewBox="0 0 340 150" aria-hidden="true" focusable="false">
+        <g class="atlas-grid">
+          {Array.from({ length: 15 }, (_, i) => <path d={`M${i * 24} 0V150`}/>)}
+          {Array.from({ length: 7 }, (_, i) => <path d={`M0 ${i * 24}H340`}/>)}
+        </g>
+        <g class="atlas-scene scene-0">
+          <g class="atlas-context">{pointCloud.map(({x,y,r}) => <circle cx={x} cy={y} r={r}/>)}</g>
+          <path class="atlas-context atlas-wire" d="M26 124L188 24L321 71M26 124L212 24L321 94M26 124L236 24L321 118"/>
+          <path class="atlas-signal" d="M37 111L93 86L136 103L198 62L231 68L286 35"/>
+          <rect class="atlas-signal" x="269" y="19" width="34" height="33"/>
+          <g class="atlas-points">{[[37,111],[93,86],[136,103],[198,62],[231,68],[286,35]].map(([x,y]) => <circle cx={x} cy={y} r="3"/>)}</g>
+        </g>
+        <g class="atlas-scene scene-1">
+          <path class="atlas-context atlas-road" d="M65 135L139 14H201L275 135Z"/>
+          <path class="atlas-signal" d="M170 18V132" stroke-dasharray="5 7"/>
+          <g class="atlas-context"><ellipse cx="127" cy="101" rx="12" ry="5"/><ellipse cx="199" cy="61" rx="8" ry="4"/></g>
+          <g class="atlas-signal"><rect x="111" y="91" width="32" height="20"/><rect x="187" y="52" width="24" height="18"/></g>
+        </g>
+        <g class="atlas-scene scene-2">
+          <path class="atlas-context atlas-wire" d="M62 73L170 29L278 73L170 118Z"/>
+          <path class="atlas-signal" d="M62 73H278M170 29V118" stroke-dasharray="4 5"/>
+          <g class="atlas-points">{[[62,73],[170,29],[278,73],[170,118]].map(([x,y]) => <circle cx={x} cy={y} r="5"/>)}</g>
+          <rect class="atlas-signal" x="156" y="59" width="28" height="28"/>
+          <path class="atlas-signal" d="M163 74l5 5 9-11"/>
+        </g>
+      </svg>
+      <figcaption>Conceptual illustration</figcaption>
+    </figure>
+    <div class="atlas-topics">
+      {interests.map((interest, i) => <label class={'atlas-topic node-' + i}>
+        <input type="radio" name="research-pillar" value={i} checked={i === 0}/>
+        <span>{interest.shortLabel}</span>
+      </label>)}
+    </div>
     <button type="button" class="preview-button constellation-preview" aria-label="Replay Preview" title="Replay Preview" hidden>
         <span data-replay-icon><Icon name="rotate-ccw" /></span>
         <span data-stop-icon hidden><Icon name="square" /></span>
@@ -161,18 +185,34 @@ const interests = candidate.interests.map((interest, index) => {
 </script>
 
 <style>
-  .constellation-preview { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
-  .constellation-label { position: absolute; inset-block-start: calc(50% + 19px); }
-  .node-0 .constellation-label { inset-block: auto calc(50% + 19px); }
+  .constellation-preview { position: absolute; }
+  .atlas-plate { position: relative; border: 1px solid var(--rule); background: var(--hero); overflow: hidden; }
+  .atlas-grid { stroke: var(--rule); opacity: .5; }
+  .atlas-context { fill: var(--muted); stroke: var(--muted); opacity: .55; }
+  .atlas-context.atlas-wire { fill: none; }
+  .atlas-context.atlas-road { fill: var(--wash); }
+  .atlas-signal { fill: none; stroke: var(--blue); stroke-width: 1.7; }
+  .scene-0 > path.atlas-signal { stroke-dasharray: 5 3; }
+  .atlas-points { fill: var(--blue); }
+  .atlas-plate figcaption { margin: 0; padding: .4rem .65rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .72rem; }
+  .atlas-scene { opacity: 0; }
+  .constellation:has(.node-0 :checked) .scene-0,
+  .constellation:has(.node-1 :checked) .scene-1,
+  .constellation:has(.node-2 :checked) .scene-2 { opacity: 1; }
+  .constellation-preview { inset-block-start: .35rem; inset-inline-end: .35rem; }
+  .atlas-topics { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .atlas-topic { position: relative; min-width: 0; cursor: pointer; }
+  .atlas-topic input { position: absolute; opacity: 0; }
+  .atlas-topic span { display: grid; place-items: center; min-height: 44px; padding: .15rem; border-bottom: 2px solid var(--rule); text-align: center; font-size: .74rem; font-weight: 650; }
+  .atlas-topic:hover span, .atlas-topic input:checked + span { color: var(--blue); border-color: var(--blue); }
+  @media (max-width: 48rem) { .atlas-topics { margin-block-end: .65rem; } }
+  .atlas-topic input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: -2px; }
 
   @media (prefers-reduced-motion: no-preference) {
     .constellation-motion .constellation-note { opacity: 0; pointer-events: none; transition: opacity 350ms var(--ease), visibility 0ms 350ms; }
     .constellation-motion:has(.node-0 :checked) .note-0,
     .constellation-motion:has(.node-1 :checked) .note-1,
     .constellation-motion:has(.node-2 :checked) .note-2 { opacity: 1; pointer-events: auto; transition-delay: 0ms; }
-    .constellation-motion .node-dot { transition: border-color 350ms var(--ease); }
-    .constellation-motion .node-dot::after { transition: background-color 350ms var(--ease); }
-    .constellation-motion .constellation-node > span:last-child { transition: color 350ms var(--ease); }
-    .constellation-motion .connection { transition: stroke 350ms var(--ease), opacity 350ms var(--ease); }
+    .atlas-scene, .atlas-topic span { transition: opacity 350ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease); }
   }
 </style>

@@ -6,7 +6,7 @@ import test from 'node:test';
 
 const root = process.env.TEST_DIST_DIR ?? fileURLToPath(new URL('../dist/', import.meta.url));
 const projects = ['roadwatch', 'dygrav', 'preysense', 'dwc-fastauth', 'legalbhai'];
-const pages = ['index.html', 'cv/index.html', ...projects.map(id => 'projects/' + id + '/index.html')];
+const pages = ['index.html', 'cv/index.html', 'playground/index.html', ...projects.map(id => 'projects/' + id + '/index.html')];
 const htmlByPage = new Map(pages.map(page => [page, readFileSync(path.join(root, page), 'utf8')]));
 const homepage = htmlByPage.get('index.html');
 const canonical = new URL(homepage.match(/rel="canonical" href="([^"]+)"/)[1]);
@@ -99,6 +99,8 @@ test('discovery documents and social metadata describe the same public routes', 
 test('interactive routes preserve native controls and correct figure targets', () => {
   assert.match(homepage, /aria-label="On This Page"/);
   assert.match(homepage, /class="reading-meter"/);
+  assert.equal((homepage.match(/class="atlas-scene scene-[0-2]"/g) ?? []).length, 3);
+  assert.match(homepage, /Conceptual illustration/);
   assert.doesNotMatch(homepage, /reading-percent|data-reading-percent/);
   assert.match(homepage, /Research &amp; Engineering/);
   for (const image of ['preysense-dashboard', 'preysense-games', 'dygrav-architecture', 'roadwatch-dashboard-light']) {

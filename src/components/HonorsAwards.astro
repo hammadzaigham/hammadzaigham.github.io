@@ -3,7 +3,7 @@ import { RESEARCH_DATA } from '../data/researchData';
 const { honors, leadership } = RESEARCH_DATA;
 ---
 <section class="honors-section" id="honors" aria-labelledby="honors-title"><div class="atlas-container">
-  <div class="section-header"><h2 class="section-title" id="honors-title">Honors &amp; Service</h2></div>
+  <div class="section-header"><h2 class="section-title" id="honors-title"><span class="chapter-number" aria-hidden="true">04</span>Honors &amp; Service</h2></div>
   <div class="honors-grid">{honors.map(honor => <article class="honor-item-box"><p class="honor-year">{honor.year}</p><h3 class="honor-title">{honor.link ? <a href={honor.link} target="_blank" rel="noopener noreferrer">{honor.title} </a> : honor.title}</h3><p class="honor-issuer">{honor.issuer}</p><p class="honor-desc">{honor.description}</p></article>)}</div>
   <div class="service-layout"><h3 class="subsection-title">Leadership &amp; Service</h3><div class="leadership-list">{leadership.map(item => <article><h4>{item.role}</h4><p>{item.organization}</p><span class="project-period">{item.period}</span></article>)}</div></div>
 </div></section>

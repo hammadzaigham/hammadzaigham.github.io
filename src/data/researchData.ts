@@ -20,6 +20,7 @@ export interface CaseStudy {
   period: string;
   pillar: 'perception' | 'reasoning' | 'trustworthy';
   summary: string;
+  question: string;
   verifiedMetrics: { label: string; value: string }[];
   technicalHighlights: string[];
   artifacts: { label: string; url?: string; type: 'code' | 'paper' | 'demo' }[];
@@ -99,6 +100,7 @@ export const RESEARCH_DATA = {
   caseStudies: [
     {
       id: 'roadwatch',
+      question: 'How can computer vision narrow a stream of road footage to hazards worth reviewing?',
       title: 'RoadWatch: Roadway Hazard Triage',
       role: 'Backend & UI Lead',
       period: 'Sep 2026 – Present',
@@ -123,6 +125,7 @@ export const RESEARCH_DATA = {
     },
     {
       id: 'dygrav',
+      question: 'When should a navigation agent spend more compute reasoning about its surroundings?',
       title: 'DyGRAV: Language-Grounded Navigation',
       role: 'Co-author & Research Assistant',
       period: 'Oct 2024 – Present',
@@ -145,6 +148,7 @@ export const RESEARCH_DATA = {
     },
     {
       id: 'preysense',
+      question: 'What controls can software recover from undocumented laptop firmware interfaces?',
       title: 'PreySense: Acer Hardware Controls',
       role: 'Creator & Lead Developer',
       period: '2026 – Present',
@@ -167,6 +171,7 @@ export const RESEARCH_DATA = {
     },
     {
       id: 'dwc-fastauth',
+      question: 'Can a vehicle authenticate before reaching a wireless charging pad?',
       title: 'DWC-FastAuth: Charging Authentication',
       role: 'Undergraduate Co-investigator',
       period: 'Summer 2026 – Present',
@@ -189,6 +194,7 @@ export const RESEARCH_DATA = {
     },
     {
       id: 'legalbhai',
+      question: 'How can software simplify the work of managing legal cases?',
       title: 'LegalBhai: Legal Case Management',
       role: 'Full-Stack Developer',
       period: '2026',

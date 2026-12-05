@@ -1,0 +1,197 @@
+---
+import HeaderNav from '../components/HeaderNav.astro';
+import Icon from '../components/Icon.astro';
+import Layout from '../layouts/Layout.astro';
+import { columns, rows, start, goal, scenarios, findRoute, routePoints, routeSummary } from '../lib/navigation-sandbox';
+
+const initialWalls = new Set<number>(scenarios.corridor);
+const initialRoute = findRoute(initialWalls);
+const cells = Array.from({ length: columns * rows }, (_, index) => index);
+const scenarioLabels = { corridor: 'Open Passage', detour: 'Long Detour', blocked: 'Blocked Goal' };
+---
+<Layout title="Research Playground · Hammad Ahmed" description="An interactive, illustrative sandbox for exploring grid navigation and obstacle avoidance.">
+  <HeaderNav />
+  <main id="main-content" tabindex="-1" class="atlas-container playground">
+    <header class="playground-heading">
+      <h1>Research Playground</h1>
+      <p>Small experiments for exploring ideas behind my research.</p>
+    </header>
+    <section class="sandbox" aria-labelledby="sandbox-title" data-sandbox>
+      <div class="sandbox-copy">
+        <h2 id="sandbox-title">Navigation Sandbox</h2>
+        <p class="question">What happens when an obstacle blocks the shortest route?</p>
+        <p>The planner finds the fewest moves between the start and goal. It moves one square at a time in four directions, using breadth-first search.</p>
+        <div class="sandbox-controls" data-controls hidden>
+          <label for="navigation-scenario">Map Scenario</label>
+          <select id="navigation-scenario">
+            {Object.entries(scenarioLabels).map(([value, label]) => <option value={value}>{label}</option>)}
+            <option value="custom" disabled>Custom Map</option>
+          </select>
+          <button type="button" class="btn-academic" data-reset><Icon name="rotate-ccw" size={16} /> Reset Map</button>
+        </div>
+      </div>
+      <figure class="sandbox-figure">
+        <div class="map-heading">
+          <span>Route Map</span>
+          <output aria-live="polite" data-status>{routeSummary(initialRoute)}</output>
+        </div>
+        <div class="sandbox-map" style={`--columns: ${columns}; --rows: ${rows}`}>
+          <div class="map-cells" role="group" aria-label="Map Tiles" aria-describedby="map-instructions">
+            {cells.map(cell => {
+              const endpoint = cell === start ? 'Start' : cell === goal ? 'Goal' : '';
+              return endpoint ? <span class="map-endpoint" aria-label={endpoint}>{endpoint[0]}</span> : (
+                <button
+                  type="button"
+                  class:list={['map-tile', { wall: initialWalls.has(cell) }]}
+                  aria-label={`Row ${Math.floor(cell / columns) + 1}, Column ${cell % columns + 1}, Obstacle`}
+                  aria-pressed={initialWalls.has(cell) ? 'true' : 'false'}
+                  data-cell={cell}
+                  disabled
+                  tabindex="-1"
+                />
+              );
+            })}
+          </div>
+          <svg class="map-route" viewBox={`0 0 ${columns} ${rows}`} aria-hidden="true">
+            <polyline points={routePoints(initialRoute)} data-route />
+          </svg>
+        </div>
+        <figcaption>
+          <ul class="map-key" aria-label="Map Legend">
+            <li><span aria-hidden="true">S</span> Start</li>
+            <li><span aria-hidden="true">G</span> Goal</li>
+            <li><span class="key-wall" aria-hidden="true"></span> Obstacle</li>
+            <li><span class="key-route" aria-hidden="true"></span> Route</li>
+          </ul>
+          <p id="map-instructions" hidden>Tap a tile to add or remove an obstacle. With a keyboard, use arrow keys to move and Space to toggle.</p>
+        </figcaption>
+      </figure>
+      <div class="sandbox-context">
+        <p class="sandbox-note">Illustrative grid and routes. DyGRAV uses visual observations and language instructions to navigate 3D environments.</p>
+        <a class="btn-academic" href={import.meta.env.BASE_URL + 'projects/dygrav/'}>
+          Explore DyGRAV <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  import { columns, rows, scenarios, findRoute, routePoints, routeSummary } from '../lib/navigation-sandbox';
+
+  const sandbox = document.querySelector<HTMLElement>('[data-sandbox]')!;
+  const controls = sandbox.querySelector<HTMLElement>('[data-controls]')!;
+  const instructions = sandbox.querySelector<HTMLElement>('#map-instructions')!;
+  const select = sandbox.querySelector<HTMLSelectElement>('#navigation-scenario')!;
+  const reset = sandbox.querySelector<HTMLButtonElement>('[data-reset]')!;
+  const status = sandbox.querySelector<HTMLOutputElement>('[data-status]')!;
+  const routeLine = sandbox.querySelector<SVGPolylineElement>('[data-route]')!;
+  const tiles = new Map([...sandbox.querySelectorAll<HTMLButtonElement>('[data-cell]')].map(tile =>
+    [Number(tile.dataset.cell), tile] as const,
+  ));
+  let walls = new Set<number>();
+  let current = tiles.values().next().value!;
+
+  function updateMap() {
+    for (const [cell, tile] of tiles) {
+      tile.classList.toggle('wall', walls.has(cell));
+      tile.setAttribute('aria-pressed', String(walls.has(cell)));
+    }
+    const route = findRoute(walls);
+    routeLine.setAttribute('points', routePoints(route));
+    status.value = routeSummary(route);
+  }
+
+  function loadScenario(scenario: keyof typeof scenarios) {
+    select.value = scenario;
+    walls = new Set(scenarios[scenario]);
+    updateMap();
+  }
+
+  function setCurrent(tile: HTMLButtonElement) {
+    current.tabIndex = -1;
+    current = tile;
+    current.tabIndex = 0;
+  }
+
+  for (const [cell, tile] of tiles) {
+    tile.disabled = false;
+    tile.addEventListener('focus', () => setCurrent(tile));
+    tile.addEventListener('click', () => {
+      if (walls.has(cell)) walls.delete(cell);
+      else walls.add(cell);
+      select.value = 'custom';
+      updateMap();
+    });
+    tile.addEventListener('keydown', event => {
+      const directions: Record<string, [number, number]> = {
+        ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1],
+      };
+      const step = directions[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const [dx, dy] = step;
+      let x = cell % columns + dx;
+      let y = Math.floor(cell / columns) + dy;
+      while (x >= 0 && x < columns && y >= 0 && y < rows) {
+        const next = tiles.get(y * columns + x);
+        if (next) {
+          next.focus({ preventScroll: true });
+          return;
+        }
+        x += dx;
+        y += dy;
+      }
+    });
+  }
+  select.addEventListener('change', () => {
+    if (select.value in scenarios) loadScenario(select.value as keyof typeof scenarios);
+  });
+  reset.addEventListener('click', () => loadScenario('corridor'));
+  setCurrent(current);
+  loadScenario('corridor');
+  controls.hidden = false;
+  instructions.hidden = false;
+</script>
+
+<style>
+  .playground { padding-block: clamp(2.5rem, 7vw, 5.5rem); }
+  .playground-heading { padding-block-end: clamp(1.4rem, 4vw, 2.7rem); border-block-end: 1px solid var(--rule); }
+  .playground-heading h1 { font-size: clamp(2.6rem, 6vw, 5.7rem); letter-spacing: -.055em; }
+  .playground-heading p { margin-block-start: .7rem; color: var(--muted); }
+  .sandbox { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.55fr); grid-template-areas: "copy map" "context map"; grid-template-rows: auto 1fr; gap: 0 clamp(1.5rem, 5vw, 4rem); margin-block-start: clamp(1.4rem, 4vw, 2.7rem); }
+  .sandbox-copy { grid-area: copy; }
+  .sandbox-context { grid-area: context; }
+  .sandbox h2 { font-size: clamp(1.8rem, 3.7vw, 3rem); }
+  .sandbox-copy p { margin-block: .9rem; }
+  .question { color: var(--blue); font-weight: 650; }
+  .sandbox-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; margin-block: 1.25rem; }
+  .sandbox-controls label { grid-column: 1 / -1; font-size: .88rem; font-weight: 650; }
+  .sandbox-controls select { max-inline-size: 100%; min-inline-size: 0; min-block-size: 44px; font: inherit; font-size: .9rem; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 0; padding: .45rem; }
+  .sandbox-note { margin-block: 0 .9rem; font-size: .9rem; color: var(--muted); }
+  .sandbox-figure { grid-area: map; min-inline-size: 0; align-self: start; border: 1px solid var(--rule); background: var(--surface); }
+  .map-heading, figcaption { padding: .75rem clamp(.65rem, 2vw, 1.1rem); }
+  .map-heading { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-size: .86rem; font-weight: 650; }
+  output { font-variant-numeric: tabular-nums; color: var(--blue); }
+  .sandbox-map { position: relative; background: var(--rule); border-block: 1px solid var(--rule); }
+  .map-cells { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+  .map-tile, .map-endpoint { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-inline-end: 1px solid var(--rule); border-block-end: 1px solid var(--rule); color: var(--ink); background: var(--paper); }
+  .map-tile:focus-visible { z-index: 2; outline-offset: -3px; }
+  .map-tile:disabled { cursor: default; }
+  @media (hover: hover) { .map-tile:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--blue); } }
+  .map-tile.wall, .map-key .key-wall { background: repeating-linear-gradient(135deg, var(--wash) 0 4px, var(--rule) 4px 5px); }
+  .map-endpoint { z-index: 1; background: var(--blue); color: var(--paper); font-size: .85rem; font-weight: 750; }
+  .map-route { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+  .map-route polyline { fill: none; stroke: var(--blue); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .map-key { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: 0; margin: 0; list-style: none; font-size: .83rem; }
+  .map-key li { display: flex; align-items: center; gap: .32rem; }
+  .map-key span { display: inline-grid; place-items: center; width: 1rem; height: 1rem; background: var(--blue); color: var(--paper); font-size: .69rem; font-weight: 700; }
+  .map-key .key-wall { border: 1px solid var(--rule); }
+  .map-key .key-route { height: 2px; }
+  #map-instructions { color: var(--muted); font-size: .85rem; margin-block-start: .55rem; }
+  @media (max-width: 47rem) {
+    .playground { padding-block-start: 1.5rem; }
+    .sandbox { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "map" "context"; grid-template-rows: auto; row-gap: 1.2rem; }
+    .sandbox-controls { max-inline-size: 24rem; margin-block-end: 0; }
+  }
+</style>
