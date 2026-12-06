@@ -178,7 +178,7 @@ test('benchmark bars animate when results enter the viewport and when the visibl
   assert.ok(benchmarkSource.includes('if (isVisible && needsEntrance) animateSelected()'));
   assert.ok(benchmarkSource.includes('needsEntrance = true'));
   assert.ok(benchmarkSource.includes("prefers-reduced-motion: reduce"));
-  assert.doesNotMatch(benchmarkSource, /requestAnimationFrame\\(animateSelected\\)/);
+  assert.ok(!benchmarkSource.includes('requestAnimationFrame(animateSelected)'));
   assert.ok(globalStyles.includes('@keyframes benchmark-fill'));
   assert.ok(globalStyles.includes('transform: scaleX(0)'));
   assert.ok(globalStyles.includes('transform: scaleX(1)'));
