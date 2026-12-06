@@ -6,26 +6,21 @@ description: Design, implement, and review Hammad Ahmed's research-first academi
 # Research Portfolio Design
 
 ## Intent
-Create a site that is unmistakably a credible early-career computer science researcher's home. Distinctive scientific-editorial design should support **verification of contributions**, not compete with it.
+Create an art-directed, publication-quality academic research portfolio for an early-career computer science researcher. Distinctive editorial design should support **verification of contributions**, not compete with it.
 
 ## Workflow
-1. Inspect existing site components, content sources (CV, research PDFs, repos), and current deployed configuration. Do not assume the project is blank.
-2. Read the relevant portions of `DESIGN_BRIEF.md`, paying special attention to content accuracy and visual tokens.
-3. Follow the current slate editorial system and research gallery defined in the design brief. Before coding, write a concise design hypothesis: one-sentence audience goal, main composition, typography, palette, one memorable element, and mobile adaptation. Name what you deliberately will not do.
-4. Implement semantic, lightweight components; prefer static Astro/HTML output, data-driven publications/projects, and real links. For every item, distinguish proven research outputs, projects/demos, and drafts.
-5. Use legitimate research figures/screenshots with captions where available. Never generate or source decorative "AI" artwork as a replacement for evidence. Original abstract SVGs may explain real systems if clearly illustrative.
-6. Verify at 375px, 390px, 768px, 1024px, 1440px and 1920px via actual browser rendering. Capture screenshots, inspect cropping, typography, alignment, overflow, and hierarchy. Make at least one improvement based on the visual critique.
-7. Run actual build and any available accessibility tests. Test keyboard navigation and `prefers-reduced-motion`. Confirm CV/paper/demo links before concluding.
-8. Report what was built, tests run, any outstanding verification questions, and the deployed or preview URL only if available.
+1. Inspect existing Astro components, `src/data/researchData.ts`, `src/data/researchEvidence.ts`, `CV.tex`, and `DESIGN_BRIEF.md`.
+2. Follow the warm-paper editorial system (`#f5f3ed` paper, `#23252b` ink, `#2457e7` cobalt, `#686960` muted, `#d9d8cf` dividers, `#e9ecf5` soft blue) and matching graphite dark theme defined in `DESIGN_BRIEF.md`.
+3. Implement semantic, static-first Astro/TypeScript components with editorial serif display headings, selective italic emphasis, clean sans-serif body, and monospaced uppercase metadata labels.
+4. Use legitimate research figures, real application screenshots, and original 2D Canvas or inline SVG diagrams (clearly labeled when conceptual). Never use Blender, Three.js, WebGL, GLB scenes, or generated AI artwork.
+5. Verify at 375px, 768px, 1280px, and 1600px via actual browser rendering. Inspect screenshots for overflow, cropping, alignment, theme contrast, and hierarchy, and perform a visual refinement pass.
+6. Run `npm run check`, `npm test`, `npm run build`, `npm run test:build`, and non-root `BASE_PATH` build checks.
 
 ## Guardrails
-- Keep confidential submissions and the complete private CV outside the public repository and static output.
-- No fabricated academic statuses, author order, citations, metrics or awards.
-- No fabricated affiliations, CV PDF, screenshot, live demo, or externally accessible link.
-- No fake interaction or empty call-to-action.
-- No indiscriminate bento-card grid, purple gradients, AI neuron backgrounds, excessive motion, skill bars, or vanity badges.
-- No heavy WebGL, large client-side router, or back-end dependencies for static GitHub Pages.
+- Keep confidential submissions (e.g., FuseScreen CVPR 2027 under review) and private client data (e.g., LegalBhai client records) outside the public repository and static output.
+- No fabricated academic statuses, author order, citations, metrics, or awards.
+- Distinguish protocol design/targets (e.g., DWC-FastAuth) from measured experimental results.
 - Preserve credit for collaborative work and upstream projects.
 
 ## Definition of done
-A faculty member can understand the research agenda, inspect an actual publication, understand one concrete contribution, and open the CV in less than 60 seconds. Site renders beautifully and accessibly on both laptop and phone. The main visual feels specific to perception, reasoning, and trusted systems, not something copied from a startup template.
+A PhD admissions faculty member or collaborator can understand Hammad Ahmed's research agenda, inspect published work, verify concrete contributions, and open the CV in under 60 seconds.
