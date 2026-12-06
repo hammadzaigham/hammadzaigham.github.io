@@ -728,3 +728,11 @@ body::-webkit-scrollbar {
   padding-block-start: .85rem;
   border-block-start: 1px solid var(--rule);
 }
+
+/* Header brand icon & distinct dark-mode footer surface */
+.nav-brand { display: inline-flex; align-items: center; }
+.nav-brand-icon { display: block; width: 28px; height: 28px; }
+[data-theme="dark"] .site-footer {
+  background: #0d0e11;
+  border-block-start: 1px solid #2d3038;
+}
