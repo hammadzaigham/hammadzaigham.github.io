@@ -69,10 +69,13 @@ const researchBase = import.meta.env.BASE_URL + 'research/thumbs/';
         {diagram.edges.map(([d, stages]) => <path d={d} data-stages={stages} class="system-wire" marker-end="url(#system-arrow)" />)}
         {projectId === 'roadwatch' && <text class="system-edge-label" x="344" y="126">Pass Filter</text>}
         {projectId === 'dygrav' && <text class="system-edge-label" x="346" y="151">Bypass Experts</text>}
-        {diagram.nodes.map(([label, x, y, stage]) => <g class="system-node" data-stages={stage}>
-          <rect x={x - 52} y={y - 22} width="104" height="44" rx="5" />
-          <text x={x} y={y + 5}>{label}</text>
-        </g>)}
+        {diagram.nodes.map(([label, x, y, stage]) => {
+          const w = label.length > 10 ? 124 : 104;
+          return <g class="system-node" data-stages={stage}>
+            <rect x={x - w / 2} y={y - 22} width={w} height="44" rx="5" />
+            <text x={x} y={y + 5}>{label}</text>
+          </g>;
+        })}
       </>}
     </svg>
     <div class="system-controls" role="group" aria-label="Explore system stages" hidden>

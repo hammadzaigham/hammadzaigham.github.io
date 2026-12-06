@@ -1,21 +1,29 @@
-# Research Atlas design brief
+# Research Atlas Editorial Design Brief
 
-Faculty and collaborators should see Hammad Ahmed’s affiliation, research agenda, and strongest evidence in the first minute.
+Faculty, prospective PhD advisors, and collaborators should understand Hammad Ahmed’s affiliation, research agenda, publications, and strongest verifiable evidence within 30–60 seconds.
 
 ## Composition
 
-The second pass uses a research gallery. A broad portrait and a neutral introduction share the hero, followed by bibliographic entries alongside real figures. The project gallery leads with the RoadWatch dashboard and gives DyGRAV, PreySense, DWC-FastAuth, and LegalBhai dedicated reading pages. Mobile keeps portrait and identity adjacent, then stacks the explanatory text, figures, and project links. The alternative broadsheet layout retained the text-heavy hierarchy of the first pass.
+The portfolio uses an art-directed editorial publication layout inspired by clean academic broadsheets and the Nine Winged visual language:
 
-The interactive branch uses a compact SVG research constellation, native section links, and a reading rail when the viewport has enough outer margin. The rail replaces homepage header section links at that breakpoint, and the thin header bar tracks scroll position. Published evidence stays primary; methodology diagrams let readers highlight system components in place alongside a concise explanation. Every stage remains readable without JavaScript. Project media stays at its original proportions, and paired RoadWatch dashboard captures follow the selected site theme. See [interaction references](INTERACTION_REFERENCES.md).
+1. **Hero**: A split composition pairing Hammad Ahmed’s identity, USM affiliation, concise research statement, Fall 2027 PhD context, and immediate CV/Email/GitHub actions on the left with an original cobalt contour 2D Canvas composition on the right (with static SVG/HTML fallback when JavaScript is disabled, `prefers-reduced-motion` support, and an accessible manual pause control).
+2. **Publications**: Immediately follows the hero with clean bibliographic entries, complete author order, Hammad’s authorship visually distinguished, venue/year, status, verified DOI/paper links, contribution summaries, and relevant research figures.
+3. **Research Pillars**: Three restrained editorial columns—Embodied AI & 3D Perception, Intelligent Mobility, and Trusted Systems—each linked directly to published or verifiable project evidence.
+4. **Selected Work**: Varied editorial compositions featuring real screenshots, publisher figures, and original conceptual SVG diagrams (RoadWatch, DyGRAV, PreySense, EV Authentication Survey, DWC-FastAuth, LegalBhai).
+5. **Experience, Recognition & Contact**: Compact editorial lists leading into a dark, distinctive contact footer with Email, GitHub, ORCID, and CV links.
 
 ## Design system
 
-White paper (#fff) with an off-white hero (#f8f7f4), charcoal ink (#24282b), and academic blue (#1558a0). Dark mode uses neutral backgrounds (#141414), section surfaces (#1b1b1b), raised surfaces (#242424), borders (#383838), and text (#eeeeee and #ababab). Pale blue (#a5ccff) identifies links and research accents. The tighter neutral treatment was chosen after comparing browser captures against the prior slate hero. Shared semantic tokens cover navigation, controls, figures, publications, cards, and the CV. Palatino-family display and spacious system sans use local fonts. Keep transitions short, with static equivalents for reduced motion.
+Light mode (default) uses warm paper (`#f5f3ed`), deep ink (`#23252b`), cobalt (`#2457e7`), muted text (`#686960`), hairline dividers (`#d9d8cf`), and soft blue surfaces (`#e9ecf5`). Dark mode uses graphite surfaces (`#16171b` background, `#1d1f24` raised surface), readable muted text (`#a0a3ad`), crisp light ink (`#eceae4`), hairline borders (`#2d3038`), and matching cobalt accents (`#5b84f5`).
+
+Typography pairs large editorial serif display headings (Palatino / Georgia / local serif) with selective italic `<em>` emphasis, clean system sans-serif body text, and monospaced uppercase labels for section numbers, dates, and technical metadata. No external font CDNs are required.
 
 ## Architecture and evidence
 
-Use static Astro pages at the configured base, /cv/, and /projects/[id]/. Render the public CV at build time with the restricted TeX renderer. Keep complete private CV files and restricted manuscript material outside the repository. Evidence must distinguish publication settings, project screenshots, and conceptual diagrams. See [research asset credits](RESEARCH_ASSETS.md) for figures, sources, and use conditions.
-
-Native links provide image and project access. The figure explorer enhances original image links with a lazy PhotoSwipe gallery. Light mode is the default. The single sun/moon button stores an explicit visitor choice. The production build includes a base-aware sitemap, robots links, and a local share card using the existing portrait. Validate at 375, 390, 768, 1024, 1440, and 1920 px, including keyboard, reduced-motion, no-JavaScript, print, and base-path checks.
-
-See [Astro static paths](https://docs.astro.build/en/reference/routing-reference/#getstaticpaths), [the native dialog](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog), and the [Lucide license](https://lucide.dev/license).
+- Static Astro + TypeScript pages at the configured base, `/cv/`, and `/projects/[id]/`.
+- Build-time CV rendering from `CV.tex` via the restricted TeX renderer.
+- PhotoSwipe image explorer for project figures and screenshots.
+- Single coherent CSS token system in `src/styles/global.css`.
+- No Blender, Three.js, WebGL, 3D modeling, GLB scenes, or generated AI artwork.
+- FuseScreen (CVPR 2027 submission under review) remains omitted under the publication disclosure gate.
+- Validate at 375px, 768px, 1280px, and 1600px, including keyboard navigation, reduced motion, no-JS, print, and non-root base-path builds.
