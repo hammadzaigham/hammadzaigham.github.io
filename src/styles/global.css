@@ -720,9 +720,13 @@ body::-webkit-scrollbar {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .site-nav {
+    animation: pageEnter 420ms cubic-bezier(.22, .61, .36, 1) 0ms both;
+  }
   .hero-copy,
   .project-header,
-  .cv-sheet {
+  .cv-sheet,
+  main > section:first-child {
     animation: pageEnter 540ms cubic-bezier(.22, .61, .36, 1) 40ms both;
   }
   .portrait-block {
@@ -730,5 +734,8 @@ body::-webkit-scrollbar {
   }
   .research-map {
     animation: pageEnter 540ms cubic-bezier(.22, .61, .36, 1) 180ms both;
+  }
+  .site-footer {
+    animation: pageEnter 540ms cubic-bezier(.22, .61, .36, 1) 160ms both;
   }
 }
