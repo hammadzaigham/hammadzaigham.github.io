@@ -695,3 +695,36 @@ body::-webkit-scrollbar {
 @media print {
   html { scroll-padding: 0; }
 }
+
+/* Editorial polish: refined typography, micro-interactions, and print/selection */
+::selection {
+  background: var(--wash);
+  color: var(--ink);
+}
+.section-header .eyebrow {
+  margin-block-end: .35rem;
+}
+.pub-item-card h3 {
+  font-size: clamp(1.28rem, 2vw, 1.65rem);
+  line-height: 1.2;
+}
+.pub-actions-row a,
+.pub-actions-row button,
+.case-actions a {
+  transition: color 150ms var(--ease), transform 150ms var(--ease);
+}
+.pub-actions-row a:hover,
+.case-actions a:hover {
+  transform: translateY(-1px);
+}
+.btn-academic {
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), transform 160ms var(--ease);
+}
+.btn-academic:hover {
+  border-color: var(--blue);
+  transform: translateY(-1px);
+}
+.honor-card {
+  padding-block-start: .85rem;
+  border-block-start: 1px solid var(--rule);
+}
