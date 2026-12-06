@@ -146,7 +146,7 @@ const layoutSource = readFileSync(new URL('../src/layouts/Layout.astro', import.
 const globalStyles = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
 const benchmarkSource = readFileSync(new URL('../src/components/Benchmarks.astro', import.meta.url), 'utf8');
 
-test('every route gets a staggered page-load animation for navigation, content, and footer', () => {
+test('every route reveals navigation, content, and footer elements as they enter the viewport', () => {
   assert.ok(layoutSource.includes('header.site-nav .nav-brand'));
   assert.ok(layoutSource.includes('main :is('));
   assert.ok(layoutSource.includes("'.constellation'"));
@@ -154,13 +154,19 @@ test('every route gets a staggered page-load animation for navigation, content, 
   assert.match(homepage, /class="constellation"/);
   assert.ok(layoutSource.includes('footer :is('));
   assert.ok(layoutSource.includes('element.animate(frames'));
-  assert.ok(layoutSource.includes('delay: Math.min(index * 12, 900)'));
+  assert.ok(layoutSource.includes('new IntersectionObserver'));
+  assert.ok(layoutSource.includes('entry.intersectionRatio >= threshold'));
+  assert.ok(layoutSource.includes('observer?.observe(element)'));
+  assert.ok(layoutSource.includes('observer?.unobserve(element)'));
+  assert.ok(layoutSource.includes('delay: Math.min(index * 14, 240)'));
   assert.ok(layoutSource.includes("fill: 'backwards'"));
   assert.ok(layoutSource.includes("prefers-reduced-motion: reduce"));
   assert.ok(layoutSource.includes('cancelRelated'));
   assert.ok(layoutSource.includes('label, legend'));
-  assert.ok(layoutSource.includes('started = true'));
-  assert.doesNotMatch(layoutSource, /IntersectionObserver/);
+  assert.ok(layoutSource.includes('isInViewport'));
+  assert.ok(!layoutSource.includes('let started = false'));
+  assert.ok(!layoutSource.includes('const animatePage ='));
+  assert.ok(!layoutSource.includes('delay: Math.min(index * 12, 900)'));
   assert.doesNotMatch(globalStyles, /pageEnter|has-reveal/);
   for (const [page, html] of htmlByPage) {
     assert.match(html, /<body>/, page);
