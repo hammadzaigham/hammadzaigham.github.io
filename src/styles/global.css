@@ -99,7 +99,6 @@ html:has(.pswp--open) .site-nav { z-index: 0; }
 .btn-primary { color: white; background: var(--blue); border-color: var(--blue); }
 .btn-primary:hover { color: white; background: var(--blue-dark); }
 .icon { flex: none; }
-.portrait-block figcaption { margin-block-start: .32rem; color: var(--muted); font: .75rem/1.45 var(--mono); }
 .publications-section, .case-studies-section, .experience-section, .honors-section { padding-block: clamp(2.55rem, 6vw, 5.5rem); }
 .section-header { margin-block-end: 1.35rem; }
 .pub-item-card { display: grid; grid-template-columns: clamp(6rem, 16vw, 12rem) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2rem); padding-block: 1.5rem; border-block-start: 1px solid var(--rule); }
