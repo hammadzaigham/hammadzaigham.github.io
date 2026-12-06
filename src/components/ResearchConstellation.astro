@@ -61,7 +61,7 @@ const interests = candidate.interests.map((interest, index) => {
     const radios = [...constellation.querySelectorAll<HTMLInputElement>('input[name="research-pillar"]')];
     const notes = [...constellation.querySelectorAll<HTMLElement>('.constellation-note')];
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
-    const dwell = 4500;
+    const dwell = 2400;
     let introPending = !preference.matches;
     let visible = false;
     let playing = false;
