@@ -51,18 +51,12 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
     const columns = [...(table.tHead?.rows[0].cells ?? [])];
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     let timer: number | undefined;
-    let revealed = false;
     let introPending = !preference.matches;
     let visible = false;
     let playing = false;
     let index = 0;
     let remaining = 2000;
     let deadline = 0;
-
-    const reveal = () => {
-      revealed = true;
-      replay.hidden = preference.matches;
-    };
 
     const select = (active: HTMLButtonElement, announce = false) => {
       const row = Number(active.dataset.row);
@@ -140,11 +134,13 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       else schedule();
     };
 
-    table.closest('section')?.addEventListener('focusin', reveal);
+    replay.hidden = preference.matches;
+    table.closest('section')?.addEventListener('focusin', event => {
+      if (event.target instanceof Node && !replay.contains(event.target)) stop();
+    });
     for (const button of buttons) {
       button.hidden = false;
       button.addEventListener('click', () => {
-        reveal();
         stop();
         select(button, true);
       });
@@ -156,7 +152,7 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
     document.addEventListener('visibilitychange', updatePlayback);
     preference.addEventListener('change', () => {
       if (preference.matches) stop();
-      replay.hidden = !revealed || preference.matches;
+      replay.hidden = preference.matches;
     });
 
     if ('IntersectionObserver' in window) {

@@ -7,7 +7,7 @@ const base = import.meta.env.BASE_URL;
   <div class="atlas-container">
     <div class="footer-top">
       <p class="footer-eyebrow">HAVE SOMETHING IN MIND?</p>
-      <a class="footer-display" href={'mailto:' + candidate.email}>
+      <a class="footer-display" href={'mailto:' + candidate.email} aria-label={'Let’s build something meaningful. Email ' + candidate.name + ' about research collaborations'}>
         <span>Let’s build<br /><em>something meaningful.</em></span>
         <span class="footer-arrow" aria-hidden="true">↗</span>
       </a>
@@ -18,7 +18,8 @@ const base = import.meta.env.BASE_URL;
       <div class="footer-links">
         <a href={candidate.github} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         <a href={candidate.orcid} target="_blank" rel="noopener noreferrer">ORCID <span aria-hidden="true">↗</span></a>
-        <a href={base + 'cv/'}>Curriculum Vitae <span aria-hidden="true">↗</span></a>
+        <a href={base + 'cv/'}>Curriculum Vitae <span aria-hidden="true">→</span></a>
+        <a href={'mailto:' + candidate.email}>Email <span aria-hidden="true">↗</span></a>
       </div>
       <span>{candidate.location}</span>
     </div>

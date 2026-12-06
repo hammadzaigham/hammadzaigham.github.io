@@ -62,11 +62,6 @@ const interests = candidate.interests.map((interest, index) => {
     const notes = [...constellation.querySelectorAll<HTMLElement>('.constellation-note')];
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const dwell = 4500;
-    let revealed = false;
-    const reveal = () => {
-      revealed = true;
-      preview.hidden = preference.matches;
-    };
     let introPending = !preference.matches;
     let visible = false;
     let playing = false;
@@ -147,14 +142,17 @@ const interests = candidate.interests.map((interest, index) => {
     observer.observe(constellation);
     document.addEventListener('visibilitychange', updatePlayback);
     preview.addEventListener('click', () => playing ? stop() : play());
-    constellation.addEventListener('focusin', reveal);
+    preview.hidden = preference.matches;
+    constellation.addEventListener('focusin', event => {
+      if (event.target instanceof Node && !preview.contains(event.target)) stop();
+    });
     for (const radio of radios) {
-      radio.addEventListener('click', () => { reveal(); stop(); updateNotes(); });
-      radio.addEventListener('change', () => { reveal(); stop(); updateNotes(); });
+      radio.addEventListener('click', () => { stop(); updateNotes(); });
+      radio.addEventListener('change', () => { stop(); updateNotes(); });
     }
     preference.addEventListener('change', () => {
       if (preference.matches) stop();
-      preview.hidden = !revealed || preference.matches;
+      preview.hidden = preference.matches;
     });
     updateNotes();
   }
@@ -166,10 +164,11 @@ const interests = candidate.interests.map((interest, index) => {
   .node-0 .constellation-label { inset-block: auto calc(50% + 19px); }
 
   @media (prefers-reduced-motion: no-preference) {
-    .constellation-motion .constellation-note { opacity: 0; pointer-events: none; transition: opacity 350ms var(--ease), visibility 0ms 350ms; }
+    .constellation-motion .constellation-note { opacity: 0; pointer-events: none; }
     .constellation-motion:has(.node-0 :checked) .note-0,
     .constellation-motion:has(.node-1 :checked) .note-1,
-    .constellation-motion:has(.node-2 :checked) .note-2 { opacity: 1; pointer-events: auto; transition-delay: 0ms; }
+    .constellation-motion:has(.node-2 :checked) .note-2 { opacity: 1; pointer-events: auto; animation: constellationNoteEnter 240ms var(--ease); }
+    @keyframes constellationNoteEnter { from { opacity: .25; } to { opacity: 1; } }
     .constellation-motion .node-dot { transition: border-color 350ms var(--ease); }
     .constellation-motion .node-dot::after { transition: background-color 350ms var(--ease); }
     .constellation-motion .constellation-node > span:last-child { transition: color 350ms var(--ease); }

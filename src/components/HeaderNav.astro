@@ -5,6 +5,7 @@ const { candidate } = RESEARCH_DATA;
 const base = import.meta.env.BASE_URL;
 const isCV = Astro.url.pathname.replace(/\/$/, '').endsWith('/cv');
 const isHome = Astro.url.pathname === base;
+const isProject = Astro.url.pathname.startsWith(base + 'projects/');
 const links = [['identity', 'Introduction'], ['publications', 'Publications'], ['case-studies', 'Projects'], ['experience', 'Experience'], ['honors', 'Honors']];
 ---
 <header class:list={['site-nav', { 'site-nav-home': isHome }]}>
@@ -12,7 +13,7 @@ const links = [['identity', 'Introduction'], ['publications', 'Publications'], [
     <a href={base} class="nav-brand">{candidate.name}</a>
     <nav aria-label="Main Navigation">
       <ul class="nav-links">
-        {links.map(([id, label]) => <li><a href={(isHome ? '#' : base + '#') + id}>{label}</a></li>)}
+        {links.map(([id, label]) => <li><a href={(isHome ? '#' : base + '#') + id} aria-current={isProject && id === 'case-studies' ? 'location' : undefined}>{label}</a></li>)}
       </ul>
     </nav>
     <div class="nav-tools"><a href={base + 'cv/'} class="nav-cv" aria-label="CV (Curriculum Vitae)" aria-current={isCV ? 'page' : undefined}>CV</a><ThemeControl /></div>
@@ -60,7 +61,18 @@ const links = [['identity', 'Introduction'], ['publications', 'Publications'], [
     window.addEventListener('resize', schedule);
     window.addEventListener('pageshow', schedule);
     window.addEventListener('hashchange', schedule);
-    if (typeof ResizeObserver === 'function') new ResizeObserver(schedule).observe(document.body);
+    const measureHeader = () => {
+      document.documentElement.style.setProperty('--header-height', header.getBoundingClientRect().height + 'px');
+      schedule();
+    };
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(schedule);
+      observer.observe(document.body);
+      new ResizeObserver(measureHeader).observe(header);
+    }
+    window.addEventListener('resize', measureHeader);
+    window.addEventListener('pageshow', measureHeader);
+    measureHeader();
     update();
   }
 </script>

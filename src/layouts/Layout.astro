@@ -69,41 +69,45 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
     <a class="skip-link" href="#main-content">Skip to Main Content</a>
     <slot />
     <script>
-      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const targets = document.querySelectorAll(
-          '.section-header, .pub-item-card, .case-card, .project-block, .research-figure, .system-explorer, .exp-entry, .honor-card, .footer-top'
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if ('IntersectionObserver' in window && typeof Element.prototype.animate === 'function' && !motion.matches) {
+        // Observe independent blocks only. Content is visible by default, even if
+        // an observer never fires, a deep link is opened, or scripting fails.
+        const targets = document.querySelectorAll<HTMLElement>(
+          '.section-header, .pub-item-card, .case-card, .project-block, .project-page > .evidence-image, .exp-entry, .honor-item-box, .service-layout, .footer-top'
         );
-        if (targets.length) {
-          document.documentElement.classList.add('has-reveal');
-          const seenParents = new Map<Element | null, number>();
-          const observer = new IntersectionObserver((entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              const el = entry.target as HTMLElement;
-              const rect = el.getBoundingClientRect();
-              if (rect.top < window.innerHeight * 0.96) {
-                el.dataset.revealed = 'true';
-              } else {
-                el.dataset.revealed = 'true';
-              }
-              observer.unobserve(el);
-            }
-          }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-
-          targets.forEach((node) => {
-            const el = node as HTMLElement;
-            const rect = el.getBoundingClientRect();
-            if (rect.top < window.innerHeight * 0.92) {
-              el.dataset.revealed = 'true';
-              return;
-            }
-            const count = seenParents.get(el.parentElement) ?? 0;
-            seenParents.set(el.parentElement, count + 1);
-            const delay = Math.min(count * 90, 270);
-            if (delay > 0) el.style.setProperty('--reveal-delay', `${delay}ms`);
-            observer.observe(el);
-          });
-        }
+        const active = new Map<Element, Animation>();
+        const observer = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const element = entry.target;
+            observer.unobserve(element);
+            if (motion.matches || element.contains(document.activeElement)) continue;
+            const frames = element.id
+              ? [{ opacity: .35 }, { opacity: 1 }]
+              : [{ opacity: .35, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }];
+            const animation = element.animate(frames, { duration: 480, easing: 'cubic-bezier(.2,.75,.25,1)' });
+            active.set(element, animation);
+            const forget = () => active.delete(element);
+            animation.addEventListener('finish', forget, { once: true });
+            animation.addEventListener('cancel', forget, { once: true });
+          }
+        }, { rootMargin: '0px 0px 32px 0px', threshold: 0 });
+        targets.forEach(target => observer.observe(target));
+        document.addEventListener('focusin', event => {
+          for (const [element, animation] of active) {
+            if (event.target instanceof Node && element.contains(event.target)) animation.cancel();
+          }
+        });
+        const cancelAnimations = () => {
+          for (const animation of active.values()) animation.cancel();
+          active.clear();
+        };
+        motion.addEventListener('change', () => {
+          if (motion.matches) cancelAnimations();
+        });
+        // Preserve the observer for back/forward cache restoration.
+        window.addEventListener('pagehide', cancelAnimations);
       }
     </script>
   </body>

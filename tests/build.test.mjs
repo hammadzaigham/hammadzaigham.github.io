@@ -123,3 +123,21 @@ test('interactive routes preserve native controls and correct figure targets', (
   assert.match(dygrav, /data-thumb="[^"]*\/research\/thumbs\/dygrav-architecture\.webp"/);
   assert.ok(existsSync(path.join(root, 'research/thumbs/dygrav-architecture.webp')));
 });
+
+test('all routes provide the same primary navigation and the homepage has the intended portrait-led hero', () => {
+  for (const [page, html] of htmlByPage) {
+    const navigation = html.match(/<nav aria-label="Main Navigation">([\s\S]*?)<\/nav>/);
+    assert.ok(navigation, page);
+    for (const id of ['identity', 'publications', 'case-studies', 'experience', 'honors']) {
+      assert.ok(navigation[1].includes('#' + id + '"'), page + ': missing navigation to ' + id);
+    }
+  }
+  assert.match(homepage, /class="portrait-block"/);
+  assert.doesNotMatch(homepage, /contour-canvas|class="hero-bottom"/);
+  for (const page of ['index.html', ...projects.map(id => 'projects/' + id + '/index.html')]) {
+    const footer = htmlByPage.get(page).match(/<div class="footer-links">([\s\S]*?)<\/div>/);
+    assert.ok(footer, page);
+    assert.match(footer[1], /href="mailto:[^"]+"/);
+    assert.ok(footer[1].includes('href="' + base + 'cv/"'));
+  }
+});
