@@ -20,23 +20,24 @@ const PRESETS: Record<SceneKind, CameraPreset> = {
     bgDark: 0x1b1d20,
   },
   mobility: {
-    pos: [11.8, 2.35, 4.4],
-    target: [4.6, 0.55, 1.5],
+    pos: [10.8, 2.25, 6.2],
+    target: [3.6, 0.55, 1.65],
     bgLight: 0xd9e1e8,
     bgDark: 0x161a1f,
   },
   trusted: {
-    pos: [10.8, 2.35, 0.5],
-    target: [3.8, 0.85, 2.0],
+    pos: [-6.8, 2.05, 6.8],
+    target: [1.6, 0.95, 1.6],
     bgLight: 0xdbe2e8,
     bgDark: 0x161a1f,
   },
 };
 
 export async function createAtlas3DHost(container: HTMLElement) {
-  const [THREE, { GLTFLoader }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+  const [THREE, { GLTFLoader }, { DRACOLoader }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
     import('three'),
     import('three/examples/jsm/loaders/GLTFLoader.js'),
+    import('three/examples/jsm/loaders/DRACOLoader.js'),
     import('three/examples/jsm/controls/OrbitControls.js'),
     import('three/examples/jsm/environments/RoomEnvironment.js'),
   ]);
@@ -79,7 +80,10 @@ export async function createAtlas3DHost(container: HTMLElement) {
 
   container.replaceChildren(renderer.domElement);
 
+  const draco = new DRACOLoader();
+  draco.setDecoderPath((import.meta.env.BASE_URL || '/') + 'draco/');
   const loader = new GLTFLoader();
+  loader.setDRACOLoader(draco);
   const cache = new Map<string, InstanceType<typeof THREE.Group>>();
   let currentGroup: InstanceType<typeof THREE.Group> | null = null;
   let currentKind: SceneKind = 'embodied';
@@ -153,7 +157,9 @@ export async function createAtlas3DHost(container: HTMLElement) {
   window.addEventListener('resize', onResize);
   requestAnimationFrame(onResize);
 
+  let loadToken = 0;
   async function loadScene(glbUrl: string, kind: SceneKind) {
+    const myToken = ++loadToken;
     currentKind = kind;
     syncBackground();
     const preset = PRESETS[kind];
@@ -164,6 +170,7 @@ export async function createAtlas3DHost(container: HTMLElement) {
     let group = cache.get(glbUrl);
     if (!group) {
       const gltf = await loader.loadAsync(glbUrl);
+      if (myToken !== loadToken) return;
       group = gltf.scene;
       group.traverse(obj => {
         if ((obj as InstanceType<typeof THREE.Mesh>).isMesh) {
@@ -173,6 +180,7 @@ export async function createAtlas3DHost(container: HTMLElement) {
       });
       cache.set(glbUrl, group);
     }
+    if (myToken !== loadToken) return;
 
     if (currentGroup) scene.remove(currentGroup);
     currentGroup = group;
@@ -208,6 +216,7 @@ export async function createAtlas3DHost(container: HTMLElement) {
       document.removeEventListener('visibilitychange', kick);
       window.removeEventListener('resize', onResize);
       controls.dispose();
+      draco.dispose();
       pmrem.dispose();
       envTex.dispose();
       renderer.dispose();

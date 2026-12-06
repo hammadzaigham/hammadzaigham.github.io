@@ -111,6 +111,7 @@ const paper = 'https://doi.org/10.3390/info17101030';
   const details3d = document.querySelector<HTMLDetailsElement>('[data-lab-3d-details]');
   const host3d = document.querySelector<HTMLElement>('[data-lab-3d-host]');
   if (details3d && host3d) {
+    const fallbackImg = host3d.innerHTML;
     let unmount3d: (() => void) | null = null;
     details3d.addEventListener('toggle', async () => {
       if (details3d.open && !unmount3d) {
@@ -118,11 +119,12 @@ const paper = 'https://doi.org/10.3390/info17101030';
         if (!glb) return;
         try {
           const { mountSceneViewer3D } = await import('../lib/scene-viewer-3d');
-          unmount3d = await mountSceneViewer3D(host3d, glb);
+          unmount3d = await mountSceneViewer3D(host3d, glb, 'embodied');
         } catch { /* Keep static WebP fallback. */ }
       } else if (!details3d.open && unmount3d) {
         unmount3d();
         unmount3d = null;
+        host3d.innerHTML = fallbackImg;
       }
     });
   }
@@ -186,6 +188,8 @@ const paper = 'https://doi.org/10.3390/info17101030';
   .lab-map summary span { font-size: .75rem; color: var(--muted); padding-inline-start: .35rem; }
   .lab-explainer { margin-top: .85rem; }
   .lab-explainer summary, .lab-map summary { font-weight: 650; }
+  .lab-3d-frame { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--rule); margin-top: .6rem; background: var(--paper); }
+  .lab-3d-frame img, .lab-3d-frame :global(canvas) { display: block; width: 100%; height: 100%; object-fit: cover; }
   [data-comparison] :global(.comparison-grid) { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .65rem; }
   [data-comparison] :global(.comparison-item) { padding: .65rem; border: 1px solid var(--rule); }
   [data-comparison] :global(h3) { font-size: 1.05rem; }

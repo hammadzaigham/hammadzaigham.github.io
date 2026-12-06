@@ -239,3 +239,51 @@ def look_at(obj, target):
     direction = Vector(target) - obj.location
     rot_quat = direction.to_track_quat('-Z', 'Y')
     obj.rotation_euler = rot_quat.to_euler()
+
+
+def import_gltf_at(filepath, loc=(0, 0, 0), rot_z=0.0, scale=1.0, name_prefix="Asset"):
+    """Import a glTF/GLB asset under a clean parent Empty at the requested transform."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=filepath)
+    added = [o for o in bpy.data.objects if o not in before]
+    parent = bpy.data.objects.new(name_prefix, None)
+    bpy.context.collection.objects.link(parent)
+    parent.location = loc
+    parent.rotation_euler.z = rot_z
+    if isinstance(scale, (int, float)):
+        parent.scale = (scale, scale, scale)
+    else:
+        parent.scale = scale
+    for o in added:
+        if o.parent is None:
+            o.parent = parent
+    return parent
+
+
+def optimize_and_export_glb(filepath, max_tex=512, drop_prefixes=()):
+    """Downscale textures, decimate high-poly meshes, remove heavy props, and export Draco GLB."""
+    for o in list(bpy.data.objects):
+        if any(o.name.startswith(p) for p in drop_prefixes):
+            bpy.data.objects.remove(o, do_unlink=True)
+    for o in list(bpy.data.objects):
+        if o.type == 'MESH' and o.data and len(o.data.polygons) > 12000:
+            ratio = min(1.0, 12000.0 / len(o.data.polygons))
+            mod = o.modifiers.new(name='WebDecimate', type='DECIMATE')
+            mod.ratio = ratio
+    for img in bpy.data.images:
+        if img.size[0] > max_tex or img.size[1] > max_tex:
+            try:
+                img.scale(min(max_tex, img.size[0]), min(max_tex, img.size[1]))
+            except Exception:
+                pass
+    bpy.ops.export_scene.gltf(
+        filepath=filepath,
+        export_format='GLB',
+        export_apply=True,
+        export_lights=False,
+        export_cameras=True,
+        export_image_format='JPEG',
+        export_image_quality=68,
+        export_draco_mesh_compression_enable=True,
+        export_draco_mesh_compression_level=6,
+    )

@@ -2,3 +2,6 @@
 __pycache__/
 renders/
 assets/
+
+*.blend
+*.blend1

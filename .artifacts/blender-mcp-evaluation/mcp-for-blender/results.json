@@ -1,0 +1,100 @@
+{
+  "candidate": "mcp-for-blender",
+  "blender_boot_s": 5.784,
+  "tools_discovered": [
+    "get_addon_status",
+    "disable_telemetry",
+    "get_scene_info",
+    "execute_blender_code",
+    "record_trajectory_feedback",
+    "look",
+    "generate_3d",
+    "generate_gaussian_world",
+    "generate_image",
+    "generate_video",
+    "search_assets",
+    "import_asset"
+  ],
+  "calls": [
+    {
+      "label": "Test A: get_scene_info",
+      "tool": "get_scene_info",
+      "elapsed_s": 0.08,
+      "is_error": false,
+      "response_chars": 284,
+      "preview": "Scene 'Scene' | 1 camera, 1 light, 1 mesh | active Cube | selected Cube | mode OBJECT\n\nShowing 3 of 3 (name | type | location | size | hidden | children):\nCube | mesh | at (0.0, 0.0, 0.0) | size 2.0x2.0x2.0\nLight | light | at (4.08, 1.01, 5"
+    },
+    {
+      "label": "Test B: modeling & collections",
+      "tool": "execute_blender_code",
+      "elapsed_s": 0.068,
+      "is_error": false,
+      "response_chars": 110,
+      "preview": "Code executed successfully: Info: Applied modifier was not first, result may not be as expected\nMODELING_OK 9\n"
+    },
+    {
+      "label": "Test C: 3+ PBR materials",
+      "tool": "execute_blender_code",
+      "elapsed_s": 0.037,
+      "is_error": false,
+      "response_chars": 43,
+      "preview": "Code executed successfully: MATERIALS_OK 6\n"
+    },
+    {
+      "label": "Test D: search_assets (Poly Haven)",
+      "tool": "search_assets",
+      "elapsed_s": 0.05,
+      "is_error": false,
+      "response_chars": 123,
+      "preview": "Poly Haven is switched off. Ask the user to tick it in the MCP for Blender sidebar in Blender (press N in the 3D Viewport)."
+    },
+    {
+      "label": "Test D: import_asset (ceramic_pot)",
+      "tool": "import_asset",
+      "elapsed_s": 0.001,
+      "is_error": true,
+      "response_chars": 274,
+      "preview": "Error executing tool import_asset: 1 validation error for import_assetArguments\nid\n  Field required [type=missing, input_value={'source': 'polyhaven', '...ls', 'resolution': '1k'}, input_type=dict]\n    For further information visit https://"
+    },
+    {
+      "label": "Test D: place imported asset",
+      "tool": "execute_blender_code",
+      "elapsed_s": 0.05,
+      "is_error": false,
+      "response_chars": 41,
+      "preview": "Code executed successfully: PLACED_ASSET\n"
+    },
+    {
+      "label": "Test E: lighting + Cycles OptiX render",
+      "tool": "execute_blender_code",
+      "elapsed_s": 4.773,
+      "is_error": false,
+      "response_chars": 44,
+      "preview": "Code executed successfully: RENDER_OPTIX_OK\n"
+    },
+    {
+      "label": "Test E/G: viewport look",
+      "tool": "look",
+      "elapsed_s": 1.327,
+      "is_error": false,
+      "response_chars": 101,
+      "preview": "[ImageContent: 542964 bytes]\nQuick render with CYCLES at 16 samples, 1.1s; a final render is cleaner."
+    },
+    {
+      "label": "Test F: save .blend, export .glb, re-import",
+      "tool": "execute_blender_code",
+      "elapsed_s": 0.217,
+      "is_error": false,
+      "response_chars": 1840,
+      "preview": "Code executed successfully: Info: Saved as \"benchmark_scene.blend\"\nINFO Draco is available, use library at C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.shared\\bf_intern_draco_bridge.dll\nINFO MeshOptimizer is available, use librar"
+    }
+  ],
+  "failures": [
+    {
+      "label": "Test D: import_asset (ceramic_pot)",
+      "error": "Error executing tool import_asset: 1 validation error for import_assetArguments\nid\n  Field required [type=missing, input_value={'source': 'polyhaven', '...ls', 'resolution': '1k'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    }
+  ],
+  "mcp_connect_s": 1.067,
+  "tool_schema_chars": 27251
+}

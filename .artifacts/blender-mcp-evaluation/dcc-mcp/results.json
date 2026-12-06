@@ -1,0 +1,632 @@
+{
+  "candidate": "dcc-mcp-blender",
+  "disable_arbitrary_script": true,
+  "blender_boot_s": 12.32,
+  "initial_tools": [
+    "search",
+    "describe",
+    "load_skill",
+    "call"
+  ],
+  "skills_loaded": [
+    "blender-scene",
+    "blender-collection",
+    "blender-objects",
+    "blender-mesh-ops",
+    "blender-mesh",
+    "blender-materials",
+    "blender-lighting",
+    "blender-camera",
+    "blender-render",
+    "blender-interchange",
+    "blender-asset-source",
+    "blender-scripting"
+  ],
+  "calls": [
+    {
+      "label": "load_skill:blender-scene",
+      "tool": "load_skill",
+      "elapsed_s": 0.03,
+      "is_error": false,
+      "response_chars": 5907,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_scene__new_scene\",\n    \"blender_scene__save_scene\",\n    \"blender_scene__open_scene\",\n    \"blender_scene__list_objects\",\n    \"blender_scene__get_scene_info\",\n    \"b"
+    },
+    {
+      "label": "load_skill:blender-collection",
+      "tool": "load_skill",
+      "elapsed_s": 0.027,
+      "is_error": false,
+      "response_chars": 2828,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_collection__create_collection\",\n    \"blender_collection__link_to_collection\",\n    \"blender_collection__list_collections\"\n  ],\n  \"tool_count\": 3,\n  \"newly_loaded\": "
+    },
+    {
+      "label": "load_skill:blender-objects",
+      "tool": "load_skill",
+      "elapsed_s": 0.031,
+      "is_error": false,
+      "response_chars": 25317,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_objects__create_object\",\n    \"blender_objects__delete_object\",\n    \"blender_objects__duplicate_object\",\n    \"blender_objects__move_object\",\n    \"blender_objects__r"
+    },
+    {
+      "label": "load_skill:blender-mesh-ops",
+      "tool": "load_skill",
+      "elapsed_s": 0.037,
+      "is_error": false,
+      "response_chars": 57319,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_mesh_ops__get_poly_count\",\n    \"blender_mesh_ops__inspect_mesh_components\",\n    \"blender_mesh_ops__cleanup_mesh\",\n    \"blender_mesh_ops__triangulate_mesh\",\n    \"bl"
+    },
+    {
+      "label": "load_skill:blender-mesh",
+      "tool": "load_skill",
+      "elapsed_s": 0.034,
+      "is_error": false,
+      "response_chars": 3311,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_mesh__add_modifier\",\n    \"blender_mesh__apply_modifier\",\n    \"blender_mesh__list_modifiers\",\n    \"blender_mesh__get_mesh_info\"\n  ],\n  \"tool_count\": 4,\n  \"newly_loa"
+    },
+    {
+      "label": "load_skill:blender-materials",
+      "tool": "load_skill",
+      "elapsed_s": 0.034,
+      "is_error": false,
+      "response_chars": 19861,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_materials__create_material\",\n    \"blender_materials__assign_material\",\n    \"blender_materials__set_material_color\",\n    \"blender_materials__list_materials\",\n    \"b"
+    },
+    {
+      "label": "load_skill:blender-lighting",
+      "tool": "load_skill",
+      "elapsed_s": 0.034,
+      "is_error": false,
+      "response_chars": 7388,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_lighting__create_light\",\n    \"blender_lighting__set_light_properties\",\n    \"blender_lighting__list_lights\",\n    \"blender_lighting__set_world_background\",\n    \"blen"
+    },
+    {
+      "label": "load_skill:blender-camera",
+      "tool": "load_skill",
+      "elapsed_s": 0.04,
+      "is_error": false,
+      "response_chars": 9863,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_camera__create_camera\",\n    \"blender_camera__set_active_camera\",\n    \"blender_camera__set_camera_properties\",\n    \"blender_camera__list_cameras\",\n    \"blender_came"
+    },
+    {
+      "label": "load_skill:blender-render",
+      "tool": "load_skill",
+      "elapsed_s": 0.053,
+      "is_error": false,
+      "response_chars": 39772,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_render__start_tree_diagnostic\",\n    \"blender_render__get_tree_diagnostic\",\n    \"blender_render__cancel_tree_diagnostic\",\n    \"blender_render__render_scene\",\n    \"b"
+    },
+    {
+      "label": "load_skill:blender-interchange",
+      "tool": "load_skill",
+      "elapsed_s": 0.05,
+      "is_error": false,
+      "response_chars": 19735,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_interchange__import_file\",\n    \"blender_interchange__import_fbx\",\n    \"blender_interchange__import_obj\",\n    \"blender_interchange__import_alembic\",\n    \"blender_in"
+    },
+    {
+      "label": "load_skill:blender-asset-source",
+      "tool": "load_skill",
+      "elapsed_s": 0.035,
+      "is_error": false,
+      "response_chars": 4644,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_asset_source__search_assets\"\n  ],\n  \"tool_count\": 1,\n  \"newly_loaded\": [\n    \"blender-asset-source\"\n  ],\n  \"already_loaded\": [],\n  \"available_groups\": [],\n  \"activ"
+    },
+    {
+      "label": "load_skill:blender-scripting",
+      "tool": "load_skill",
+      "elapsed_s": 0.037,
+      "is_error": false,
+      "response_chars": 3692,
+      "preview": "{\n  \"loaded\": true,\n  \"partial\": false,\n  \"registered_tools\": [\n    \"blender_scripting__execute_python\",\n    \"blender_scripting__execute_script_file\",\n    \"blender_scripting__get_blender_info\"\n  ],\n  \"tool_count\": 3,\n  \"newly_loaded\": [\n   "
+    },
+    {
+      "label": "Security: execute_python blocked",
+      "tool": "call",
+      "elapsed_s": 0.382,
+      "is_error": true,
+      "response_chars": 969,
+      "preview": "{\n  \"slug\": \"blender_scripting__execute_python\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"execute_python is disabled by configuration\",\n    \"error\": \"arbitrary_execution_disabled\",\n    \"prompt\": \"Arbitrary script execution is swi"
+    },
+    {
+      "label": "Test A: get_session_info",
+      "tool": "call",
+      "elapsed_s": 0.5,
+      "is_error": false,
+      "response_chars": 942,
+      "preview": "{\n  \"slug\": \"blender_scene__get_session_info\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Blender session info\",\n    \"error\": null,\n    \"prompt\": \"Check the result with list_objects or use related actions to continue.\",\n    \"context"
+    },
+    {
+      "label": "Test A: get_scene_info",
+      "tool": "call",
+      "elapsed_s": 0.503,
+      "is_error": false,
+      "response_chars": 1120,
+      "preview": "{\n  \"slug\": \"blender_scene__get_scene_info\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Scene info retrieved\",\n    \"error\": null,\n    \"prompt\": \"Use list_objects to see all objects or blender-objects skill to manipulate them.\",\n    "
+    },
+    {
+      "label": "Test A: list_objects",
+      "tool": "call",
+      "elapsed_s": 0.502,
+      "is_error": false,
+      "response_chars": 1228,
+      "preview": "{\n  \"slug\": \"blender_scene__list_objects\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Found 3 objects\",\n    \"error\": null,\n    \"prompt\": \"Use get_scene_info for a hierarchical view, or manipulate objects with the blender-objects ski"
+    },
+    {
+      "label": "Test B: delete default Cube",
+      "tool": "call",
+      "elapsed_s": 0.511,
+      "is_error": true,
+      "response_chars": 1886,
+      "preview": "{\n  \"slug\": \"blender_objects__delete_object\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: delete_object() got an unexpected keyword argument 'object_name'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and"
+    },
+    {
+      "label": "Test B: create_collection",
+      "tool": "call",
+      "elapsed_s": 0.509,
+      "is_error": false,
+      "response_chars": 590,
+      "preview": "{\n  \"slug\": \"blender_collection__create_collection\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created collection: BenchmarkEnv\",\n    \"error\": null,\n    \"prompt\": \"Collection created. Use link_to_collection to add objects to it.\",\n"
+    },
+    {
+      "label": "Test B: create Env_Ground",
+      "tool": "call",
+      "elapsed_s": 0.579,
+      "is_error": false,
+      "response_chars": 1322,
+      "preview": "{\n  \"slug\": \"blender_mesh_ops__create_primitive\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created cube primitive Env_Ground\",\n    \"error\": null,\n    \"prompt\": \"Use get_poly_count or get_bounding_box to inspect the primitive.\",\n  "
+    },
+    {
+      "label": "Test B: create Env_Wall_Back",
+      "tool": "call",
+      "elapsed_s": 0.41,
+      "is_error": false,
+      "response_chars": 1308,
+      "preview": "{\n  \"slug\": \"blender_mesh_ops__create_primitive\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created cube primitive Env_Wall_Back\",\n    \"error\": null,\n    \"prompt\": \"Use get_poly_count or get_bounding_box to inspect the primitive.\","
+    },
+    {
+      "label": "Test B: create WinCut",
+      "tool": "call",
+      "elapsed_s": 0.504,
+      "is_error": false,
+      "response_chars": 1328,
+      "preview": "{\n  \"slug\": \"blender_mesh_ops__create_primitive\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created cube primitive WinCut\",\n    \"error\": null,\n    \"prompt\": \"Use get_poly_count or get_bounding_box to inspect the primitive.\",\n    \"c"
+    },
+    {
+      "label": "Test B: create Env_Wall_Left",
+      "tool": "call",
+      "elapsed_s": 0.501,
+      "is_error": false,
+      "response_chars": 1324,
+      "preview": "{\n  \"slug\": \"blender_mesh_ops__create_primitive\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created cube primitive Env_Wall_Left\",\n    \"error\": null,\n    \"prompt\": \"Use get_poly_count or get_bounding_box to inspect the primitive.\","
+    },
+    {
+      "label": "Test B: create Prop_Table_Top",
+      "tool": "call",
+      "elapsed_s": 0.501,
+      "is_error": false,
+      "response_chars": 1329,
+      "preview": "{\n  \"slug\": \"blender_mesh_ops__create_primitive\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created cube primitive Prop_Table_Top\",\n    \"error\": null,\n    \"prompt\": \"Use get_poly_count or get_bounding_box to inspect the primitive.\""
+    },
+    {
+      "label": "Test B: create Prop_Table_Leg_FL",
+      "tool": "call",
+      "elapsed_s": 0.501,
+      "is_error": false,
+      "response_chars": 1404,
+      "preview": "{\n  \"slug\": \"blender_mesh_ops__create_primitive\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created cube primitive Prop_Table_Leg_FL\",\n    \"error\": null,\n    \"prompt\": \"Use get_poly_count or get_bounding_box to inspect the primitiv"
+    },
+    {
+      "label": "Test B: create Prop_Table_Leg_FR",
+      "tool": "call",
+      "elapsed_s": 0.511,
+      "is_error": false,
+      "response_chars": 1402,
+      "preview": "{\n  \"slug\": \"blender_mesh_ops__create_primitive\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created cube primitive Prop_Table_Leg_FR\",\n    \"error\": null,\n    \"prompt\": \"Use get_poly_count or get_bounding_box to inspect the primitiv"
+    },
+    {
+      "label": "Test B: create Prop_Table_Leg_BL",
+      "tool": "call",
+      "elapsed_s": 0.494,
+      "is_error": false,
+      "response_chars": 1402,
+      "preview": "{\n  \"slug\": \"blender_mesh_ops__create_primitive\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created cube primitive Prop_Table_Leg_BL\",\n    \"error\": null,\n    \"prompt\": \"Use get_poly_count or get_bounding_box to inspect the primitiv"
+    },
+    {
+      "label": "Test B: create Prop_Table_Leg_BR",
+      "tool": "call",
+      "elapsed_s": 0.5,
+      "is_error": false,
+      "response_chars": 1400,
+      "preview": "{\n  \"slug\": \"blender_mesh_ops__create_primitive\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created cube primitive Prop_Table_Leg_BR\",\n    \"error\": null,\n    \"prompt\": \"Use get_poly_count or get_bounding_box to inspect the primitiv"
+    },
+    {
+      "label": "Test B: create Prop_Sphere",
+      "tool": "call",
+      "elapsed_s": 0.498,
+      "is_error": true,
+      "response_chars": 1899,
+      "preview": "{\n  \"error\": {\n    \"kind\": \"backend-error\",\n    \"message\": \"backend call failed during blender_mesh_ops__create_primitive: http://127.0.0.1:56988/v1/call: HTTP 400 Bad Request: {\\\"kind\\\":\\\"invalid-params\\\",\\\"message\\\":\\\"params.primitive_typ"
+    },
+    {
+      "label": "Test B: boolean window",
+      "tool": "call",
+      "elapsed_s": 0.503,
+      "is_error": true,
+      "response_chars": 1670,
+      "preview": "{\n  \"error\": {\n    \"kind\": \"backend-error\",\n    \"message\": \"backend call failed during blender_mesh_ops__boolean_op: http://127.0.0.1:56988/v1/call: HTTP 400 Bad Request: {\\\"kind\\\":\\\"invalid-params\\\",\\\"message\\\":\\\"params.operation: value mu"
+    },
+    {
+      "label": "Test B: delete WinCut",
+      "tool": "call",
+      "elapsed_s": 0.51,
+      "is_error": true,
+      "response_chars": 1886,
+      "preview": "{\n  \"slug\": \"blender_objects__delete_object\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: delete_object() got an unexpected keyword argument 'object_name'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and"
+    },
+    {
+      "label": "Test B: bevel modifier",
+      "tool": "call",
+      "elapsed_s": 0.521,
+      "is_error": false,
+      "response_chars": 619,
+      "preview": "{\n  \"slug\": \"blender_mesh__add_modifier\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Added BEVEL modifier to Prop_Table_Top\",\n    \"error\": null,\n    \"prompt\": \"Modifier added. Use apply_modifier to bake it permanently.\",\n    \"contex"
+    },
+    {
+      "label": "Test B: group into BenchmarkEnv",
+      "tool": "call",
+      "elapsed_s": 0.511,
+      "is_error": true,
+      "response_chars": 504,
+      "preview": "{\n  \"slug\": \"blender_objects__group_objects\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Object not found\",\n    \"error\": \"Missing object(s): Prop_Sphere\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  "
+    },
+    {
+      "label": "Test C: create Mat_Concrete_Floor",
+      "tool": "call",
+      "elapsed_s": 0.493,
+      "is_error": true,
+      "response_chars": 1906,
+      "preview": "{\n  \"slug\": \"blender_materials__create_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_material() got an unexpected keyword argument 'base_color'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error detail"
+    },
+    {
+      "label": "Test C: create Mat_Plaster_Wall",
+      "tool": "call",
+      "elapsed_s": 0.49,
+      "is_error": true,
+      "response_chars": 1906,
+      "preview": "{\n  \"slug\": \"blender_materials__create_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_material() got an unexpected keyword argument 'base_color'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error detail"
+    },
+    {
+      "label": "Test C: create Mat_Walnut_Table",
+      "tool": "call",
+      "elapsed_s": 0.501,
+      "is_error": true,
+      "response_chars": 1906,
+      "preview": "{\n  \"slug\": \"blender_materials__create_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_material() got an unexpected keyword argument 'base_color'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error detail"
+    },
+    {
+      "label": "Test C: create Mat_Brushed_Steel",
+      "tool": "call",
+      "elapsed_s": 0.504,
+      "is_error": true,
+      "response_chars": 1906,
+      "preview": "{\n  \"slug\": \"blender_materials__create_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_material() got an unexpected keyword argument 'base_color'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error detail"
+    },
+    {
+      "label": "Test C: assign Mat_Concrete_Floor->Env_Ground",
+      "tool": "call",
+      "elapsed_s": 0.512,
+      "is_error": true,
+      "response_chars": 538,
+      "preview": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Concrete_Floor\",\n    \"error\": \"No material named 'Mat_Concrete_Floor'.\",\n    \"prompt\": \"Check the error details an"
+    },
+    {
+      "label": "Test C: assign Mat_Plaster_Wall->Env_Wall_Back",
+      "tool": "call",
+      "elapsed_s": 0.49,
+      "is_error": true,
+      "response_chars": 534,
+      "preview": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Plaster_Wall\",\n    \"error\": \"No material named 'Mat_Plaster_Wall'.\",\n    \"prompt\": \"Check the error details and tr"
+    },
+    {
+      "label": "Test C: assign Mat_Plaster_Wall->Env_Wall_Left",
+      "tool": "call",
+      "elapsed_s": 0.503,
+      "is_error": true,
+      "response_chars": 534,
+      "preview": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Plaster_Wall\",\n    \"error\": \"No material named 'Mat_Plaster_Wall'.\",\n    \"prompt\": \"Check the error details and tr"
+    },
+    {
+      "label": "Test C: assign Mat_Walnut_Table->Prop_Table_Top",
+      "tool": "call",
+      "elapsed_s": 0.501,
+      "is_error": true,
+      "response_chars": 534,
+      "preview": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Walnut_Table\",\n    \"error\": \"No material named 'Mat_Walnut_Table'.\",\n    \"prompt\": \"Check the error details and tr"
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Sphere",
+      "tool": "call",
+      "elapsed_s": 0.5,
+      "is_error": true,
+      "response_chars": 520,
+      "preview": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Object not found: Prop_Sphere\",\n    \"error\": \"No object named 'Prop_Sphere'.\",\n    \"prompt\": \"Check the error details and try again.\",\n   "
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Table_Leg_FL",
+      "tool": "call",
+      "elapsed_s": 0.502,
+      "is_error": true,
+      "response_chars": 536,
+      "preview": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Brushed_Steel\",\n    \"error\": \"No material named 'Mat_Brushed_Steel'.\",\n    \"prompt\": \"Check the error details and "
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Table_Leg_FR",
+      "tool": "call",
+      "elapsed_s": 0.501,
+      "is_error": true,
+      "response_chars": 536,
+      "preview": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Brushed_Steel\",\n    \"error\": \"No material named 'Mat_Brushed_Steel'.\",\n    \"prompt\": \"Check the error details and "
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Table_Leg_BL",
+      "tool": "call",
+      "elapsed_s": 0.506,
+      "is_error": true,
+      "response_chars": 536,
+      "preview": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Brushed_Steel\",\n    \"error\": \"No material named 'Mat_Brushed_Steel'.\",\n    \"prompt\": \"Check the error details and "
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Table_Leg_BR",
+      "tool": "call",
+      "elapsed_s": 0.503,
+      "is_error": true,
+      "response_chars": 536,
+      "preview": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Brushed_Steel\",\n    \"error\": \"No material named 'Mat_Brushed_Steel'.\",\n    \"prompt\": \"Check the error details and "
+    },
+    {
+      "label": "Test D: search_assets",
+      "tool": "call",
+      "elapsed_s": 0.516,
+      "is_error": true,
+      "response_chars": 644,
+      "preview": "{\n  \"slug\": \"blender_asset_source__search_assets\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Unsupported asset type(s)\",\n    \"error\": \"Unsupported types: ['models']. Supported: ['alembic', 'autodesk_3ds', 'blend', 'collada', 'fbx'"
+    },
+    {
+      "label": "Test D: import_file ceramic_pot.gltf",
+      "tool": "call",
+      "elapsed_s": 0.781,
+      "is_error": false,
+      "response_chars": 942,
+      "preview": "{\n  \"slug\": \"blender_interchange__import_file\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Imported GLTF: d:\\\\Development\\\\Portfolio\\\\hammadzaigham.github.io\\\\blender\\\\assets\\\\models\\\\ceramic_pot\\\\ceramic_pot.gltf\",\n    \"error\": nul"
+    },
+    {
+      "label": "Test E: light KeyLight",
+      "tool": "call",
+      "elapsed_s": 0.316,
+      "is_error": true,
+      "response_chars": 1852,
+      "preview": "{\n  \"slug\": \"blender_lighting__create_light\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_light() got an unexpected keyword argument 'size'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try aga"
+    },
+    {
+      "label": "Test E: light FillLight",
+      "tool": "call",
+      "elapsed_s": 0.496,
+      "is_error": true,
+      "response_chars": 1852,
+      "preview": "{\n  \"slug\": \"blender_lighting__create_light\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_light() got an unexpected keyword argument 'size'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try aga"
+    },
+    {
+      "label": "Test E: light RimLight",
+      "tool": "call",
+      "elapsed_s": 0.501,
+      "is_error": true,
+      "response_chars": 1852,
+      "preview": "{\n  \"slug\": \"blender_lighting__create_light\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_light() got an unexpected keyword argument 'size'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try aga"
+    },
+    {
+      "label": "Test E: set_world_background",
+      "tool": "call",
+      "elapsed_s": 0.541,
+      "is_error": false,
+      "response_chars": 633,
+      "preview": "{\n  \"slug\": \"blender_lighting__set_world_background\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"World background updated\",\n    \"error\": null,\n    \"prompt\": \"World background updated. Render the scene to review environment lighting."
+    },
+    {
+      "label": "Test E: create_camera",
+      "tool": "call",
+      "elapsed_s": 0.479,
+      "is_error": false,
+      "response_chars": 661,
+      "preview": "{\n  \"slug\": \"blender_camera__create_camera\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created camera: BenchCam\",\n    \"error\": null,\n    \"prompt\": \"Camera created. Use set_active_camera to make it the render camera.\",\n    \"context\""
+    },
+    {
+      "label": "Test E: aim camera",
+      "tool": "call",
+      "elapsed_s": 0.497,
+      "is_error": true,
+      "response_chars": 1886,
+      "preview": "{\n  \"slug\": \"blender_objects__rotate_object\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: rotate_object() got an unexpected keyword argument 'object_name'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and"
+    },
+    {
+      "label": "Test E: set_render_settings",
+      "tool": "call",
+      "elapsed_s": 0.514,
+      "is_error": false,
+      "response_chars": 867,
+      "preview": "{\n  \"slug\": \"blender_render__set_render_settings\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Render settings updated\",\n    \"error\": null,\n    \"prompt\": \"Settings applied. Use render_scene to render.\",\n    \"context\": {\n      \"engine"
+    },
+    {
+      "label": "Test E: render_scene",
+      "tool": "call",
+      "elapsed_s": 2.157,
+      "is_error": false,
+      "response_chars": 658,
+      "preview": "{\n  \"slug\": \"blender_render__render_scene\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Scene rendered\",\n    \"error\": null,\n    \"prompt\": \"Render complete. The image has been saved to the output path.\",\n    \"context\": {\n      \"output"
+    },
+    {
+      "label": "Test E/G: capture_viewport",
+      "tool": "call",
+      "elapsed_s": 0.686,
+      "is_error": false,
+      "response_chars": 721,
+      "preview": "{\n  \"slug\": \"blender_render__capture_viewport\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Viewport captured\",\n    \"error\": null,\n    \"prompt\": \"Viewport image saved. Use the file path to inspect the current view.\",\n    \"context\": {"
+    },
+    {
+      "label": "Test F: save_scene .blend",
+      "tool": "call",
+      "elapsed_s": 0.386,
+      "is_error": false,
+      "response_chars": 1167,
+      "preview": "{\n  \"slug\": \"blender_scene__save_scene\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Scene saved to d:\\\\Development\\\\Portfolio\\\\hammadzaigham.github.io\\\\.artifacts\\\\blender-mcp-evaluation\\\\dcc-mcp\\\\benchmark_scene.blend\",\n    \"error\""
+    },
+    {
+      "label": "Test F: export_gltf .glb",
+      "tool": "call",
+      "elapsed_s": 0.536,
+      "is_error": false,
+      "response_chars": 986,
+      "preview": "{\n  \"slug\": \"blender_interchange__export_gltf\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Exported GLTF: d:\\\\Development\\\\Portfolio\\\\hammadzaigham.github.io\\\\.artifacts\\\\blender-mcp-evaluation\\\\dcc-mcp\\\\benchmark_scene.glb\",\n    \"e"
+    },
+    {
+      "label": "Test F: create ReimportedGLB collection",
+      "tool": "call",
+      "elapsed_s": 0.417,
+      "is_error": false,
+      "response_chars": 592,
+      "preview": "{\n  \"slug\": \"blender_collection__create_collection\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Created collection: ReimportedGLB\",\n    \"error\": null,\n    \"prompt\": \"Collection created. Use link_to_collection to add objects to it.\","
+    },
+    {
+      "label": "Test F: re-import .glb",
+      "tool": "call",
+      "elapsed_s": 0.517,
+      "is_error": false,
+      "response_chars": 1256,
+      "preview": "{\n  \"slug\": \"blender_interchange__import_file\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Imported GLTF: d:\\\\Development\\\\Portfolio\\\\hammadzaigham.github.io\\\\.artifacts\\\\blender-mcp-evaluation\\\\dcc-mcp\\\\benchmark_scene.glb\",\n    \"e"
+    },
+    {
+      "label": "Test F: verify re-imported objects",
+      "tool": "call",
+      "elapsed_s": 0.486,
+      "is_error": false,
+      "response_chars": 6043,
+      "preview": "{\n  \"slug\": \"blender_scene__list_objects\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Found 25 objects\",\n    \"error\": null,\n    \"prompt\": \"Use get_scene_info for a hierarchical view, or manipulate objects with the blender-objects sk"
+    },
+    {
+      "label": "Test F: verify re-imported materials",
+      "tool": "call",
+      "elapsed_s": 0.513,
+      "is_error": false,
+      "response_chars": 1072,
+      "preview": "{\n  \"slug\": \"blender_materials__list_materials\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"Found 5 materials\",\n    \"error\": null,\n    \"prompt\": \"Use create_material or assign_material to manage materials.\",\n    \"context\": {\n      \""
+    },
+    {
+      "label": "Test F: new_scene (5.3.0 stability check)",
+      "tool": "call",
+      "elapsed_s": 2.133,
+      "is_error": false,
+      "response_chars": 501,
+      "preview": "{\n  \"slug\": \"blender_scene__new_scene\",\n  \"output\": {\n    \"success\": true,\n    \"message\": \"New scene created\",\n    \"error\": null,\n    \"prompt\": \"Check the result with list_objects or use related actions to continue.\",\n    \"context\": {}\n  },"
+    }
+  ],
+  "failures": [
+    {
+      "label": "Security: execute_python blocked",
+      "error": "{\n  \"slug\": \"blender_scripting__execute_python\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"execute_python is disabled by configuration\",\n    \"error\": \"arbitrary_execution_disabled\",\n    \"prompt\": \"Arbitrary script execution is switched off by DCC_MCP_BLENDER_DISABLE_ARBITRARY_SCRIPT. Use t"
+    },
+    {
+      "label": "Test B: delete default Cube",
+      "error": "{\n  \"slug\": \"blender_objects__delete_object\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: delete_object() got an unexpected keyword argument 'object_name'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Traceback"
+    },
+    {
+      "label": "Test B: create Prop_Sphere",
+      "error": "{\n  \"error\": {\n    \"kind\": \"backend-error\",\n    \"message\": \"backend call failed during blender_mesh_ops__create_primitive: http://127.0.0.1:56988/v1/call: HTTP 400 Bad Request: {\\\"kind\\\":\\\"invalid-params\\\",\\\"message\\\":\\\"params.primitive_type: value must be one of: \\\\\\\"cube\\\\\\\", \\\\\\\"sphere\\\\\\\", \\\\\\\"i"
+    },
+    {
+      "label": "Test B: boolean window",
+      "error": "{\n  \"error\": {\n    \"kind\": \"backend-error\",\n    \"message\": \"backend call failed during blender_mesh_ops__boolean_op: http://127.0.0.1:56988/v1/call: HTTP 400 Bad Request: {\\\"kind\\\":\\\"invalid-params\\\",\\\"message\\\":\\\"params.operation: value must be one of: \\\\\\\"union\\\\\\\", \\\\\\\"intersect\\\\\\\", \\\\\\\"subtract"
+    },
+    {
+      "label": "Test B: delete WinCut",
+      "error": "{\n  \"slug\": \"blender_objects__delete_object\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: delete_object() got an unexpected keyword argument 'object_name'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Traceback"
+    },
+    {
+      "label": "Test B: group into BenchmarkEnv",
+      "error": "{\n  \"slug\": \"blender_objects__group_objects\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Object not found\",\n    \"error\": \"Missing object(s): Prop_Sphere\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\": false,\n  \"request_id\": \"37\",\n  \"_"
+    },
+    {
+      "label": "Test C: create Mat_Concrete_Floor",
+      "error": "{\n  \"slug\": \"blender_materials__create_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_material() got an unexpected keyword argument 'base_color'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Trac"
+    },
+    {
+      "label": "Test C: create Mat_Plaster_Wall",
+      "error": "{\n  \"slug\": \"blender_materials__create_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_material() got an unexpected keyword argument 'base_color'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Trac"
+    },
+    {
+      "label": "Test C: create Mat_Walnut_Table",
+      "error": "{\n  \"slug\": \"blender_materials__create_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_material() got an unexpected keyword argument 'base_color'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Trac"
+    },
+    {
+      "label": "Test C: create Mat_Brushed_Steel",
+      "error": "{\n  \"slug\": \"blender_materials__create_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_material() got an unexpected keyword argument 'base_color'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Trac"
+    },
+    {
+      "label": "Test C: assign Mat_Concrete_Floor->Env_Ground",
+      "error": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Concrete_Floor\",\n    \"error\": \"No material named 'Mat_Concrete_Floor'.\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\""
+    },
+    {
+      "label": "Test C: assign Mat_Plaster_Wall->Env_Wall_Back",
+      "error": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Plaster_Wall\",\n    \"error\": \"No material named 'Mat_Plaster_Wall'.\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\": tr"
+    },
+    {
+      "label": "Test C: assign Mat_Plaster_Wall->Env_Wall_Left",
+      "error": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Plaster_Wall\",\n    \"error\": \"No material named 'Mat_Plaster_Wall'.\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\": tr"
+    },
+    {
+      "label": "Test C: assign Mat_Walnut_Table->Prop_Table_Top",
+      "error": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Walnut_Table\",\n    \"error\": \"No material named 'Mat_Walnut_Table'.\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\": tr"
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Sphere",
+      "error": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Object not found: Prop_Sphere\",\n    \"error\": \"No object named 'Prop_Sphere'.\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\": true,\n  \"request"
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Table_Leg_FL",
+      "error": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Brushed_Steel\",\n    \"error\": \"No material named 'Mat_Brushed_Steel'.\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\": "
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Table_Leg_FR",
+      "error": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Brushed_Steel\",\n    \"error\": \"No material named 'Mat_Brushed_Steel'.\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\": "
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Table_Leg_BL",
+      "error": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Brushed_Steel\",\n    \"error\": \"No material named 'Mat_Brushed_Steel'.\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\": "
+    },
+    {
+      "label": "Test C: assign Mat_Brushed_Steel->Prop_Table_Leg_BR",
+      "error": "{\n  \"slug\": \"blender_materials__assign_material\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Material not found: Mat_Brushed_Steel\",\n    \"error\": \"No material named 'Mat_Brushed_Steel'.\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {}\n  },\n  \"validation_skipped\": "
+    },
+    {
+      "label": "Test D: search_assets",
+      "error": "{\n  \"slug\": \"blender_asset_source__search_assets\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Unsupported asset type(s)\",\n    \"error\": \"Unsupported types: ['models']. Supported: ['alembic', 'autodesk_3ds', 'blend', 'collada', 'fbx', 'glb', 'gltf', 'obj', 'ply', 'stl', 'usd', 'usda', 'usdc']"
+    },
+    {
+      "label": "Test E: light KeyLight",
+      "error": "{\n  \"slug\": \"blender_lighting__create_light\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_light() got an unexpected keyword argument 'size'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Traceback (most r"
+    },
+    {
+      "label": "Test E: light FillLight",
+      "error": "{\n  \"slug\": \"blender_lighting__create_light\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_light() got an unexpected keyword argument 'size'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Traceback (most r"
+    },
+    {
+      "label": "Test E: light RimLight",
+      "error": "{\n  \"slug\": \"blender_lighting__create_light\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: create_light() got an unexpected keyword argument 'size'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Traceback (most r"
+    },
+    {
+      "label": "Test E: aim camera",
+      "error": "{\n  \"slug\": \"blender_objects__rotate_object\",\n  \"output\": {\n    \"success\": false,\n    \"message\": \"Error: rotate_object() got an unexpected keyword argument 'object_name'\",\n    \"error\": \"TypeError\",\n    \"prompt\": \"Check the error details and try again.\",\n    \"context\": {\n      \"traceback\": \"Traceback"
+    }
+  ],
+  "mcp_connect_s": 0.1,
+  "initial_schema_chars": 7100,
+  "execute_python_blocked": true
+}

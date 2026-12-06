@@ -312,13 +312,14 @@ const interests = candidate.interests.map((interest, index) => {
   .map-node :focus-visible + .map-dot { outline: 2px solid var(--blue); outline-offset: 3px; }
 
   .map-copy-panels, .map-stage-panels { display: grid; }
-  .map-panel, .atlas-scene { grid-area: 1 / 1; visibility: hidden; margin: 0; min-width: 0; }
+  .map-panel { grid-area: 1 / 1; visibility: hidden; margin: 0; min-width: 0; }
+  .atlas-scene { display: none; margin: 0; min-width: 0; }
   .research-map:has(.node-0 :checked) .panel-0,
   .research-map:has(.node-1 :checked) .panel-1,
-  .research-map:has(.node-2 :checked) .panel-2,
+  .research-map:has(.node-2 :checked) .panel-2 { visibility: visible; }
   .research-map:has(.node-0 :checked) .scene-0,
   .research-map:has(.node-1 :checked) .scene-1,
-  .research-map:has(.node-2 :checked) .scene-2 { visibility: visible; }
+  .research-map:has(.node-2 :checked) .scene-2 { display: block; }
 
   .panel-copy h3 { color: var(--blue); font: 650 .79rem/1.3 var(--mono); letter-spacing: .035em; text-transform: uppercase; }
   .panel-question { font: 500 clamp(1.35rem, 2.3vw, 2.05rem)/1.18 var(--serif); margin-block: .4rem .55rem; }
@@ -340,7 +341,7 @@ const interests = candidate.interests.map((interest, index) => {
   }
   .atlas-live-3d :global(canvas) { display: block; width: 100%; height: 100%; }
   .atlas-scene { border: 1px solid var(--rule); background: var(--surface); padding: clamp(.45rem, 1.4vw, .85rem); }
-  .atlas-scene.is-3d-active .scene-frame { display: none; }
+  .map-stage-wrap:has(.atlas-live-3d:not([hidden])) .scene-frame { display: none; }
   .atlas-scene.is-3d-active { border-block-start: 0; padding-block-start: 0; }
   .scene-frame { position: relative; overflow: hidden; background: var(--wash); }
   .scene-frame img, .scene-video { display: block; width: 100%; height: auto; }
