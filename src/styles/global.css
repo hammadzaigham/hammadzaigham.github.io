@@ -680,3 +680,13 @@ html:has(.pswp--open) .site-nav, html:has(.pswp--open) .project-toc { z-index: 0
     transform: none;
   }
 }
+
+/* Hide native browser scrollbar while preserving scrolling */
+html, body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
