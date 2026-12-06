@@ -23,27 +23,33 @@ const base = import.meta.env.BASE_URL;
         </div>
       </div>
 
-      <div class="hero-art">
-        <div class="art-coordinates" aria-hidden="true">
-          <span>PERCEPTION / 001</span>
-          <span>TRUSTED SYSTEMS</span>
-        </div>
-        <div class="contour-stage">
-          <canvas id="contour-canvas" width="520" height="380" role="img" aria-label="Abstract cobalt contour field connecting embodied perception, mobility, and trusted systems"></canvas>
-          <noscript>
-            <svg class="contour-fallback" viewBox="0 0 520 380" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract cobalt contour field">
-              <g stroke="currentColor" stroke-width="1.35" opacity="0.85">
-                <ellipse cx="260" cy="190" rx="210" ry="130" />
-                <ellipse cx="260" cy="190" rx="170" ry="102" />
-                <ellipse cx="260" cy="190" rx="130" ry="76" />
-                <ellipse cx="260" cy="190" rx="90" ry="50" />
-                <ellipse cx="260" cy="190" rx="50" ry="26" />
-              </g>
-            </svg>
-          </noscript>
-        </div>
-        <div class="art-footer">
-          <span aria-hidden="true">Perception · Mobility · Trust</span>
+      <div class="hero-visual">
+        <figure class="hero-portrait">
+          <img src={base + 'portrait-640.webp'} srcset={base + 'portrait-320.webp 320w, ' + base + 'portrait-640.webp 640w'} sizes="(max-width: 720px) 160px, 320px" alt={candidate.name} width="640" height="576" fetchpriority="high" />
+          <figcaption>{candidate.location}</figcaption>
+        </figure>
+        <div class="hero-art">
+          <div class="art-coordinates" aria-hidden="true">
+            <span>PERCEPTION / 001</span>
+            <span>TRUSTED SYSTEMS</span>
+          </div>
+          <div class="contour-stage">
+            <canvas id="contour-canvas" width="520" height="300" role="img" aria-label="Abstract cobalt contour field connecting embodied perception, mobility, and trusted systems"></canvas>
+            <noscript>
+              <svg class="contour-fallback" viewBox="0 0 520 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract cobalt contour field">
+                <g stroke="currentColor" stroke-width="1.35" opacity="0.85">
+                  <ellipse cx="260" cy="150" rx="210" ry="105" />
+                  <ellipse cx="260" cy="150" rx="170" ry="82" />
+                  <ellipse cx="260" cy="150" rx="130" ry="60" />
+                  <ellipse cx="260" cy="150" rx="90" ry="40" />
+                  <ellipse cx="260" cy="150" rx="50" ry="20" />
+                </g>
+              </svg>
+            </noscript>
+          </div>
+          <div class="art-footer">
+            <span aria-hidden="true">Perception · Mobility · Trust</span>
+          </div>
         </div>
       </div>
     </div>
@@ -51,7 +57,6 @@ const base = import.meta.env.BASE_URL;
     <div class="hero-bottom">
       <div><span>Affiliation</span><strong>{candidate.institution}</strong></div>
       <div><span>Research Pillars</span><strong>Embodied AI · Mobility · Trusted Systems</strong></div>
-      <a href="#publications">Selected publications &amp; work ↓</a>
     </div>
     <ResearchConstellation />
   </div>
