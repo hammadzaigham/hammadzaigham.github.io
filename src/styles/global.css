@@ -508,9 +508,9 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 }
 
 
-:is(section, article, h2, main)[id] { scroll-margin-block-start: 5.5rem; }
+:is(section, article, h2, main)[id] { scroll-margin-block-start: 2.5rem; }
 @media (max-width: 45rem) {
-  :is(section, article, h2, main)[id] { scroll-margin-block-start: 7rem; }
+  :is(section, article, h2, main)[id] { scroll-margin-block-start: 4.5rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(:has(.dialog-open, .pswp--open)) { scroll-behavior: smooth; }
