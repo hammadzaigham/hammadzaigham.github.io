@@ -694,3 +694,16 @@ body::-webkit-scrollbar {
 /* Tighten Research Interests spacing and diagram proximity */
 .research-map { margin-block-start: clamp(1.25rem, 2.5vw, 2rem); padding-block: 1.25rem .25rem; }
 .research-map-grid { gap: clamp(1rem, 2.5vw, 2rem); align-items: center; }
+
+/* Subtle hero role descriptor beneath H1 */
+.hero-role {
+  margin-block-start: .65rem;
+  font-family: var(--sans);
+  font-size: clamp(.95rem, 1.35vw, 1.08rem);
+  font-weight: 500;
+  color: var(--muted);
+}
+.hero-role span {
+  color: var(--blue);
+  font-weight: 600;
+}
