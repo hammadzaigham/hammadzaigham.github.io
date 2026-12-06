@@ -1,8 +1,27 @@
 ---
 import { RESEARCH_DATA } from '../data/researchData';
 const { candidate } = RESEARCH_DATA;
+const base = import.meta.env.BASE_URL;
 ---
-<footer class="site-footer" id="contact"><div class="atlas-container">
-  <div class="footer-main"><div><h2>Contact</h2><p>Research collaborations, questions about my work, and Fall 2027 Ph.D. opportunities.</p></div><div class="footer-contact"><a class="footer-email" href={'mailto:' + candidate.email}>{candidate.email}</a><div><a href={candidate.github} target="_blank" rel="noopener noreferrer">GitHub</a><a href={candidate.orcid}>ORCID</a><a href={import.meta.env.BASE_URL + 'cv/'}>Curriculum Vitae</a></div><span>{candidate.location}</span></div></div>
-  <div class="footer-colophon"><span>© {new Date().getFullYear()} {candidate.name}</span><span>Research Atlas</span></div>
-</div></footer>
+<footer class="site-footer" id="contact">
+  <div class="atlas-container">
+    <div class="footer-top">
+      <p class="footer-eyebrow">HAVE SOMETHING IN MIND?</p>
+      <a class="footer-display" href={'mailto:' + candidate.email}>
+        <span>Let’s build<br /><em>something meaningful.</em></span>
+        <span class="footer-arrow" aria-hidden="true">↗</span>
+      </a>
+      <p class="footer-context">Research collaborations, technical projects, and Fall 2027 PhD opportunities.</p>
+    </div>
+    <div class="footer-bottom">
+      <span>© {new Date().getFullYear()} {candidate.name}</span>
+      <div class="footer-links">
+        <a href={candidate.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href={candidate.orcid} target="_blank" rel="noopener noreferrer">ORCID ↗</a>
+        <a href={base + 'cv/'}>Curriculum Vitae ↗</a>
+        <a href={'mailto:' + candidate.email}>Email ↗</a>
+      </div>
+      <span>{candidate.location}</span>
+    </div>
+  </div>
+</footer>
