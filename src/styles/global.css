@@ -688,27 +688,6 @@ body::-webkit-scrollbar {
   .cv-toolbar { flex-wrap: wrap; }
 }
 
-/* Initial entrance: actual route elements only, with no nested transforms
-   or persistent animation state. Scroll reveals are progressive JS enhancements. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  @keyframes pageEnter {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: none; }
-  }
-  .hero-copy, .project-intro, .cv-toolbar {
-    animation: pageEnter 480ms var(--ease);
-  }
-  .portrait-block, .cv-page {
-    animation: pageEnter 520ms var(--ease) 80ms backwards;
-  }
-  .constellation {
-    animation: pageEnter 520ms var(--ease) 140ms backwards;
-  }
-  .hero-copy:focus-within, .project-intro:focus-within, .cv-toolbar:focus-within,
-  .cv-page:focus-within, .constellation:focus-within {
-    animation: none;
-  }
-}
 @media print {
   html { scroll-padding: 0; }
 }

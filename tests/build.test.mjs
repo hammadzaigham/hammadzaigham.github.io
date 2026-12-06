@@ -141,3 +141,23 @@ test('all routes provide the same primary navigation and the homepage has the in
     assert.ok(footer[1].includes('href="' + base + 'cv/"'));
   }
 });
+
+const layoutSource = readFileSync(new URL('../src/layouts/Layout.astro', import.meta.url), 'utf8');
+const globalStyles = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+
+test('every route gets a staggered page-load animation for navigation, content, and footer', () => {
+  assert.match(layoutSource, /header\\.site-nav/);
+  assert.match(layoutSource, /main :is\\(/);
+  assert.match(layoutSource, /footer :is\\(/);
+  assert.match(layoutSource, /element\\.animate\\(frames/);
+  assert.match(layoutSource, /delay: Math\\.min\\(index \\* 12, 900\\)/);
+  assert.match(layoutSource, /fill: 'backwards'/);
+  assert.match(layoutSource, /prefers-reduced-motion: reduce/);
+  assert.match(layoutSource, /cancelRelated/);
+  assert.doesNotMatch(layoutSource, /IntersectionObserver/);
+  assert.doesNotMatch(globalStyles, /pageEnter|has-reveal/);
+  for (const [page, html] of htmlByPage) {
+    assert.match(html, /<body>/, page);
+    assert.match(html, /type="module"/, page);
+  }
+});

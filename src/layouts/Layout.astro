@@ -70,44 +70,80 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
     <slot />
     <script>
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      if ('IntersectionObserver' in window && typeof Element.prototype.animate === 'function' && !motion.matches) {
-        // Observe independent blocks only. Content is visible by default, even if
-        // an observer never fires, a deep link is opened, or scripting fails.
-        const targets = document.querySelectorAll<HTMLElement>(
-          '.section-header, .pub-item-card, .case-card, .project-block, .project-page > .evidence-image, .exp-entry, .honor-item-box, .service-layout, .footer-top'
-        );
+      if (!motion.matches && typeof Element.prototype.animate === 'function') {
+        // Animate every meaningful content element across the shared layout:
+        // navigation, page content, interactive figures, and the footer.
+        // Elements stay visible by default; this is a progressive enhancement.
+        const selector = [
+          'header.site-nav .nav-brand',
+          'header.site-nav .nav-links > li',
+          'header.site-nav .nav-tools > *',
+          '.reading-rail a',
+          'main :is(h1, h2, h3, h4, p, figure, img, svg, article, li, dt, dd, table, pre, blockquote, button, a, summary, header, .system-explorer, .project-toc, .cv-toolbar)',
+          'footer :is(p, a, span, figure, img)',
+        ].join(', ');
+        const targets = [...document.querySelectorAll<HTMLElement>(selector)];
         const active = new Map<Element, Animation>();
-        const observer = new IntersectionObserver(entries => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            const element = entry.target;
-            observer.unobserve(element);
-            if (motion.matches || element.contains(document.activeElement)) continue;
-            const frames = element.id
-              ? [{ opacity: .35 }, { opacity: 1 }]
-              : [{ opacity: .35, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }];
-            const animation = element.animate(frames, { duration: 480, easing: 'cubic-bezier(.2,.75,.25,1)' });
+        const fragment = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+        const individualTranslate = CSS.supports('translate', '0 1px');
+
+        const cancelRelated = (focused: Element) => {
+          for (const [element, animation] of active) {
+            if (element === focused || element.contains(focused)) {
+              animation.cancel();
+              active.delete(element);
+            }
+          }
+        };
+        const cancelAll = () => {
+          for (const animation of active.values()) animation.cancel();
+          active.clear();
+        };
+
+        const animatePage = () => {
+          if (motion.matches || document.hidden) return;
+          let index = 0;
+          for (const element of targets) {
+            if (!element.isConnected || element.closest('[hidden], [inert]')) continue;
+            if (element.getClientRects().length === 0) continue;
+            const style = getComputedStyle(element);
+            if (style.display === 'none' || style.visibility === 'hidden') continue;
+            // Keep a deep-linked section and its contents immediately readable.
+            if (fragment && (element === fragment || fragment.contains(element) || element.contains(fragment))) continue;
+            if (element.contains(document.activeElement)) continue;
+
+            const frames = individualTranslate
+              ? [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }]
+              : [{ opacity: 0 }, { opacity: 1 }];
+            const animation = element.animate(frames, {
+              duration: 560,
+              delay: Math.min(index * 12, 900),
+              easing: 'cubic-bezier(.2,.75,.25,1)',
+              fill: 'backwards',
+            });
             active.set(element, animation);
             const forget = () => active.delete(element);
             animation.addEventListener('finish', forget, { once: true });
             animation.addEventListener('cancel', forget, { once: true });
+            index += 1;
           }
-        }, { rootMargin: '0px 0px 32px 0px', threshold: 0 });
-        targets.forEach(target => observer.observe(target));
-        document.addEventListener('focusin', event => {
-          for (const [element, animation] of active) {
-            if (event.target instanceof Node && element.contains(event.target)) animation.cancel();
-          }
-        });
-        const cancelAnimations = () => {
-          for (const animation of active.values()) animation.cancel();
-          active.clear();
         };
-        motion.addEventListener('change', () => {
-          if (motion.matches) cancelAnimations();
+
+        document.addEventListener('focusin', event => {
+          if (event.target instanceof Element) cancelRelated(event.target);
         });
-        // Preserve the observer for back/forward cache restoration.
-        window.addEventListener('pagehide', cancelAnimations);
+        motion.addEventListener('change', () => {
+          if (motion.matches) cancelAll();
+        });
+
+        const schedule = () => requestAnimationFrame(() => requestAnimationFrame(animatePage));
+        if (document.hidden) {
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) schedule();
+          }, { once: true });
+        } else {
+          schedule();
+        }
       }
     </script>
   </body>
