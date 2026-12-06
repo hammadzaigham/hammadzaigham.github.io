@@ -707,3 +707,28 @@ body::-webkit-scrollbar {
   color: var(--blue);
   font-weight: 600;
 }
+
+/* Initial page-load entrance animations across all routes */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy,
+  .project-header,
+  .cv-sheet {
+    animation: pageEnter 540ms cubic-bezier(.22, .61, .36, 1) 40ms both;
+  }
+  .portrait-block {
+    animation: pageEnter 540ms cubic-bezier(.22, .61, .36, 1) 120ms both;
+  }
+  .research-map {
+    animation: pageEnter 540ms cubic-bezier(.22, .61, .36, 1) 180ms both;
+  }
+}
