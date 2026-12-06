@@ -146,14 +146,16 @@ const layoutSource = readFileSync(new URL('../src/layouts/Layout.astro', import.
 const globalStyles = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
 
 test('every route gets a staggered page-load animation for navigation, content, and footer', () => {
-  assert.match(layoutSource, /header\\.site-nav/);
-  assert.match(layoutSource, /main :is\\(/);
-  assert.match(layoutSource, /footer :is\\(/);
-  assert.match(layoutSource, /element\\.animate\\(frames/);
-  assert.match(layoutSource, /delay: Math\\.min\\(index \\* 12, 900\\)/);
-  assert.match(layoutSource, /fill: 'backwards'/);
-  assert.match(layoutSource, /prefers-reduced-motion: reduce/);
-  assert.match(layoutSource, /cancelRelated/);
+  assert.ok(layoutSource.includes('header.site-nav .nav-brand'));
+  assert.ok(layoutSource.includes('main :is('));
+  assert.ok(layoutSource.includes('footer :is('));
+  assert.ok(layoutSource.includes('element.animate(frames'));
+  assert.ok(layoutSource.includes('delay: Math.min(index * 12, 900)'));
+  assert.ok(layoutSource.includes("fill: 'backwards'"));
+  assert.ok(layoutSource.includes("prefers-reduced-motion: reduce"));
+  assert.ok(layoutSource.includes('cancelRelated'));
+  assert.ok(layoutSource.includes('label, legend'));
+  assert.ok(layoutSource.includes('started = true'));
   assert.doesNotMatch(layoutSource, /IntersectionObserver/);
   assert.doesNotMatch(globalStyles, /pageEnter|has-reveal/);
   for (const [page, html] of htmlByPage) {
