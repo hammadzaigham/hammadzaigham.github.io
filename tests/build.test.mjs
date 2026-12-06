@@ -149,6 +149,9 @@ const benchmarkSource = readFileSync(new URL('../src/components/Benchmarks.astro
 test('every route gets a staggered page-load animation for navigation, content, and footer', () => {
   assert.ok(layoutSource.includes('header.site-nav .nav-brand'));
   assert.ok(layoutSource.includes('main :is('));
+  assert.ok(layoutSource.includes("'.constellation'"));
+  assert.ok(layoutSource.includes("element.closest('.constellation')"));
+  assert.match(homepage, /class="constellation"/);
   assert.ok(layoutSource.includes('footer :is('));
   assert.ok(layoutSource.includes('element.animate(frames'));
   assert.ok(layoutSource.includes('delay: Math.min(index * 12, 900)'));
