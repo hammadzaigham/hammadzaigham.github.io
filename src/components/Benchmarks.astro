@@ -29,22 +29,51 @@ import { benchmarks } from '../data/researchEvidence';
 
 <script>
   const benchmarkSelect = document.querySelector<HTMLFieldSetElement>('.benchmark-select');
+  const benchmarkGrid = document.querySelector<HTMLElement>('.benchmark-grid');
   const benchmarkCards = [...document.querySelectorAll<HTMLElement>('.benchmark-grid .benchmark')];
-  if (benchmarkSelect && benchmarkCards.length) {
+
+  if (benchmarkSelect && benchmarkGrid && benchmarkCards.length && 'IntersectionObserver' in window) {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let isVisible = false;
+    let needsEntrance = true;
+
     const animateSelected = () => {
       const selected = benchmarkSelect.querySelector<HTMLInputElement>('input:checked')?.value;
       const active = benchmarkCards.find(card => card.classList.contains(selected === 'transfer' ? 'benchmark-1' : 'benchmark-0'));
       benchmarkCards.forEach(card => card.classList.remove('benchmark-animate'));
-      if (!active || motion.matches) return;
+
+      if (!active || motion.matches || !isVisible) {
+        needsEntrance = true;
+        return;
+      }
+
       void active.offsetWidth;
       active.classList.add('benchmark-animate');
+      needsEntrance = false;
     };
-    requestAnimationFrame(animateSelected);
-    benchmarkSelect.addEventListener('change', animateSelected);
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.2;
+
+      if (isVisible && needsEntrance) animateSelected();
+      else if (!isVisible) benchmarkCards.forEach(card => card.classList.remove('benchmark-animate'));
+    }, { threshold: 0.2 });
+
+    observer.observe(benchmarkGrid);
+
+    benchmarkSelect.addEventListener('change', () => {
+      needsEntrance = true;
+      if (isVisible) animateSelected();
+    });
+
     motion.addEventListener('change', () => {
-      if (motion.matches) benchmarkCards.forEach(card => card.classList.remove('benchmark-animate'));
-      else animateSelected();
+      if (motion.matches) {
+        benchmarkCards.forEach(card => card.classList.remove('benchmark-animate'));
+        needsEntrance = true;
+      } else if (isVisible) {
+        animateSelected();
+      }
     });
   }
 </script>

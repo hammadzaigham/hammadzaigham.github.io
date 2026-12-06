@@ -168,12 +168,17 @@ test('every route gets a staggered page-load animation for navigation, content, 
   }
 });
 
-test('benchmark bars animate to their measured values on load and when the evaluation changes', () => {
+test('benchmark bars animate when results enter the viewport and when the visible evaluation changes', () => {
   assert.ok(benchmarkSource.includes('--bar-delay'));
   assert.ok(benchmarkSource.includes('rowIndex * 120'));
   assert.ok(benchmarkSource.includes('benchmark-animate'));
-  assert.ok(benchmarkSource.includes("benchmarkSelect.addEventListener('change', animateSelected)"));
+  assert.ok(benchmarkSource.includes('new IntersectionObserver'));
+  assert.ok(benchmarkSource.includes('observer.observe(benchmarkGrid)'));
+  assert.ok(benchmarkSource.includes('entry.intersectionRatio >= 0.2'));
+  assert.ok(benchmarkSource.includes('if (isVisible && needsEntrance) animateSelected()'));
+  assert.ok(benchmarkSource.includes('needsEntrance = true'));
   assert.ok(benchmarkSource.includes("prefers-reduced-motion: reduce"));
+  assert.doesNotMatch(benchmarkSource, /requestAnimationFrame\\(animateSelected\\)/);
   assert.ok(globalStyles.includes('@keyframes benchmark-fill'));
   assert.ok(globalStyles.includes('transform: scaleX(0)'));
   assert.ok(globalStyles.includes('transform: scaleX(1)'));
