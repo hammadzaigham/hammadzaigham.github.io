@@ -5,14 +5,14 @@ const { candidate } = RESEARCH_DATA;
 const base = import.meta.env.BASE_URL;
 const isCV = Astro.url.pathname.replace(/\/$/, '').endsWith('/cv');
 const isHome = Astro.url.pathname === base;
-const links = [['publications', 'Publications'], ['case-studies', 'Projects'], ['experience', 'Experience'], ['honors', 'Honors']];
+const links = [['identity', 'Introduction'], ['publications', 'Publications'], ['case-studies', 'Projects'], ['experience', 'Experience'], ['honors', 'Honors']];
 ---
 <header class:list={['site-nav', { 'site-nav-home': isHome }]}>
   <div class="atlas-container nav-inner">
     <a href={base} class="nav-brand">{candidate.name}</a>
     <nav aria-label="Main Navigation">
       <ul class="nav-links">
-        {links.map(([id, label]) => <li><a href={base + '#' + id}>{label}</a></li>)}
+        {links.map(([id, label]) => <li><a href={(isHome ? '#' : base + '#') + id}>{label}</a></li>)}
       </ul>
     </nav>
     <div class="nav-tools"><a href={base + 'cv/'} class="nav-cv" aria-label="CV (Curriculum Vitae)" aria-current={isCV ? 'page' : undefined}>CV</a><ThemeControl /></div>
@@ -20,7 +20,7 @@ const links = [['publications', 'Publications'], ['case-studies', 'Projects'], [
   <div class="reading-meter" aria-hidden="true"><span></span></div>
 </header>
 {isHome && <nav class="reading-rail" aria-label="On This Page">
-  <ol>{[['identity','Introduction'], ...links].map(([id,label]) => <li><a href={'#' + id}>{label}</a></li>)}</ol>
+  <ol>{links.map(([id,label]) => <li><a href={'#' + id}>{label}</a></li>)}</ol>
 </nav>}
 
 <script>
