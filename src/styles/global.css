@@ -652,3 +652,23 @@ html:has(.pswp--open) .site-nav, html:has(.pswp--open) .project-toc { z-index: 0
     align-items: flex-start;
   }
 }
+
+/* Progressive viewport entrance reveals */
+@media (prefers-reduced-motion: no-preference) {
+  html.has-reveal :is(.section-header, .pub-item-card, .case-card, .project-block, .exp-entry, .honor-card, .footer-top):not([data-revealed="true"]) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  html.has-reveal :is(.research-figure, .system-explorer):not([data-revealed="true"]) {
+    opacity: 0;
+    transform: translateY(14px) scale(.985);
+  }
+  html.has-reveal :is(.section-header, .pub-item-card, .case-card, .project-block, .research-figure, .system-explorer, .exp-entry, .honor-card, .footer-top) {
+    transition: opacity 520ms cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0ms),
+                transform 520ms cubic-bezier(.22, .61, .36, 1) var(--reveal-delay, 0ms);
+  }
+  html.has-reveal [data-revealed="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}

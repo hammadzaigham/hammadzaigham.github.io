@@ -68,5 +68,43 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
   <body>
     <a class="skip-link" href="#main-content">Skip to Main Content</a>
     <slot />
+    <script>
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const targets = document.querySelectorAll(
+          '.section-header, .pub-item-card, .case-card, .project-block, .research-figure, .system-explorer, .exp-entry, .honor-card, .footer-top'
+        );
+        if (targets.length) {
+          document.documentElement.classList.add('has-reveal');
+          const seenParents = new Map<Element | null, number>();
+          const observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              const rect = el.getBoundingClientRect();
+              if (rect.top < window.innerHeight * 0.96) {
+                el.dataset.revealed = 'true';
+              } else {
+                el.dataset.revealed = 'true';
+              }
+              observer.unobserve(el);
+            }
+          }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+          targets.forEach((node) => {
+            const el = node as HTMLElement;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.92) {
+              el.dataset.revealed = 'true';
+              return;
+            }
+            const count = seenParents.get(el.parentElement) ?? 0;
+            seenParents.set(el.parentElement, count + 1);
+            const delay = Math.min(count * 90, 270);
+            if (delay > 0) el.style.setProperty('--reveal-delay', `${delay}ms`);
+            observer.observe(el);
+          });
+        }
+      }
+    </script>
   </body>
 </html>
