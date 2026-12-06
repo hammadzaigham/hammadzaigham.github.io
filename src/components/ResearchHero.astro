@@ -63,6 +63,7 @@ const base = import.meta.env.BASE_URL;
     const ctx = canvas.getContext('2d');
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let paused = reducedQuery.matches;
+    let inView = true;
     let rafId = 0;
     let phase = 0;
 
@@ -105,25 +106,46 @@ const base = import.meta.env.BASE_URL;
       ctx.globalAlpha = 1;
     };
 
-    const tick = () => {
-      if (paused || document.hidden) return;
-      phase += 0.012;
-      drawContours(phase);
+    const schedule = () => {
+      if (paused || !inView || document.hidden || rafId) return;
       rafId = requestAnimationFrame(tick);
     };
 
+    const stop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tick = () => {
+      rafId = 0;
+      if (paused || !inView || document.hidden) return;
+      phase += 0.012;
+      drawContours(phase);
+      schedule();
+    };
+
     drawContours(phase);
-    if (!paused) rafId = requestAnimationFrame(tick);
+    schedule();
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+        if (inView) schedule();
+        else stop();
+      }, { threshold: 0.05 }).observe(canvas);
+    }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) cancelAnimationFrame(rafId);
-      else if (!paused) rafId = requestAnimationFrame(tick);
+      if (document.hidden) stop();
+      else schedule();
     });
 
     reducedQuery.addEventListener('change', (e) => {
       paused = e.matches;
-      if (paused) cancelAnimationFrame(rafId);
-      else rafId = requestAnimationFrame(tick);
+      if (paused) stop();
+      else schedule();
     });
   }
 </script>

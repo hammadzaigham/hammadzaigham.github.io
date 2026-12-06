@@ -6,7 +6,7 @@ Faculty, prospective PhD advisors, and collaborators should understand Hammad Ah
 
 The portfolio uses an art-directed editorial publication layout inspired by clean academic broadsheets and the Nine Winged visual language:
 
-1. **Hero**: A split composition pairing Hammad Ahmed’s identity, USM affiliation, concise research statement, Fall 2027 PhD context, and immediate CV/Email/GitHub actions on the left with an original cobalt contour 2D Canvas composition on the right (with static SVG/HTML fallback when JavaScript is disabled, `prefers-reduced-motion` support, and an accessible manual pause control).
+1. **Hero**: A split composition pairing Hammad Ahmed’s identity, USM affiliation, concise research statement, Fall 2027 PhD context, and immediate CV/Email/GitHub actions on the left with an original cobalt contour 2D Canvas composition on the right (with static SVG/HTML fallback when JavaScript is disabled, `prefers-reduced-motion` support, and automatic pausing when scrolled out of the viewport or when the tab is hidden).
 2. **Publications**: Immediately follows the hero with clean bibliographic entries, complete author order, Hammad’s authorship visually distinguished, venue/year, status, verified DOI/paper links, contribution summaries, and relevant research figures.
 3. **Research Pillars**: Three restrained editorial columns—Embodied AI & 3D Perception, Intelligent Mobility, and Trusted Systems—each linked directly to published or verifiable project evidence.
 4. **Selected Work**: Varied editorial compositions featuring real screenshots, publisher figures, and original conceptual SVG diagrams (RoadWatch, DyGRAV, PreySense, EV Authentication Survey, DWC-FastAuth, LegalBhai).
