@@ -10,7 +10,7 @@ const links = [['identity', 'Introduction'], ['publications', 'Publications'], [
 ---
 <header class:list={['site-nav', { 'site-nav-home': isHome }]}>
   <div class="atlas-container nav-inner">
-    <a href={base} class="nav-brand" aria-label={candidate.name + ' home'}><img src={base + 'favicon.svg'} alt="" width="28" height="28" class="nav-brand-icon" /></a>
+    <a href={base} class="nav-brand">{candidate.name} <img src={base + 'favicon.svg'} alt="" width="24" height="24" class="nav-brand-icon" /></a>
     <nav aria-label="Main Navigation">
       <ul class="nav-links">
         {links.map(([id, label]) => <li><a href={(isHome ? '#' : base + '#') + id} aria-current={isProject && id === 'case-studies' ? 'location' : undefined}>{label}</a></li>)}
