@@ -144,6 +144,7 @@ test('all routes provide the same primary navigation and the homepage has the in
 
 const layoutSource = readFileSync(new URL('../src/layouts/Layout.astro', import.meta.url), 'utf8');
 const globalStyles = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+const benchmarkSource = readFileSync(new URL('../src/components/Benchmarks.astro', import.meta.url), 'utf8');
 
 test('every route gets a staggered page-load animation for navigation, content, and footer', () => {
   assert.ok(layoutSource.includes('header.site-nav .nav-brand'));
@@ -161,5 +162,28 @@ test('every route gets a staggered page-load animation for navigation, content, 
   for (const [page, html] of htmlByPage) {
     assert.match(html, /<body>/, page);
     assert.match(html, /type="module"/, page);
+  }
+});
+
+test('benchmark bars animate to their measured values on load and when the evaluation changes', () => {
+  assert.ok(benchmarkSource.includes('--bar-delay'));
+  assert.ok(benchmarkSource.includes('rowIndex * 120'));
+  assert.ok(benchmarkSource.includes('benchmark-animate'));
+  assert.ok(benchmarkSource.includes("benchmarkSelect.addEventListener('change', animateSelected)"));
+  assert.ok(benchmarkSource.includes("prefers-reduced-motion: reduce"));
+  assert.ok(globalStyles.includes('@keyframes benchmark-fill'));
+  assert.ok(globalStyles.includes('transform: scaleX(0)'));
+  assert.ok(globalStyles.includes('transform: scaleX(1)'));
+  assert.ok(globalStyles.includes('@media (prefers-reduced-motion: no-preference)'));
+  assert.ok(layoutSource.includes("element.closest('.benchmark')"));
+});
+
+test('publication backgrounds and dark-theme accents use a restrained neutral palette', () => {
+  assert.ok(globalStyles.includes('--wash: #eeece7;'));
+  assert.ok(globalStyles.includes('--blue: #315b9b;'));
+  assert.ok(globalStyles.includes('--wash: #222429;'));
+  assert.ok(globalStyles.includes('--blue: #91a6ce;'));
+  for (const oldColor of ['#5b84f5', '#82a3ff', '#1c2233', '#7da0ff', '#a5ccff', '#93b4ff']) {
+    assert.ok(!globalStyles.toLowerCase().includes(oldColor), 'Outdated saturated theme color: ' + oldColor);
   }
 });

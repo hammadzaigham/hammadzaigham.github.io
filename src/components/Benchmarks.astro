@@ -15,14 +15,36 @@ import { benchmarks } from '../data/researchEvidence';
       <figcaption>{group.title}</figcaption>
       <div class="benchmark-legend" aria-hidden="true"><span>GOAT</span><span>DyGRAV</span></div>
       <dl class="benchmark-values">
-        {group.rows.map(row => <div class="benchmark-metric">
+        {group.rows.map((row,rowIndex) => <div class="benchmark-metric">
           <dt>{row.metric}</dt>
           <dd class="benchmark-gain"><span class="assistive-text">Gain </span>+{(row.result - row.baseline).toFixed(2)} pp</dd>
-          <dd class="benchmark-series"><span class="assistive-text">GOAT </span><span aria-hidden="true" class="bar baseline" style={'--value:' + row.baseline + '%'}></span><span>{row.baseline.toFixed(2)}%</span></dd>
-          <dd class="benchmark-series"><span class="assistive-text">DyGRAV </span><span aria-hidden="true" class="bar result" style={'--value:' + row.result + '%'}></span><span>{row.result.toFixed(2)}%</span></dd>
+          <dd class="benchmark-series"><span class="assistive-text">GOAT </span><span aria-hidden="true" class="bar baseline" style={'--value:' + row.baseline + '%;--bar-delay:' + (rowIndex * 120) + 'ms'}></span><span>{row.baseline.toFixed(2)}%</span></dd>
+          <dd class="benchmark-series"><span class="assistive-text">DyGRAV </span><span aria-hidden="true" class="bar result" style={'--value:' + row.result + '%;--bar-delay:' + (rowIndex * 120 + 70) + 'ms'}></span><span>{row.result.toFixed(2)}%</span></dd>
         </div>)}
       </dl>
       <a href="https://www.mdpi.com/2078-2489/17/10/1030">Chaudhary et al. · {group.reference} <Icon name="arrow-up-right" size={16} /></a>
     </figure>)}
   </div>
 </section>
+
+<script>
+  const benchmarkSelect = document.querySelector<HTMLFieldSetElement>('.benchmark-select');
+  const benchmarkCards = [...document.querySelectorAll<HTMLElement>('.benchmark-grid .benchmark')];
+  if (benchmarkSelect && benchmarkCards.length) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const animateSelected = () => {
+      const selected = benchmarkSelect.querySelector<HTMLInputElement>('input:checked')?.value;
+      const active = benchmarkCards.find(card => card.classList.contains(selected === 'transfer' ? 'benchmark-1' : 'benchmark-0'));
+      benchmarkCards.forEach(card => card.classList.remove('benchmark-animate'));
+      if (!active || motion.matches) return;
+      void active.offsetWidth;
+      active.classList.add('benchmark-animate');
+    };
+    requestAnimationFrame(animateSelected);
+    benchmarkSelect.addEventListener('change', animateSelected);
+    motion.addEventListener('change', () => {
+      if (motion.matches) benchmarkCards.forEach(card => card.classList.remove('benchmark-animate'));
+      else animateSelected();
+    });
+  }
+</script>
