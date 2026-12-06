@@ -1,94 +1,227 @@
 /**
- * Lazy-loaded Three.js GLB viewer for the Blender Embodied AI environment.
- * Imported dynamically only when a visitor requests interactive 3D inspection.
+ * Unified adaptive Three.js GLB viewer for Research Atlas 2.0.
+ * Uses a single WebGLRenderer per host, PMREM RoomEnvironment reflections,
+ * subtle per-scene animation, and automatic offscreen/hidden/reduced-motion pause.
  */
-export async function mountSceneViewer3D(container: HTMLElement, glbUrl: string, onClose?: () => void) {
-  const [THREE, { GLTFLoader }, { OrbitControls }] = await Promise.all([
+export type SceneKind = 'embodied' | 'mobility' | 'trusted';
+
+interface CameraPreset {
+  pos: [number, number, number];
+  target: [number, number, number];
+  bgLight: number;
+  bgDark: number;
+}
+
+const PRESETS: Record<SceneKind, CameraPreset> = {
+  embodied: {
+    pos: [-0.75, 1.65, 1.65],
+    target: [0.1, 0.78, -4.45],
+    bgLight: 0xebe8e1,
+    bgDark: 0x1b1d20,
+  },
+  mobility: {
+    pos: [11.8, 2.35, 4.4],
+    target: [4.6, 0.55, 1.5],
+    bgLight: 0xd9e1e8,
+    bgDark: 0x161a1f,
+  },
+  trusted: {
+    pos: [10.8, 2.35, 0.5],
+    target: [3.8, 0.85, 2.0],
+    bgLight: 0xdbe2e8,
+    bgDark: 0x161a1f,
+  },
+};
+
+export async function createAtlas3DHost(container: HTMLElement) {
+  const [THREE, { GLTFLoader }, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
     import('three'),
     import('three/examples/jsm/loaders/GLTFLoader.js'),
     import('three/examples/jsm/controls/OrbitControls.js'),
+    import('three/examples/jsm/environments/RoomEnvironment.js'),
   ]);
 
-  const width = Math.max(300, container.clientWidth);
-  const height = Math.max(220, Math.round(width * 0.625));
+  const rect = container.getBoundingClientRect();
+  const width = Math.max(480, Math.round(rect.width || container.clientWidth || 640));
+  const height = Math.max(300, Math.round(width * 0.625));
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setSize(width, height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.92;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xedf0f2);
+  scene.environment = envTex;
+  scene.environmentIntensity = 0.55;
 
-  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 60);
-  camera.position.set(-0.85, 1.85, 2.2);
-
+  const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 120);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.target.set(0.1, 0.85, -4.2);
   controls.maxPolarAngle = Math.PI * 0.49;
-  controls.minDistance = 1.5;
-  controls.maxDistance = 11.0;
+  controls.minDistance = 1.6;
+  controls.maxDistance = 18.0;
 
-  const hemi = new THREE.HemisphereLight(0xf6f8fb, 0x9b8e7e, 1.35);
+  const hemi = new THREE.HemisphereLight(0xf6f8fb, 0x7c7266, 0.52);
   scene.add(hemi);
-
-  const sun = new THREE.DirectionalLight(0xfff8ed, 1.8);
-  sun.position.set(4.5, 5.0, -7.5);
+  const sun = new THREE.DirectionalLight(0xfff7ea, 1.25);
+  sun.position.set(8, 12, 6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
   scene.add(sun);
-
-  const fill = new THREE.DirectionalLight(0xdce8f7, 0.7);
-  fill.position.set(-3.5, 3.0, 2.5);
-  scene.add(fill);
 
   container.replaceChildren(renderer.domElement);
 
   const loader = new GLTFLoader();
-  try {
-    const gltf = await loader.loadAsync(glbUrl);
-    scene.add(gltf.scene);
-    // Align camera to Blender exported camera if present, or use comfortable room overview
-    if (gltf.cameras.length > 0) {
-      const cam = gltf.cameras[0];
-      camera.position.copy(cam.position);
-      controls.target.set(0.1, 0.75, -4.2);
+  const cache = new Map<string, InstanceType<typeof THREE.Group>>();
+  let currentGroup: InstanceType<typeof THREE.Group> | null = null;
+  let currentKind: SceneKind = 'embodied';
+  let pulseTargets: InstanceType<typeof THREE.Object3D>[] = [];
+  let vehicleTarget: InstanceType<typeof THREE.Object3D> | null = null;
+  let vehicleBaseX = 0;
+
+  const syncBackground = () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const preset = PRESETS[currentKind];
+    scene.background = new THREE.Color(dark ? preset.bgDark : preset.bgLight);
+  };
+  const themeObserver = new MutationObserver(syncBackground);
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  let inView = true;
+  let paused = false;
+  let raf = 0;
+  let elapsed = 0;
+  let last = performance.now();
+
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!paused && inView && !document.hidden) {
+      elapsed += dt;
+      // Subtle per-scene live animation
+      for (const obj of pulseTargets) {
+        const s = 1 + 0.04 * Math.sin(elapsed * 2.4);
+        obj.scale.set(s, obj.scale.y, s);
+      }
+      if (vehicleTarget) {
+        vehicleTarget.position.x = vehicleBaseX + Math.sin(elapsed * 0.9) * 0.45;
+      }
       controls.update();
     }
-  } catch {
-    container.textContent = 'Interactive 3D scene could not be loaded.';
-    renderer.dispose();
-    return () => {};
-  }
-
-  let raf = 0;
-  let active = true;
-  const render = () => {
-    if (!active) return;
-    controls.update();
     renderer.render(scene, camera);
-    raf = requestAnimationFrame(render);
+    if (!paused && inView && !document.hidden) {
+      raf = requestAnimationFrame(tick);
+    }
   };
-  render();
+
+  const kick = () => {
+    cancelAnimationFrame(raf);
+    last = performance.now();
+    if (!paused && inView && !document.hidden) {
+      raf = requestAnimationFrame(tick);
+    } else {
+      renderer.render(scene, camera);
+    }
+  };
+
+  const io = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    kick();
+  }, { threshold: 0.1 });
+  io.observe(container);
+  document.addEventListener('visibilitychange', kick);
 
   const onResize = () => {
-    if (!active) return;
-    const w = Math.max(300, container.clientWidth);
-    const h = Math.max(220, Math.round(w * 0.625));
+    const w = Math.round(container.clientWidth);
+    const h = Math.round(container.clientHeight || w * 0.625);
+    if (w < 10 || h < 10) return;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
+    renderer.setSize(w, h, false);
+    renderer.render(scene, camera);
   };
+  const ro = new ResizeObserver(onResize);
+  ro.observe(container);
   window.addEventListener('resize', onResize);
+  requestAnimationFrame(onResize);
 
+  async function loadScene(glbUrl: string, kind: SceneKind) {
+    currentKind = kind;
+    syncBackground();
+    const preset = PRESETS[kind];
+    camera.position.set(...preset.pos);
+    controls.target.set(...preset.target);
+    controls.update();
+
+    let group = cache.get(glbUrl);
+    if (!group) {
+      const gltf = await loader.loadAsync(glbUrl);
+      group = gltf.scene;
+      group.traverse(obj => {
+        if ((obj as InstanceType<typeof THREE.Mesh>).isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
+      cache.set(glbUrl, group);
+    }
+
+    if (currentGroup) scene.remove(currentGroup);
+    currentGroup = group;
+    scene.add(group);
+
+    // Collect animated targets by Blender object name
+    pulseTargets = [];
+    vehicleTarget = null;
+    group.traverse(obj => {
+      if (obj.name.startsWith('Torus') || obj.name.startsWith('HazardFrame')) {
+        pulseTargets.push(obj);
+      }
+      if (obj.name === 'InspectionCar' || obj.name === 'ElectricVehicle') {
+        vehicleTarget = obj;
+        vehicleBaseX = obj.position.x;
+      }
+    });
+
+    kick();
+  }
+
+  return {
+    loadScene,
+    setPaused(next: boolean) {
+      paused = next;
+      kick();
+    },
+    destroy() {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      themeObserver.disconnect();
+      document.removeEventListener('visibilitychange', kick);
+      window.removeEventListener('resize', onResize);
+      controls.dispose();
+      pmrem.dispose();
+      envTex.dispose();
+      renderer.dispose();
+      container.replaceChildren();
+    },
+  };
+}
+
+/** Backwards-compatible helper for single-scene mounts (e.g. DyGRAV playground). */
+export async function mountSceneViewer3D(container: HTMLElement, glbUrl: string, kind: SceneKind = 'embodied', onClose?: () => void) {
+  const host = await createAtlas3DHost(container);
+  await host.loadScene(glbUrl, kind);
   return () => {
-    active = false;
-    cancelAnimationFrame(raf);
-    window.removeEventListener('resize', onResize);
-    controls.dispose();
-    renderer.dispose();
+    host.destroy();
     onClose?.();
   };
 }

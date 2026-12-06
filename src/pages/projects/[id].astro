@@ -9,6 +9,7 @@ import Benchmarks from '../../components/Benchmarks.astro';
 import AuthenticationTaxonomy from '../../components/AuthenticationTaxonomy.astro';
 import ProjectNav from '../../components/ProjectNav.astro';
 import ProjectWalkthrough from '../../components/ProjectWalkthrough.astro';
+import LiveScene3D from '../../components/LiveScene3D.astro';
 import { RESEARCH_DATA, type CaseStudy } from '../../data/researchData';
 import { architecture, qualitative, appImages, roadwatchImages, blenderScenes, projectSystems } from '../../data/researchEvidence';
 
@@ -24,6 +25,7 @@ const sections = [
   ...(project.id === 'dwc-fastauth' ? [['taxonomy','Taxonomy','shield-check'],['walkthrough','Protocol Concept','ev-charger']] as const : []),
   ...(project.id === 'preysense' ? [['gallery-title','Application Gallery','panels-top-left'],['walkthrough','Architecture','network']] as const : []),
   ...(project.id === 'roadwatch' ? [['roadwatch-gallery-title','Dashboard','panels-top-left'],['walkthrough','Workflow','network']] as const : []),
+  ...(project.id === 'legalbhai' ? [['walkthrough','Architecture','network']] as const : []),
   ['contributions-title','Contributions','file-text'],
 ] as const;
 ---
@@ -57,15 +59,30 @@ const sections = [
     </>}
     {project.id === 'preysense' && <section class="project-block" aria-labelledby="gallery-title"><h2 id="gallery-title">Application Gallery</h2><p>Dashboard, fan control, launcher, tuning, and performance overlay from the public project repository.</p><div class="app-gallery">{appImages.map(image => <ResearchImage image={image} />)}</div><p class="research-credit"><a href={base + 'research/preysense-license.txt'}>PreySense MIT license</a></p></section>}
     {project.id === 'dwc-fastauth' && <>
-      <ResearchImage image={blenderScenes.trusted} />
+      <LiveScene3D
+        kind="trusted"
+        glb="trusted-systems.glb"
+        poster={blenderScenes.trusted}
+        title="Conceptual 3D Charging Environment"
+        caption="Interactive Three.js view of the dynamic wireless charging lane, embedded copper coil pad, RSU mast, and pre-authorization signal arcs."
+      />
       <AuthenticationTaxonomy />
     </>}
     {system && project.id !== 'dygrav' && project.id !== 'roadwatch' && <ProjectWalkthrough system={system} projectId={project.id} />}
-    {project.figure === 'roadwatch' && <section class="project-block" aria-labelledby="roadwatch-gallery-title">
-      <h2 id="roadwatch-gallery-title">Dashboard and Field Review</h2>
-      <p>Project screenshots show the review queue, inspector decisions, and mapped reports. Training used 5,700+ images (9,600+ annotations), while evaluation counts below come from 19,784 dashcam frames.</p>
-      <div class="roadwatch-gallery">{roadwatchImages.map(image => <ResearchImage image={image} />)}</div>
-    </section>}
+    {project.figure === 'roadwatch' && <>
+      <section class="project-block" aria-labelledby="roadwatch-gallery-title">
+        <h2 id="roadwatch-gallery-title">Dashboard and Field Review</h2>
+        <p>Project screenshots show the review queue, inspector decisions, and mapped reports. Training used 5,700+ images (9,600+ annotations), while evaluation counts below come from 19,784 dashcam frames.</p>
+        <div class="roadwatch-gallery">{roadwatchImages.map(image => <ResearchImage image={image} />)}</div>
+      </section>
+      <LiveScene3D
+        kind="mobility"
+        glb="intelligent-mobility.glb"
+        poster={blenderScenes.mobility}
+        title="Conceptual 3D Roadway Environment"
+        caption="Interactive Three.js roadway scene showing the inspection vehicle, localized pothole defect, and roadside camera mast."
+      />
+    </>}
     {project.id === 'roadwatch' && system && <ProjectWalkthrough system={system} projectId={project.id} />}
     {project.id === 'legalbhai' && <section class="project-block" aria-labelledby="legalbhai-arch-title">
       <h2 id="legalbhai-arch-title">System Scope &amp; Engineering</h2>

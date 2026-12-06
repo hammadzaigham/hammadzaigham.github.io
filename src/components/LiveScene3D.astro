@@ -1,0 +1,107 @@
+---
+import Icon from './Icon.astro';
+import type { SceneKind } from '../lib/scene-viewer-3d';
+import type { ResearchImage } from '../data/researchEvidence';
+
+interface Props {
+  kind: SceneKind;
+  glb: string;
+  poster: ResearchImage;
+  title: string;
+  caption: string;
+}
+
+const { kind, glb, poster, title, caption } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="project-block live-scene-section" aria-labelledby={'live-3d-' + kind}>
+  <div class="live-scene-head">
+    <h2 id={'live-3d-' + kind}>{title}</h2>
+    <button
+      type="button"
+      class="btn-academic"
+      data-project-3d-btn
+      data-kind={kind}
+      data-glb={base + 'research/' + glb}
+      aria-pressed="false"
+      hidden
+    >
+      <Icon name="compass" size={16} />
+      <span>Launch Live 3D</span>
+    </button>
+  </div>
+  <figure class="live-scene-card" data-project-3d-card>
+    <div class="live-scene-stage" data-project-3d-host hidden></div>
+    <img
+      src={base + 'research/' + poster.file}
+      width={poster.width}
+      height={poster.height}
+      alt={poster.alt}
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption>{caption}</figcaption>
+  </figure>
+</section>
+
+<script>
+  import type { SceneKind } from '../lib/scene-viewer-3d';
+
+  for (const section of document.querySelectorAll<HTMLElement>('.live-scene-section')) {
+    const btn = section.querySelector<HTMLButtonElement>('[data-project-3d-btn]');
+    const host = section.querySelector<HTMLElement>('[data-project-3d-host]');
+    const img = section.querySelector<HTMLImageElement>('img');
+    if (!btn || !host || !img) continue;
+
+    btn.hidden = false;
+    let unmount: (() => void) | null = null;
+    let loading = false;
+
+    const close = () => {
+      unmount?.();
+      unmount = null;
+      host.hidden = true;
+      img.hidden = false;
+      btn.setAttribute('aria-pressed', 'false');
+      const label = btn.querySelector('span');
+      if (label) label.textContent = 'Launch Live 3D';
+    };
+
+    btn.addEventListener('click', async () => {
+      if (loading) return;
+      if (unmount) {
+        close();
+        return;
+      }
+      const glb = btn.dataset.glb;
+      const kind = (btn.dataset.kind ?? 'embodied') as SceneKind;
+      if (!glb) return;
+      loading = true;
+      const label = btn.querySelector('span');
+      if (label) label.textContent = 'Loading 3D...';
+      try {
+        img.hidden = true;
+        host.hidden = false;
+        const { mountSceneViewer3D } = await import('../lib/scene-viewer-3d');
+        unmount = await mountSceneViewer3D(host, glb, kind);
+        btn.setAttribute('aria-pressed', 'true');
+        if (label) label.textContent = 'Static Render';
+      } catch {
+        close();
+      } finally {
+        loading = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .live-scene-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; margin-block-end: .75rem; }
+  .live-scene-head h2 { margin: 0; }
+  .live-scene-card { margin: 0; border: 1px solid var(--rule); background: var(--surface); padding: clamp(.5rem, 1.5vw, 1rem); }
+  .live-scene-card img { display: block; width: 100%; height: auto; }
+  .live-scene-stage:not([hidden]) { width: 100%; aspect-ratio: 16 / 10; background: var(--wash); }
+  .live-scene-stage :global(canvas) { display: block; width: 100%; height: 100%; }
+  .live-scene-card figcaption { margin-block-start: .55rem; color: var(--muted); font-size: .84rem; }
+</style>

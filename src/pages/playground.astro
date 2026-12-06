@@ -88,6 +88,13 @@ const paper = 'https://doi.org/10.3390/info17101030';
           <p>In Figure 4 of the published paper ("Walk past the couch and stop near the ceramic bowl on the dining table next to the window"), initial candidate attention is nearly tied (0.48 vs. 0.52, entropy 0.98, top-two margin 0.04, combined uncertainty 0.92 above the 0.80 trigger). Contextual VLM querying for "ceramic bowl" scores Candidate 1 at 0.89 vs. 0.11, shifting fused attention (β = 0.75) to 0.79 vs. 0.21 while the IRSG confirms <code>next_to(table, window)</code> with confidence 0.91 before returning to the fast path.</p>
           <p>These numbers are published illustrative values from the article, separate from the deterministic browser surrogate above.</p>
         </details>
+        <details class="lab-explainer" data-lab-3d-details>
+          <summary>Conceptual 3D Indoor Environment (Blender)</summary>
+          <p>A conceptual Blender 3D model of the living room, couch, kitchen counter bowl, dining table, ceramic bowl, and sunlit window. It illustrates the spatial layout of the Figure 4 instruction and is not Matterport3D data.</p>
+          <div class="lab-3d-frame" data-lab-3d-host data-lab-3d-glb={base + 'research/embodied-ai.glb'}>
+            <img src={base + 'research/scene-embodied-ai.webp'} width="1280" height="800" loading="lazy" decoding="async" alt="3D indoor living and dining room showing the couch, navigation path, counter bowl, and ceramic bowl on the dining table next to the window." />
+          </div>
+        </details>
       </div>
     </section>
 
@@ -100,6 +107,25 @@ const paper = 'https://doi.org/10.3390/info17101030';
   import { mountDygravLab } from '../lib/dygrav-lab';
   const lab = document.querySelector<HTMLElement>('[data-dygrav-lab]');
   if (lab) mountDygravLab(lab);
+
+  const details3d = document.querySelector<HTMLDetailsElement>('[data-lab-3d-details]');
+  const host3d = document.querySelector<HTMLElement>('[data-lab-3d-host]');
+  if (details3d && host3d) {
+    let unmount3d: (() => void) | null = null;
+    details3d.addEventListener('toggle', async () => {
+      if (details3d.open && !unmount3d) {
+        const glb = host3d.dataset.lab3dGlb;
+        if (!glb) return;
+        try {
+          const { mountSceneViewer3D } = await import('../lib/scene-viewer-3d');
+          unmount3d = await mountSceneViewer3D(host3d, glb);
+        } catch { /* Keep static WebP fallback. */ }
+      } else if (!details3d.open && unmount3d) {
+        unmount3d();
+        unmount3d = null;
+      }
+    });
+  }
 </script>
 
 <style>

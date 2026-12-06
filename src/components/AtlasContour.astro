@@ -30,31 +30,73 @@ const routes = [[8,0,1,2,3,4],[9,0,7,5,6,2],[7,1,6,3]].map(route => 'M' + route.
       {landmarks.map(({ x, y }, index) => <circle cx={x} cy={y} r={index === 0 || index === 4 ? 4.4 : 2.9} />)}
     </g>
   </svg>
+  <button type="button" class="contour-motion-toggle" data-contour-toggle aria-pressed="false" hidden>Pause motion</button>
 </div>
 
 <script>
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = matchMedia('(min-width: 48rem)');
   if ('IntersectionObserver' in window) {
     for (const artwork of document.querySelectorAll<HTMLElement>('[data-atlas-contour]')) {
       let inView = false;
+      let userPaused = false;
+      let hero3d: { setPaused: (p: boolean) => void; destroy: () => void } | null = null;
+      const svg = artwork.querySelector<SVGElement>('svg');
+      const toggle = artwork.querySelector<HTMLButtonElement>('[data-contour-toggle]');
+
       const sync = () => {
-        const playing = inView && !document.hidden && !motion.matches;
+        const playing = inView && !document.hidden && !motion.matches && !userPaused;
         if (playing) artwork.dataset.started = '';
         artwork.toggleAttribute('data-playing', playing);
+        hero3d?.setPaused(!playing);
+        if (toggle) {
+          toggle.hidden = motion.matches;
+          toggle.setAttribute('aria-pressed', String(userPaused));
+          toggle.textContent = userPaused ? 'Play motion' : 'Pause motion';
+        }
       };
+
+      const maybeUpgrade3D = async () => {
+        if (!desktop.matches || motion.matches || hero3d) return;
+        try {
+          const { mountHero3D } = await import('../lib/hero-3d');
+          hero3d = await mountHero3D(artwork);
+          if (hero3d && svg) svg.setAttribute('hidden', '');
+          sync();
+        } catch {
+          if (svg) svg.removeAttribute('hidden');
+        }
+      };
+
+      toggle?.addEventListener('click', () => {
+        userPaused = !userPaused;
+        sync();
+      });
       const observer = new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
+        if (inView) maybeUpgrade3D();
         sync();
       }, { threshold: .15 });
       observer.observe(artwork);
       document.addEventListener('visibilitychange', sync);
-      motion.addEventListener('change', sync);
+      motion.addEventListener('change', () => {
+        if (motion.matches && hero3d) {
+          hero3d.destroy();
+          hero3d = null;
+          if (svg) svg.removeAttribute('hidden');
+        }
+        sync();
+      });
     }
   }
 </script>
 
 <style>
-  .atlas-contour { inline-size: 100%; color: var(--blue); display: grid; place-items: center; }
+  .atlas-contour { position: relative; inline-size: 100%; color: var(--blue); display: grid; place-items: center; }
+  .atlas-contour :global(.hero-3d-canvas) { display: block; width: 100%; height: auto; }
+  .atlas-contour svg[hidden] { display: none; }
+  .contour-motion-toggle { justify-self: end; margin-top: .25rem; padding: .2rem .55rem; border: 1px solid var(--rule); background: var(--surface); color: var(--muted); font: 500 .72rem/1.4 var(--mono); }
+  .contour-motion-toggle:hover { color: var(--ink); background: var(--wash); }
   .atlas-contour svg { inline-size: 100%; block-size: auto; overflow: visible; }
   .contour-frame { stroke: var(--muted); opacity: .38; }
   .contour-grid { stroke: var(--rule); stroke-dasharray: 2 6; opacity: .65; }

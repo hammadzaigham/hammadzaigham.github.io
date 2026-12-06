@@ -141,4 +141,14 @@ export const projectSystems = {
       { name: 'Charging Pad Session', description: 'A short-lived pad key limits the scope of authorization. The design is being studied for latency and compromised-pad threats.' },
     ],
   },
+  legalbhai: {
+    title: 'Full-Stack Case Workflow',
+    caption: 'Verified software engineering scope for the LegalBhai client platform.',
+    stages: [
+      { name: 'Authentication & Roles', description: 'Session and role-based access control separating client and practitioner workflows.' },
+      { name: 'Case & Document API', description: 'Relational database schemas, migrations, backend REST endpoints, and structured document uploads.' },
+      { name: 'Notifications & Integrations', description: 'Third-party service integrations paired with automated SMS and email status notifications.' },
+      { name: 'Testing & Deployment', description: 'Automated test coverage and production HTTPS deployment.' },
+    ],
+  },
 };

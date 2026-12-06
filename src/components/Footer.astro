@@ -11,12 +11,40 @@ const { candidate } = RESEARCH_DATA;
         <h2>Let’s Talk Research</h2>
         <p>Open to research collaborations, technical discussions, and Fall 2027 PhD opportunities.</p>
       </div>
-      <div class="footer-contact">
-        <a class="footer-email" href={'mailto:' + candidate.email}>{candidate.email}</a>
-        <div><a href={candidate.github}>GitHub</a><a href={candidate.orcid}>ORCID</a><a href={base + 'cv/'}>Curriculum Vitae</a></div>
-        <div><a href={base + 'playground/'}>DyGRAV Interactive Lab</a></div>
+      <div class="footer-columns">
+        <div class="footer-col">
+          <p class="footer-col-label">Direct</p>
+          <a class="footer-email" href={'mailto:' + candidate.email}>{candidate.email}</a>
+          <div class="footer-links-row">
+            <a href={candidate.github}>GitHub</a>
+            <a href={candidate.orcid}>ORCID</a>
+            <a href={base + 'cv/'}>Curriculum Vitae</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col-label">Atlas</p>
+          <div class="footer-links-row">
+            <a href={base + 'research/'}>Research</a>
+            <a href={base + 'work/'}>Work</a>
+            <a href={base + 'journey/'}>Journey</a>
+            <a href={base + 'recognition/'}>Recognition</a>
+            <a href={base + 'playground/'}>DyGRAV Interactive Lab</a>
+          </div>
+        </div>
       </div>
     </div>
     <div class="footer-colophon"><span>© {new Date().getFullYear()} {candidate.name}</span><span>Research Atlas · {candidate.location}</span></div>
   </div>
 </footer>
+
+<style>
+  .footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 1.5rem 3rem; align-self: end; }
+  .footer-col { display: grid; gap: .45rem; align-content: start; }
+  .footer-col-label { color: var(--panel-muted); font: 600 .72rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .footer-links-row { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .92rem; }
+  .footer-links-row a { text-decoration: none; }
+  .footer-links-row a:hover { text-decoration: underline; }
+  @media (max-width: 45rem) {
+    .footer-columns { grid-template-columns: 1fr; }
+  }
+</style>

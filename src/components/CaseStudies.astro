@@ -3,7 +3,7 @@ import Icon from "./Icon.astro";
 import ThemeImage from "./ThemeImage.astro";
 import { RESEARCH_DATA } from '../data/researchData';
 import { architecture, appImages, roadwatchImages, blenderScenes } from '../data/researchEvidence';
-const { archive = false } = Astro.props as { archive?: boolean };
+const { archive = false, showHeading = true } = Astro.props as { archive?: boolean; showHeading?: boolean };
 const { caseStudies } = RESEARCH_DATA;
 const base = import.meta.env.BASE_URL;
 const images: Record<string, typeof architecture[]> = {
@@ -13,13 +13,13 @@ const images: Record<string, typeof architecture[]> = {
   'dwc-fastauth': [blenderScenes.trusted],
 };
 ---
-<section class="case-studies-section" id="case-studies" aria-labelledby="projects-title">
+<section class="case-studies-section" id="case-studies" aria-labelledby={showHeading ? 'projects-title' : undefined} aria-label={showHeading ? undefined : 'Project Case Studies'}>
   <div class="atlas-container">
-    <div class="section-header atlas-section-header"><h2 id="projects-title">{!archive && <span class="chapter-number" aria-hidden="true">02</span>}{archive ? 'Project Case Studies' : 'Research & Engineering'}</h2>
+    {showHeading && <div class="section-header atlas-section-header"><h2 id="projects-title">{!archive && <span class="chapter-number" aria-hidden="true">02</span>}{archive ? 'Project Case Studies' : 'Research & Engineering'}</h2>
       {!archive && <a href={base + 'work/'} class="btn-academic">All Work <Icon name="arrow-right" size={16} /></a>}
-    </div>
+    </div>}
     <div class="case-studies-grid">
-      {caseStudies.map(project => <article class:list={['case-card', { featured: Boolean(images[project.id]), concise: !project.featured && !images[project.id] }]} id={'case-' + project.id}>
+      {caseStudies.map(project => <article class:list={['case-card', { featured: Boolean(images[project.id]), concise: !project.featured && !images[project.id] }]} id={'case-' + project.id} data-pillar={project.pillar}>
         <header class="case-meta">
           <p class="eyebrow">{project.affiliation} · {project.status}</p>
           <h3>{project.title}</h3>

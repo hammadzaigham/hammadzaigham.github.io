@@ -31,6 +31,12 @@ const diagrams = {
     icons: ['car-front', 'shield-check', 'ev-charger'],
     labels: ['Approach', 'Authorize', 'Charge'],
   },
+  legalbhai: {
+    nodes: [['Auth & Roles', 76, 105, 0], ['Case API', 212, 105, 1], ['Notifications', 348, 105, 2], ['Tests & HTTPS', 484, 105, 3]],
+    edges: [['M128 105H156', '0 1'], ['M264 105H292', '1 2'], ['M400 105H428', '2 3']],
+    icons: ['shield-check', 'file-text', 'mail', 'server'],
+    labels: ['Auth', 'Case API', 'Notify', 'Deploy'],
+  },
 } as const;
 const diagram = diagrams[projectId as keyof typeof diagrams];
 const roadside = projectId === 'dwc-fastauth';

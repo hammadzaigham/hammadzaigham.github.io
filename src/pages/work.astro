@@ -3,6 +3,13 @@ import CaseStudies from '../components/CaseStudies.astro';
 import Footer from '../components/Footer.astro';
 import HeaderNav from '../components/HeaderNav.astro';
 import Layout from '../layouts/Layout.astro';
+
+const filters = [
+  ['all', 'All Work', '5'],
+  ['reasoning', 'Embodied AI', '1'],
+  ['perception', 'Mobility', '1'],
+  ['trustworthy', 'Trusted & Systems', '3'],
+] as const;
 ---
 <Layout title="Work | Hammad Ahmed" description="Project case studies spanning computer vision, firmware engineering, EV authentication, and software development.">
   <HeaderNav />
@@ -11,8 +18,68 @@ import Layout from '../layouts/Layout.astro';
       <p class="eyebrow">Selected Work</p>
       <h1>Research &amp; Engineering</h1>
       <p>Five projects across vision–language navigation, roadway inspection, hardware control, authentication, and legal software. Each case study describes what I contributed and the evidence behind the work.</p>
+      <div class="work-filters" role="group" aria-label="Filter projects by research pillar" hidden>
+        {filters.map(([key, label, count], i) => (
+          <button type="button" class="work-filter-btn" data-work-filter={key} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span>{label}</span>
+            <span class="work-filter-count">{count}</span>
+          </button>
+        ))}
+      </div>
     </header>
-    <CaseStudies archive />
+    <CaseStudies archive showHeading={false} />
   </main>
   <Footer />
 </Layout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('.work-filters');
+  if (bar) {
+    bar.hidden = false;
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('[data-work-filter]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('.case-card[data-pillar]')];
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.workFilter;
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b === btn));
+        for (const card of cards) {
+          card.hidden = key !== 'all' && card.dataset.pillar !== key;
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .work-filters:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-block-start: 1.75rem;
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--rule);
+  }
+  .work-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.5rem;
+    padding: .35rem .9rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: .86rem;
+    font-weight: 600;
+  }
+  .work-filter-btn:hover { background: var(--wash); }
+  .work-filter-btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .work-filter-count {
+    font: 500 .74rem/1 var(--mono);
+    opacity: .72;
+  }
+</style>

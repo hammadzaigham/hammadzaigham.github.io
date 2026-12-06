@@ -10,33 +10,39 @@ const nodes = [
   {
     shortLabel: 'Embodied AI',
     fig: 'FIG. 01',
+    kind: 'embodied',
+    glb: 'embodied-ai.glb',
     x: 200, y: 46, path: 'M200 139V46',
     question: 'When does an agent need to look again?',
     detail: 'I study how agents ground instructions in visual landmarks and reason over spatial relationships when an observation is ambiguous.',
     scene: blenderScenes.embodied,
-    has3D: true,
+    video: 'scene-embodied-ai.webm',
     evidence: 'Conceptual illustration · Embodied navigation scene',
     destination: 'projects/dygrav/',
   },
   {
     shortLabel: 'Mobility',
     fig: 'FIG. 02',
+    kind: 'mobility',
+    glb: 'intelligent-mobility.glb',
     x: 95, y: 216, path: 'M172 156Q138 174 95 216',
     question: 'Which roadway detections are worth a closer look?',
     detail: 'I build inspection pipelines that combine object detection, road segmentation, and human review to localize hazards from road footage.',
     scene: blenderScenes.mobility,
-    has3D: false,
+    video: 'scene-intelligent-mobility.webm',
     evidence: 'Conceptual illustration · Roadway hazard localization',
     destination: 'projects/roadwatch/',
   },
   {
     shortLabel: 'Trusted Systems',
     fig: 'FIG. 03',
+    kind: 'trusted',
+    glb: 'trusted-systems.glb',
     x: 305, y: 216, path: 'M228 156Q262 174 305 216',
     question: 'Can an EV establish trust before reaching the charger?',
     detail: 'I study how charging systems can authenticate moving vehicles ahead of contact, with strict limits on what each credential authorizes.',
     scene: blenderScenes.trusted,
-    has3D: false,
+    video: 'scene-trusted-systems.webm',
     evidence: 'Conceptual illustration · Roadside-assisted EV charging',
     destination: 'projects/dwc-fastauth/#taxonomy',
   },
@@ -102,105 +108,179 @@ const interests = candidate.interests.map((interest, index) => {
       </div>
     </div>
 
-    <div class="map-stage-panels">
-      {interests.map((interest, index) => (
-        <figure class:list={['atlas-scene', 'scene-' + index]}>
-          <div class="scene-frame">
-            <img
-              src={base + 'research/' + interest.scene.file}
-              width={interest.scene.width}
-              height={interest.scene.height}
-              alt={interest.scene.alt}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-            />
-            {interest.has3D && (
-              <div class="scene-3d-host" data-3d-host hidden></div>
-            )}
-          </div>
-          <figcaption class="scene-caption">
-            <div>
-              <span class="notebook-fig">{interest.fig}</span>
-              <span>{interest.evidence}</span>
+    <div class="map-stage-wrap">
+      <div class="atlas-live-3d" data-atlas-3d-host hidden></div>
+      <div class="map-stage-panels">
+        {interests.map((interest, index) => (
+          <figure
+            class:list={['atlas-scene', 'scene-' + index]}
+            data-scene-kind={interest.kind}
+            data-scene-glb={base + 'research/' + interest.glb}
+          >
+            <div class="scene-frame">
+              <img
+                src={base + 'research/' + interest.scene.file}
+                width={interest.scene.width}
+                height={interest.scene.height}
+                alt={interest.scene.alt}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+              <video
+                class="scene-video"
+                data-scene-video={base + 'research/' + interest.video}
+                poster={base + 'research/' + interest.scene.file}
+                width={interest.scene.width}
+                height={interest.scene.height}
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-hidden="true"
+                hidden
+              ></video>
             </div>
-            <div class="scene-caption-actions">
-              {interest.has3D && (
+            <figcaption class="scene-caption">
+              <div>
+                <span class="notebook-fig">{interest.fig}</span>
+                <span>{interest.evidence}</span>
+              </div>
+              <div class="scene-caption-actions">
                 <button
                   type="button"
                   class="btn-academic scene-3d-btn"
-                  data-scene-glb={base + 'research/embodied-ai.glb'}
+                  data-3d-mode-toggle
                   aria-pressed="false"
                   hidden
                 >
                   <Icon name="compass" size={15} />
-                  <span>Inspect 3D Room</span>
+                  <span>Live 3D</span>
                 </button>
-              )}
-              <a href={base + interest.destination} aria-label={'Explore ' + interest.shortLabel}>
-                Case Study <Icon name="arrow-right" size={15} />
-              </a>
-            </div>
-          </figcaption>
-        </figure>
-      ))}
+                <a href={base + interest.destination} aria-label={'Explore ' + interest.shortLabel}>
+                  Case Study <Icon name="arrow-right" size={15} />
+                </a>
+              </div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
     </div>
   </div>
 </section>
 
 <script>
+  import type { SceneKind } from '../lib/scene-viewer-3d';
+
   const atlas = document.querySelector<HTMLElement>('[data-research-atlas]');
   if (atlas) {
-    const toggleBtn = atlas.querySelector<HTMLButtonElement>('[data-scene-glb]');
-    const host = atlas.querySelector<HTMLElement>('[data-3d-host]');
-    const sceneImg = host?.previousElementSibling as HTMLImageElement | null;
-    if (toggleBtn && host) {
-      toggleBtn.hidden = false;
-      let unmount: (() => void) | null = null;
-      let loading = false;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const desktop = matchMedia('(min-width: 48rem)');
+    const radios = [...atlas.querySelectorAll<HTMLInputElement>('input[name="research-pillar"]')];
+    const figures = [...atlas.querySelectorAll<HTMLElement>('.atlas-scene')];
+    const videos = [...atlas.querySelectorAll<HTMLVideoElement>('[data-scene-video]')];
+    const buttons3d = [...atlas.querySelectorAll<HTMLButtonElement>('[data-3d-mode-toggle]')];
+    const host3d = atlas.querySelector<HTMLElement>('[data-atlas-3d-host]');
 
-      const close3D = () => {
-        unmount?.();
-        unmount = null;
-        host.hidden = true;
-        host.replaceChildren();
-        if (sceneImg) sceneImg.hidden = false;
-        toggleBtn.setAttribute('aria-pressed', 'false');
-        const label = toggleBtn.querySelector('span');
-        if (label) label.textContent = 'Inspect 3D Room';
-      };
+    let inView = false;
+    let live3DEnabled = false;
+    let atlasHost: Awaited<ReturnType<typeof import('../lib/scene-viewer-3d').createAtlas3DHost>> | null = null;
+    let loading3D = false;
 
-      toggleBtn.addEventListener('click', async () => {
-        if (loading) return;
-        if (unmount) {
-          close3D();
-          return;
-        }
-        const glb = toggleBtn.dataset.sceneGlb;
-        if (!glb) return;
-        loading = true;
-        const label = toggleBtn.querySelector('span');
-        if (label) label.textContent = 'Loading 3D...';
-        try {
-          if (sceneImg) sceneImg.hidden = true;
-          host.hidden = false;
-          const { mountSceneViewer3D } = await import('../lib/scene-viewer-3d');
-          unmount = await mountSceneViewer3D(host, glb);
-          toggleBtn.setAttribute('aria-pressed', 'true');
-          if (label) label.textContent = 'Static Render';
-        } catch {
-          close3D();
-        } finally {
-          loading = false;
+    const activeIndex = () => Math.max(0, radios.findIndex(r => r.checked));
+
+    const updateButtons = () => {
+      for (const btn of buttons3d) {
+        btn.hidden = false;
+        btn.setAttribute('aria-pressed', String(live3DEnabled));
+        const span = btn.querySelector('span');
+        if (span) span.textContent = live3DEnabled ? 'Static Render' : 'Live 3D';
+      }
+    };
+
+    const syncVideos = () => {
+      const idx = activeIndex();
+      videos.forEach((vid, i) => {
+        const shouldPlay = !live3DEnabled && i === idx && inView && !document.hidden && !motion.matches;
+        if (shouldPlay) {
+          if (!vid.src && vid.dataset.sceneVideo) vid.src = vid.dataset.sceneVideo;
+          vid.hidden = false;
+          vid.play().catch(() => { vid.hidden = true; });
+        } else {
+          vid.pause();
+          if (i !== idx || motion.matches || live3DEnabled) vid.hidden = true;
         }
       });
+    };
 
-      // Clean up 3D context if visitor switches to another pillar
-      for (const radio of atlas.querySelectorAll<HTMLInputElement>('input[name="research-pillar"]')) {
-        radio.addEventListener('change', () => {
-          if (radio.value !== '0' && unmount) close3D();
-        });
+    const sync3DScene = async () => {
+      if (!host3d) return;
+      if (!live3DEnabled) {
+        host3d.hidden = true;
+        for (const fig of figures) fig.classList.remove('is-3d-active');
+        syncVideos();
+        return;
       }
+      if (loading3D) return;
+      loading3D = true;
+      try {
+        host3d.hidden = false;
+        if (!atlasHost) {
+          const { createAtlas3DHost } = await import('../lib/scene-viewer-3d');
+          atlasHost = await createAtlas3DHost(host3d);
+        }
+        const fig = figures[activeIndex()];
+        const glb = fig?.dataset.sceneGlb;
+        const kind = (fig?.dataset.sceneKind ?? 'embodied') as SceneKind;
+        if (glb) {
+          for (const f of figures) f.classList.toggle('is-3d-active', f === fig);
+          await atlasHost.loadScene(glb, kind);
+          atlasHost.setPaused(motion.matches);
+        }
+      } catch {
+        live3DEnabled = false;
+        host3d.hidden = true;
+        for (const fig of figures) fig.classList.remove('is-3d-active');
+      } finally {
+        loading3D = false;
+        updateButtons();
+        syncVideos();
+      }
+    };
+
+    for (const btn of buttons3d) {
+      btn.addEventListener('click', () => {
+        live3DEnabled = !live3DEnabled;
+        updateButtons();
+        sync3DScene();
+      });
     }
+
+    for (const r of radios) {
+      r.addEventListener('change', () => {
+        if (live3DEnabled) sync3DScene();
+        else syncVideos();
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && desktop.matches && !motion.matches && !atlasHost && !live3DEnabled) {
+          live3DEnabled = true;
+          updateButtons();
+          sync3DScene();
+        } else {
+          syncVideos();
+        }
+      }, { threshold: 0.18 }).observe(atlas);
+    }
+
+    document.addEventListener('visibilitychange', syncVideos);
+    motion.addEventListener('change', () => {
+      atlasHost?.setPaused(motion.matches);
+      syncVideos();
+    });
+    updateButtons();
   }
 </script>
 
@@ -248,11 +328,23 @@ const interests = candidate.interests.map((interest, index) => {
   .map-links .entry-primary { border-color: var(--rule); background: var(--surface); }
   .map-links a:hover { background: var(--wash); border-color: var(--rule); }
 
+  .map-stage-wrap { position: relative; min-width: 0; }
+  .atlas-live-3d:not([hidden]) {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--rule);
+    border-block-end: 0;
+    background: var(--wash);
+  }
+  .atlas-live-3d :global(canvas) { display: block; width: 100%; height: 100%; }
   .atlas-scene { border: 1px solid var(--rule); background: var(--surface); padding: clamp(.45rem, 1.4vw, .85rem); }
+  .atlas-scene.is-3d-active .scene-frame { display: none; }
+  .atlas-scene.is-3d-active { border-block-start: 0; padding-block-start: 0; }
   .scene-frame { position: relative; overflow: hidden; background: var(--wash); }
-  .scene-frame img { display: block; width: 100%; height: auto; }
-  .scene-3d-host { width: 100%; aspect-ratio: 16 / 10; }
-  .scene-3d-host :global(canvas) { display: block; width: 100%; height: 100%; }
+  .scene-frame img, .scene-video { display: block; width: 100%; height: auto; }
+  .scene-video:not([hidden]) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .scene-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .85rem; margin-block-start: .6rem; padding-block-start: .55rem; border-block-start: 1px solid var(--rule); font-size: .82rem; color: var(--muted); }
   .scene-caption > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
   .notebook-fig { color: var(--blue); font: 600 .74rem/1.4 var(--mono); letter-spacing: .04em; }
