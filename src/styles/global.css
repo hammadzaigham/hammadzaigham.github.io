@@ -22,7 +22,7 @@
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
-  --atlas-max-width: min(88vw, 92rem);
+  --atlas-max-width: min(92vw, 92rem);
   --gutter: clamp(1.125rem, 4vw, 3rem);
 }
 [data-theme="dark"] {
@@ -70,16 +70,16 @@ html:has(.pswp--open) .site-nav { z-index: 0; }
 .nav-links a { color: var(--muted); }
 .nav-links a:hover, .nav-links a[aria-current], .nav-cv[aria-current] { color: var(--blue); text-decoration: underline; }
 .nav-cv { padding-inline: .7rem; border: 1px solid var(--rule); }
-.hero-section { padding-block: clamp(2rem, 5vw, 4.5rem) clamp(2.5rem, 5vw, 4rem); }
+.hero-section { padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2rem); }
 .hero-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(14rem, 0.55fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
 .eyebrow { display: inline-flex; align-items: center; gap: .55rem; color: var(--blue); font: 600 .76rem/1.55 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .live-dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--blue); flex: none; }
 .hero-layout h1 { margin-block-start: .45rem; font-size: clamp(3rem, 7vw, 5.8rem); line-height: .97; letter-spacing: -.055em; }
 .hero-layout h1 em { font-style: italic; color: var(--blue); font-weight: 400; }
 .hero-institution { margin-block-start: .85rem; font-size: clamp(1rem, 1.8vw, 1.2rem); color: var(--muted); }
-.hero-standfirst { max-width: 38rem; margin-block-start: 1.2rem; font-size: clamp(1rem, 1.5vw, 1.15rem); }
-.hero-availability { margin-block-start: .65rem; color: var(--muted); font: 600 .8rem/1.4 var(--mono); letter-spacing: .03em; text-transform: uppercase; }
-.hero-actions-row { display: flex; flex-wrap: wrap; gap: .5rem .7rem; margin-block-start: 1.45rem; }
+.hero-standfirst { max-width: 42rem; margin-block-start: .85rem; font-size: clamp(1rem, 1.5vw, 1.15rem); }
+.hero-availability { margin-block-start: .5rem; color: var(--muted); font: 600 .8rem/1.4 var(--mono); letter-spacing: .03em; text-transform: uppercase; }
+.hero-actions-row { display: flex; flex-wrap: wrap; gap: .5rem .7rem; margin-block-start: 1rem; }
 .hero-visual { display: grid; gap: .85rem; align-content: start; }
 .portrait-block { --portrait-gap: 10px; width: min(100%, 14rem); justify-self: center; padding: var(--portrait-gap); }
 .portrait-frame { position: relative; }
@@ -217,7 +217,7 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .hero-actions-row { margin-block-start: .95rem; }
 .btn-primary { background: var(--action); border-color: var(--action); color: var(--action-text); }
 .btn-primary:hover { background: var(--action-hover); color: var(--action-text); }
-.publications-section, .case-studies-section, .experience-section, .honors-section { padding-block: clamp(2.4rem, 4.5vw, 4.25rem); }
+.publications-section, .case-studies-section, .experience-section, .honors-section { padding-block: clamp(2rem, 4vw, 3.5rem); }
 .publications-section { padding-block-start: clamp(1.85rem, 3.4vw, 3rem); }
 .pub-item-card { grid-template-columns: minmax(12rem, .78fr) minmax(0, 1.5fr); align-items: center; gap: clamp(1rem, 4vw, 3.25rem); padding-block: clamp(1.4rem, 3vw, 2.5rem); }
 .publication-status { color: var(--blue); font-size: .82rem; font-weight: 700; }
@@ -690,3 +690,7 @@ html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   display: none;
 }
+
+/* Tighten Research Interests spacing and diagram proximity */
+.research-map { margin-block-start: clamp(1.25rem, 2.5vw, 2rem); padding-block: 1.25rem .25rem; }
+.research-map-grid { gap: clamp(1rem, 2.5vw, 2rem); align-items: center; }
