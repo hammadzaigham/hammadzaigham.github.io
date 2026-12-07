@@ -45,7 +45,7 @@ const sections = [
       <Benchmarks />
       <ResearchImage image={qualitative} />
     </>}
-    {project.id === 'preysense' && <section class="project-block" aria-labelledby="gallery-title"><h2 id="gallery-title">Application Gallery</h2><p>Dashboard, fan control, launcher, tuning, and performance overlay from the public project repository.</p><div class="app-gallery">{appImages.map(image => <ResearchImage image={image} />)}</div><p class="research-credit"><a href={base + 'research/preysense-license.txt'}>PreySense MIT license</a></p></section>}
+    {project.id === 'preysense' && <section class="project-block" aria-labelledby="gallery-title"><h2 id="gallery-title">Application Gallery</h2><p>Dashboard, fan control, game library, launcher, tuning, and performance overlay from the public project repository.</p><div class="app-gallery">{appImages.map(image => <ResearchImage image={image} />)}</div><p class="research-credit"><a href={base + 'research/preysense-license.txt'}>PreySense MIT license</a></p></section>}
     {project.id === 'dwc-fastauth' && <AuthenticationTaxonomy />}
     {system && project.id !== 'dygrav' && project.id !== 'roadwatch' && <ProjectWalkthrough system={system} projectId={project.id} />}
     {project.figure === 'roadwatch' && <section class="project-block" aria-labelledby="roadwatch-gallery-title">

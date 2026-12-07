@@ -1,5 +1,6 @@
 export interface ResearchImage {
   dark?: Omit<ResearchImage, 'dark'>;
+  thumbnail?: string;
   file: string;
   width: number;
   height: number;
@@ -23,16 +24,28 @@ export const qualitative: ResearchImage = {
   alt: 'The qualitative example compares attention before and after contextual querying and shows how scene relations support selection of the ceramic bowl.',
   source: dygrav, credit: 'Chaudhary et al. · CC BY 4.0',
 };
+// Original public screenshots pinned to the source repository revision.
+const preyScreenshotRef = 'b8b8e6e3cfb202e544d727c5806b622595abc272';
 export const appImages: ResearchImage[] = [
-  ['dashboard', 500, 602, 'Dashboard', 'PreySense Graphite dashboard showing system telemetry and power profiles.'],
-  ['fans', 560, 880, 'Software Fan Curves', 'PreySense fan interface showing a configurable software fan curve.'],
-  ['games', 920, 932, 'Game Launcher', 'PreySense game library showing a grid of cover art, search, sorting, and import controls.'],
-  ['overlay', 520, 492, 'Performance Overlay', 'PreySense overlay showing performance and hardware telemetry.'],
-  ['tuning', 500, 594, 'Game Tuning', 'PreySense game tuning controls for application-specific power and performance settings.'],
-].map(([file, width, height, title, alt]) => ({
-  file: 'preysense-' + file + '.webp', width: Number(width), height: Number(height),
-  title: String(title), alt: String(alt), source: prey, credit: 'PreySense contributors · MIT',
-}));
+  { file: 'preysense-dashboard.png', thumbnail: 'preysense-dashboard.png', width: 500, height: 602,
+    title: "Dashboard", alt: "PreySense Graphite dashboard showing hardware telemetry and power profiles.",
+    source: prey + '/blob/' + preyScreenshotRef + '/pics/v3.3.4/Dashboard-Graphite.png', credit: 'PreySense contributors · MIT' },
+  { file: 'preysense-fans.png', thumbnail: 'preysense-fans.png', width: 560, height: 762,
+    title: "Custom Software Fan Curves", alt: "PreySense custom software fan curve editor.",
+    source: prey + '/blob/' + preyScreenshotRef + '/pics/v3.3.4.3/Fans-Software-Custom.png', credit: 'PreySense contributors · MIT' },
+  { file: 'preysense-games.png', thumbnail: 'preysense-games.png', width: 920, height: 932,
+    title: "Game Library", alt: "PreySense game library showing three rows of game cover art.",
+    source: prey + '/blob/' + preyScreenshotRef + '/pics/v3.3.5.1/Games.png', credit: 'PreySense contributors · MIT' },
+  { file: 'preysense-launcher.png', thumbnail: 'preysense-launcher.png', width: 576, height: 622,
+    title: "Game Launcher", alt: "Compact PreySense game launcher.",
+    source: prey + '/blob/' + preyScreenshotRef + '/pics/v3.3.5.1/Game-Launcher.png', credit: 'PreySense contributors · MIT' },
+  { file: 'preysense-tuning.png', thumbnail: 'preysense-tuning.png', width: 440, height: 787,
+    title: "Game Tuning", alt: "PreySense application-specific game tuning controls.",
+    source: prey + '/blob/' + preyScreenshotRef + '/pics/v3.3.5.1/Game-Tuning.png', credit: 'PreySense contributors · MIT' },
+  { file: 'preysense-overlay.png', thumbnail: 'preysense-overlay.png', width: 520, height: 492,
+    title: "Performance Overlay", alt: "PreySense performance and hardware telemetry overlay.",
+    source: prey + '/blob/' + preyScreenshotRef + '/pics/Overlay.png', credit: 'PreySense contributors · MIT' },
+];
 export const taxonomy = {
   studyCount: 53,
   shortInterfaces: ['EV ↔ Station', 'EV ↔ Backend', 'Station ↔ Backend', 'Roaming'],

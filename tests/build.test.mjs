@@ -81,7 +81,18 @@ test('project pages retain evidence, attribution, and static fallbacks', () => {
   assert.match(roadwatch, /data-dark-src="[^"]*roadwatch-dashboard-dark\.webp"/);
   assert.match(roadwatch, /class="system-evidence"[^>]*><img src="[^"]*thumbs\/roadwatch-review/);
   const preysense = htmlByPage.get('projects/preysense/index.html');
-  assert.equal((preysense.match(/<img src="[^"]*preysense-/g) ?? []).length, 5);
+  assert.equal((preysense.match(/<img src="[^"]*preysense-/g) ?? []).length, 6);
+  const expectedScreenshots = [{"name":"dashboard","w":500,"h":602,"src":"pics/v3.3.4/Dashboard-Graphite.png"},{"name":"fans","w":560,"h":762,"src":"pics/v3.3.4.3/Fans-Software-Custom.png"},{"name":"games","w":920,"h":932,"src":"pics/v3.3.5.1/Games.png"},{"name":"launcher","w":576,"h":622,"src":"pics/v3.3.5.1/Game-Launcher.png"},{"name":"tuning","w":440,"h":787,"src":"pics/v3.3.5.1/Game-Tuning.png"},{"name":"overlay","w":520,"h":492,"src":"pics/Overlay.png"}];
+  for (const { name, w, h, src } of expectedScreenshots) {
+    const file = 'preysense-' + name + '.png';
+    const bytes = readFileSync(path.join(root, 'research', file));
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(bytes.readUInt32BE(16), w);
+    assert.equal(bytes.readUInt32BE(20), h);
+    assert.ok(preysense.includes('/research/' + file));
+    assert.ok(preysense.includes('/b8b8e6e3cfb202e544d727c5806b622595abc272/' + src));
+    assert.ok(preysense.includes('data-thumb="' + base + 'research/' + file + '"'));
+  }
 });
 
 test('discovery documents and social metadata describe the same public routes', () => {
@@ -103,8 +114,8 @@ test('interactive routes preserve native controls and correct figure targets', (
   assert.match(homepage, /class="reading-meter"/);
   assert.doesNotMatch(homepage, /reading-percent|data-reading-percent/);
   assert.match(homepage, /Research &amp; Engineering/);
-  for (const image of ['preysense-dashboard', 'preysense-games', 'dygrav-architecture', 'roadwatch-dashboard-light']) {
-    assert.ok(homepage.includes('/research/' + image + '.webp'));
+  for (const image of ['preysense-dashboard.png', 'preysense-games.png', 'dygrav-architecture.webp', 'roadwatch-dashboard-light.webp']) {
+    assert.ok(homepage.includes('/research/' + image));
   }
   assert.match(homepage, /data-dark-src="[^"]*roadwatch-dashboard-dark\.webp"/);
   assert.equal((homepage.match(/<input[^>]*name="research-pillar"/g) ?? []).length, 3);
