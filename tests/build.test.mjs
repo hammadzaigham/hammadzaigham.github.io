@@ -194,6 +194,12 @@ test('benchmark bars animate when results enter the viewport and when the visibl
   assert.ok(layoutSource.includes("element.closest('.benchmark')"));
 });
 
+test('SPEN Lab affiliation links to the official lab website', () => {
+  assert.ok(heroSource.includes('href="https://spenlab.com/"'));
+  assert.ok(heroSource.includes('>SPEN Lab</a>'));
+  assert.ok(heroSource.includes('rel="noopener noreferrer"'));
+});
+
 test('publication titles link directly to the paper and avoid a redundant View Paper action', () => {
   assert.ok(publicationSource.includes('class="publication-title-link"'));
   assert.ok(publicationSource.includes('href={pub.doiUrl ?? base + \'projects/\' + pub.relatedCase!.id + \'/\'}'));

@@ -677,9 +677,15 @@ body::-webkit-scrollbar {
   font-weight: 500;
   color: var(--muted);
 }
-.hero-role span {
+.hero-role a {
   color: var(--blue);
   font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: .18em;
+}
+.hero-role a:hover,
+.hero-role a:focus-visible {
+  text-decoration: underline;
 }
 
 /* Compact, consistent navigation and aligned hero at narrower widths. */
