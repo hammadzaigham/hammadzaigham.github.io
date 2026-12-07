@@ -46,6 +46,7 @@ const sections = [
       {system && <ProjectWalkthrough system={system} projectId={project.id} />}
       <Benchmarks />
       <ResearchImage image={qualitative} />
+      <p class="research-credit">Published figures: <a href={architecture.source}>Original paper</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
     </>}
     {project.id === 'preysense' && <section class="project-block" aria-labelledby="gallery-title"><h2 id="gallery-title">Application Gallery</h2><p>Dashboard, fan control, game library, launcher, tuning, and performance overlay from the public project repository.</p><div class="app-gallery">{appImages.map(image => <ResearchImage image={image} hideCredit />)}</div><p class="research-credit"><a href={base + 'research/preysense-license.txt'}>PreySense MIT license</a></p></section>}
     {project.id === 'dwc-fastauth' && <AuthenticationTaxonomy />}
