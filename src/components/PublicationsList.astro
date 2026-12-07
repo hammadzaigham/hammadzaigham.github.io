@@ -14,12 +14,11 @@ const base = import.meta.env.BASE_URL;
       {publications.map(pub => <article class="pub-item-card" id={'pub-' + pub.id}>
         <header class="publication-meta">
           <p class="publication-status">{pub.year} · {pub.status === 'published' ? 'Published' : 'Accepted'}</p>
-          <h3>{pub.title}</h3>
+          <h3>{pub.doiUrl ? <a class="publication-title-link" href={pub.doiUrl} target="_blank" rel="noopener noreferrer">{pub.title}</a> : pub.title}</h3>
           <p class="pub-authors">{pub.authors.map((author, index) => <>{author.isCandidate ? <strong>{author.name}</strong> : author.name}{index < pub.authors.length - 1 ? ', ' : '.'}</>)}</p>
           <p class="pub-venue-line">{pub.venue}{pub.statusNote && <> · {pub.statusNote}</>}</p>
           <div class="pub-actions-row">
             {pub.relatedCase && <a class="entry-primary" href={base + 'projects/' + pub.relatedCase.id + '/' + (pub.pillar === 'trustworthy' ? '#taxonomy' : '')}>Explore Research <Icon name="arrow-right" size={16} /></a>}
-            {pub.doiUrl && <a href={pub.doiUrl}>View Paper <Icon name="arrow-up-right" size={16} /></a>}
             {pub.bibtex && <button hidden type="button" class="open-bibtex-btn" data-title={pub.title} data-bibtex={pub.bibtex} aria-label={'Open BibTeX for ' + pub.title} aria-haspopup="dialog">BibTeX</button>}
           </div>
         </header>

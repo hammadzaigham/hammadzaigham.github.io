@@ -145,6 +145,8 @@ test('all routes provide the same primary navigation and the homepage has the in
 const layoutSource = readFileSync(new URL('../src/layouts/Layout.astro', import.meta.url), 'utf8');
 const globalStyles = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
 const benchmarkSource = readFileSync(new URL('../src/components/Benchmarks.astro', import.meta.url), 'utf8');
+const publicationSource = readFileSync(new URL('../src/components/PublicationsList.astro', import.meta.url), 'utf8');
+const constellationSource = readFileSync(new URL('../src/components/ResearchConstellation.astro', import.meta.url), 'utf8');
 
 test('every route reveals navigation, content, and footer elements as they enter the viewport', () => {
   assert.ok(layoutSource.includes('header.site-nav .nav-brand'));
@@ -190,6 +192,24 @@ test('benchmark bars animate when results enter the viewport and when the visibl
   assert.ok(globalStyles.includes('transform: scaleX(1)'));
   assert.ok(globalStyles.includes('@media (prefers-reduced-motion: no-preference)'));
   assert.ok(layoutSource.includes("element.closest('.benchmark')"));
+});
+
+test('publication titles link directly to the paper and avoid a redundant View Paper action', () => {
+  assert.ok(publicationSource.includes('class="publication-title-link"'));
+  assert.ok(publicationSource.includes('href={pub.doiUrl}'));
+  assert.ok(!publicationSource.includes('View Paper'));
+  assert.ok(publicationSource.includes('Explore Research'));
+});
+
+test('research-interest content transitions when a different interest is selected', () => {
+  assert.ok(globalStyles.includes('transform: translateY(8px)'));
+  assert.ok(globalStyles.includes('transition: opacity 260ms var(--ease), transform 260ms var(--ease)'));
+  assert.ok(globalStyles.includes('transition-delay: 0s'));
+  assert.ok(globalStyles.includes('.constellation:has(.node-1 :checked) .note-1'));
+  assert.ok(globalStyles.includes('.constellation:has(.node-2 :checked) .note-2'));
+  assert.ok(globalStyles.includes('.constellation-note { transition: none; transform: none; }'));
+  assert.ok(constellationSource.includes('radio.addEventListener(\'change\''));
+  assert.ok(constellationSource.includes('updateNotes();'));
 });
 
 test('publication backgrounds and dark-theme accents use a restrained neutral palette', () => {

@@ -287,6 +287,7 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-links a::after { transition: none; }
+  .constellation-note { transition: none; transform: none; }
 }
 .roadwatch-gallery { margin-block-start: 1rem; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.1rem; }
 .roadwatch-gallery > :first-child { grid-column: 1 / -1; }
@@ -361,10 +362,23 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .interest-action:first-of-type { border-color: var(--rule); background: var(--surface); }
 .interest-action:hover { background: var(--wash); border-color: var(--rule); }
 .constellation-notes { display: grid; }
-.constellation-note { grid-area: 1 / 1; visibility: hidden; }
+.constellation-note {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 260ms var(--ease), transform 260ms var(--ease), visibility 0s linear 260ms;
+}
 .constellation:has(.node-0 :checked) .note-0,
 .constellation:has(.node-1 :checked) .note-1,
-.constellation:has(.node-2 :checked) .note-2 { visibility: visible; }
+.constellation:has(.node-2 :checked) .note-2 {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+.publication-title-link { color: inherit; text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+.publication-title-link:hover, .publication-title-link:focus-visible { color: var(--blue); text-decoration: underline; }
 .constellation-map { width: min(100%, 21rem); margin: 0 auto; padding: 0; border: 0; position: relative; min-inline-size: 0; }
 .constellation-map legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .constellation-map svg { width:100%; display:block; }
