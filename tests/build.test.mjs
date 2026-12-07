@@ -210,9 +210,7 @@ test('research constellation loops continuously and pauses only when not visible
 });
 
 test('SPEN Lab affiliation links to the official lab website', () => {
-  assert.ok(heroSource.includes('href="https://spenlab.com/"'));
-  assert.ok(heroSource.includes('>SPEN Lab</a>'));
-  assert.ok(heroSource.includes('rel="noopener noreferrer"'));
+  assert.match(homepage, /<a\b(?=[^>]*href="https:\/\/spenlab\.com\/")(?=[^>]*rel="noopener noreferrer")[^>]*>SPEN Lab<\/a>/);
 });
 
 test('publication titles link directly to the paper and avoid a redundant View Paper action', () => {
