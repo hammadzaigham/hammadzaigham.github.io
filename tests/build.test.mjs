@@ -158,7 +158,7 @@ test('all routes provide the same primary navigation and the homepage has the in
     const footer = footerHTML.match(/<div class="footer-links">([\s\S]*?)<\/div>/);
     assert.ok(footer, page);
     assert.match(footer[1], /href="mailto:[^"]+"/);
-    assert.ok(footer[1].includes('href="' + base + 'cv/"'));
+    assert.ok(!footer[1].includes('href="' + base + 'cv/"'));
   }
 });
 
