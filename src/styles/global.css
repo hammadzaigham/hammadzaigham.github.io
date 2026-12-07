@@ -651,7 +651,9 @@ html:has(.pswp--open) :is(.site-nav, .project-toc, .reading-rail) { z-index: 0 !
   .footer-links { justify-content: flex-start; gap: .2rem 1.2rem; }
 }
 @media (max-width: 45rem) {
-  .footer-display { flex-direction: column; align-items: flex-start; gap: .75rem; }
+  .footer-display { flex-direction: row; align-items: flex-end; gap: .5rem; font-size: clamp(1.65rem, 8vw, 2.4rem); }
+  .footer-display > :first-child { min-width: 0; }
+  .footer-arrow { flex: 0 0 auto; font-size: clamp(1.5rem, 5vw, 2.2rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .footer-arrow, .footer-links a { transition: none; }
