@@ -11,5 +11,5 @@ const url = import.meta.env.BASE_URL + 'research/' + image.file;
     <ThemeImage image={image} preview={preview} />
     <span class="figure-expand"><Icon name="maximize" /></span>
   </a>
-  <figcaption><span data-figure-title>{image.title}</span> {!hideCredit && <a href={image.source}>{image.credit}</a>}</figcaption>
+  <figcaption><span data-figure-title>{image.title}</span> {!hideCredit && image.credit && <a href={image.source}>{image.credit}</a>}</figcaption>
 </figure>
