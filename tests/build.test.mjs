@@ -9,6 +9,7 @@ const projects = ['roadwatch', 'dygrav', 'preysense', 'dwc-fastauth', 'legalbhai
 const pages = ['index.html', 'cv/index.html', ...projects.map(id => 'projects/' + id + '/index.html')];
 const htmlByPage = new Map(pages.map(page => [page, readFileSync(path.join(root, page), 'utf8')]));
 const homepage = htmlByPage.get('index.html');
+const constellationSource = readFileSync(fileURLToPath(new URL('../src/components/ResearchConstellation.astro', import.meta.url)), 'utf8');
 const canonical = new URL(homepage.match(/rel="canonical" href="([^"]+)"/)[1]);
 const base = canonical.pathname;
 
