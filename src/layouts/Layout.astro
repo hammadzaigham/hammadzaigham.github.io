@@ -89,6 +89,8 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
         const mobileBlocks = 'h1, h2, h3, h4, p, figure, li, dt, dd, table, pre, blockquote, .constellation, .system-explorer, .cv-toolbar, .project-toc';
         const targets = (compact ? candidates.filter(element => {
           if (!element.closest('main')) return !element.parentElement?.closest('footer a, footer p, footer span');
+          // Standalone metadata (such as dates) needs its own reveal, unlike inline text inside an animated parent.
+          if (element.matches('span')) return !element.parentElement?.closest(mobileBlocks + ', a, button, span');
           if (!element.matches(mobileBlocks) && !element.matches('img, svg, button, a')) return false;
           return !element.parentElement?.closest(mobileBlocks);
         }) : candidates).filter(element => !element.closest('[hidden], [inert], [aria-hidden="true"], .benchmark') && (!element.closest('.constellation') || element.matches('.constellation')));
