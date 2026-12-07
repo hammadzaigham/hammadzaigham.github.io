@@ -209,7 +209,8 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .figure-expand { display: grid; place-items: center; position: absolute; right: .45rem; bottom: .45rem; width: 2rem; height: 2rem; border-radius: .3rem; background: var(--surface); color: var(--blue); border: 1px solid var(--rule); }
 .figure-link img, .project-cover img { display: block; width: 100%; height: auto; object-fit: contain; }
 .evidence-image figcaption, .research-credit { margin-block-start: .48rem; color: var(--muted); font-size: .83rem; }
-.evidence-image figcaption a { display: inline-block; margin-inline-start: .4rem; }
+.evidence-image figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .4rem; }
+.evidence-image figcaption a { display: inline-block; margin-inline-start: 0; }
 .taxonomy-preview { position: relative; display: grid; gap: .65rem; padding: clamp(.7rem, 1.7vw, 1.2rem); background: var(--surface); border: 1px solid var(--rule); }
 .taxonomy-preview:has(a:hover), .taxonomy-preview:has(a:focus-visible) { border-color: var(--blue); }
 .taxonomy-preview figcaption { font-weight: 700; font-size: .9rem; }
