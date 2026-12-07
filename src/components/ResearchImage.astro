@@ -2,14 +2,14 @@
 import Icon from './Icon.astro';
 import ThemeImage from './ThemeImage.astro';
 import type { ResearchImage } from '../data/researchEvidence';
-interface Props { image: ResearchImage; preview?: string; }
-const { image, preview } = Astro.props;
+interface Props { image: ResearchImage; preview?: string; hideCredit?: boolean; }
+const { image, preview, hideCredit = false } = Astro.props;
 const url = import.meta.env.BASE_URL + 'research/' + image.file;
 ---
 <figure class="evidence-image">
-  <a class="figure-link" href={url} data-figure={image.title} data-width={image.width} data-height={image.height} data-source={image.source} data-credit={image.credit} data-thumb={import.meta.env.BASE_URL + 'research/' + (image.thumbnail ?? 'thumbs/' + image.file)} aria-label={'Enlarge ' + image.title}>
+  <a class="figure-link" href={url} data-figure={image.title} data-width={image.width} data-height={image.height} data-source={image.source} data-credit={hideCredit ? '' : image.credit} data-thumb={import.meta.env.BASE_URL + 'research/' + (image.thumbnail ?? 'thumbs/' + image.file)} aria-label={'Enlarge ' + image.title}>
     <ThemeImage image={image} preview={preview} />
     <span class="figure-expand"><Icon name="maximize" /></span>
   </a>
-  <figcaption><span data-figure-title>{image.title}</span> <a href={image.source}>{image.credit}</a></figcaption>
+  <figcaption><span data-figure-title>{image.title}</span> {!hideCredit && <a href={image.source}>{image.credit}</a>}</figcaption>
 </figure>
