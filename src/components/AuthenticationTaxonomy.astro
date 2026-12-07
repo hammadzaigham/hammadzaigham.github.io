@@ -58,13 +58,13 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
     let remaining = 2000;
     let deadline = 0;
 
-    const select = (active: HTMLButtonElement, announce = false) => {
+    const select = (active: HTMLButtonElement, announce = false, emphasizeAxes = true) => {
       const row = Number(active.dataset.row);
       const column = Number(active.dataset.column);
-      rows.forEach((tr, index) => tr.classList.toggle('taxonomy-axis', index === row));
-      columns.forEach((heading, index) => heading.classList.toggle('taxonomy-axis', index === column + 1));
+      rows.forEach((tr, index) => tr.classList.toggle('taxonomy-axis', emphasizeAxes && index === row));
+      columns.forEach((heading, index) => heading.classList.toggle('taxonomy-axis', emphasizeAxes && index === column + 1));
       for (const button of buttons) {
-        button.closest('td')?.classList.toggle('taxonomy-axis', Number(button.dataset.column) === column);
+        button.closest('td')?.classList.toggle('taxonomy-axis', emphasizeAxes && Number(button.dataset.column) === column);
         button.classList.toggle('taxonomy-highlight', button === active);
         button.setAttribute('aria-pressed', String(button === active));
       }
@@ -105,12 +105,12 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
         timer = undefined;
         remaining = 0;
         if (!visible || document.hidden) return;
-        const next = buttons[++index];
-        if (!next) {
-          stop();
-          return;
+        let nextIndex = Math.floor(Math.random() * buttons.length);
+        if (buttons.length > 1) {
+          while (nextIndex === index) nextIndex = Math.floor(Math.random() * buttons.length);
         }
-        select(next);
+        index = nextIndex;
+        select(buttons[index], false, false);
         remaining = 2000;
         schedule();
       }, remaining);
@@ -120,11 +120,11 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       if (preference.matches) return;
       introPending = false;
       playing = true;
-      index = 0;
+      index = Math.floor(Math.random() * buttons.length);
       remaining = 2000;
       table.classList.add('taxonomy-playing');
       updateControl();
-      select(buttons[0]);
+      select(buttons[index], false, false);
       schedule();
     };
 

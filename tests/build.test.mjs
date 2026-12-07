@@ -10,6 +10,7 @@ const pages = ['index.html', 'cv/index.html', ...projects.map(id => 'projects/' 
 const htmlByPage = new Map(pages.map(page => [page, readFileSync(path.join(root, page), 'utf8')]));
 const homepage = htmlByPage.get('index.html');
 const constellationSource = readFileSync(fileURLToPath(new URL('../src/components/ResearchConstellation.astro', import.meta.url)), 'utf8');
+const taxonomySource = readFileSync(fileURLToPath(new URL('../src/components/AuthenticationTaxonomy.astro', import.meta.url)), 'utf8');
 const canonical = new URL(homepage.match(/rel="canonical" href="([^"]+)"/)[1]);
 const base = canonical.pathname;
 
@@ -193,6 +194,13 @@ test('benchmark bars animate when results enter the viewport and when the visibl
   assert.ok(globalStyles.includes('transform: scaleX(1)'));
   assert.ok(globalStyles.includes('@media (prefers-reduced-motion: no-preference)'));
   assert.ok(layoutSource.includes("element.closest('.benchmark')"));
+});
+
+test('EV taxonomy preview highlights random individual points continuously', () => {
+  assert.ok(taxonomySource.includes('Math.floor(Math.random() * buttons.length)'));
+  assert.ok(taxonomySource.includes('select(buttons[index], false, false)'));
+  assert.ok(!taxonomySource.includes('const next = buttons[++index]'));
+  assert.ok(taxonomySource.includes('if (!playing || !visible || document.hidden || timer !== undefined) return;'));
 });
 
 test('research constellation loops continuously and pauses only when not visible', () => {
