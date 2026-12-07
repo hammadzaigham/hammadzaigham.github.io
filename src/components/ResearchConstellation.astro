@@ -33,10 +33,6 @@ const interests = candidate.interests.map((interest, index) => {
       <span class="node-dot" aria-hidden="true"></span>
       <span class="constellation-label">{interest.shortLabel}</span>
     </label>)}
-    <button type="button" class="preview-button constellation-preview" aria-label="Replay Preview" title="Replay Preview" hidden>
-        <span data-replay-icon><Icon name="rotate-ccw" /></span>
-        <span data-stop-icon hidden><Icon name="square" /></span>
-    </button>
   </fieldset>
   <div class="constellation-copy">
     <h2 id="constellation-title">Research Interests</h2>
@@ -53,18 +49,13 @@ const interests = candidate.interests.map((interest, index) => {
 
 <script>
   const constellation = document.querySelector<HTMLElement>('.constellation');
-  const preview = constellation?.querySelector<HTMLButtonElement>('.constellation-preview');
-  const replayIcon = preview?.querySelector<HTMLElement>('[data-replay-icon]');
-  const stopIcon = preview?.querySelector<HTMLElement>('[data-stop-icon]');
-
-  if (constellation && preview && replayIcon && stopIcon && CSS.supports('selector(:has(*))') && 'IntersectionObserver' in window) {
+  if (constellation && CSS.supports('selector(:has(*))') && 'IntersectionObserver' in window) {
     const radios = [...constellation.querySelectorAll<HTMLInputElement>('input[name="research-pillar"]')];
     const notes = [...constellation.querySelectorAll<HTMLElement>('.constellation-note')];
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     const dwell = 2400;
-    let introPending = !preference.matches;
+    let introPending = true;
     let visible = false;
-    let playing = false;
     let stage = 0;
     let remaining = dwell;
     let deadline = 0;
@@ -74,13 +65,6 @@ const interests = candidate.interests.map((interest, index) => {
       notes.forEach((note, index) => { note.inert = !radios[index].checked; });
     };
 
-    const updateButton = () => {
-      const action = playing ? 'Stop Preview' : 'Replay Preview';
-      preview.setAttribute('aria-label', action);
-      preview.title = action;
-      stopIcon.hidden = !playing;
-      replayIcon.hidden = playing;
-    };
 
     const pause = () => {
       if (timer === undefined) return;
@@ -89,21 +73,23 @@ const interests = candidate.interests.map((interest, index) => {
       timer = undefined;
     };
 
-    const stop = (keepTransition = false) => {
-      introPending = false;
-      playing = false;
+    const hold = () => {
       pause();
-      if (!keepTransition) constellation.classList.remove('constellation-motion');
-      updateButton();
+      introPending = false;
+      constellation.classList.add('constellation-motion');
+      stage = radios.findIndex(radio => radio.checked);
+      remaining = 10000;
+      updateNotes();
+      schedule();
     };
 
     const schedule = () => {
-      if (!playing || !visible || document.hidden || timer !== undefined) return;
+      if (preference.matches || !visible || document.hidden || timer !== undefined) return;
       deadline = performance.now() + remaining;
       timer = window.setTimeout(() => {
         timer = undefined;
         remaining = 0;
-        if (!visible || document.hidden) return;
+        if (preference.matches || !visible || document.hidden) return;
         stage = (stage + 1) % radios.length;
         radios[stage].checked = true;
         updateNotes();
@@ -115,13 +101,11 @@ const interests = candidate.interests.map((interest, index) => {
     const play = () => {
       if (preference.matches) return;
       introPending = false;
-      playing = true;
       stage = 0;
       remaining = dwell;
       constellation.classList.add('constellation-motion');
       radios[0].checked = true;
       updateNotes();
-      updateButton();
       schedule();
     };
 
@@ -137,25 +121,19 @@ const interests = candidate.interests.map((interest, index) => {
     }, { threshold: .35 });
     observer.observe(constellation);
     document.addEventListener('visibilitychange', updatePlayback);
-    preview.addEventListener('click', () => playing ? stop() : play());
-    preview.hidden = preference.matches;
-    constellation.addEventListener('focusin', event => {
-      if (event.target instanceof Node && !preview.contains(event.target)) stop();
-    });
     for (const radio of radios) {
-      radio.addEventListener('click', () => { stop(); updateNotes(); });
-      radio.addEventListener('change', () => { stop(); updateNotes(); });
+      radio.addEventListener('click', hold);
+      radio.addEventListener('change', hold);
     }
     preference.addEventListener('change', () => {
-      if (preference.matches) stop();
-      preview.hidden = preference.matches;
+      if (preference.matches) pause();
+      else updatePlayback();
     });
     updateNotes();
   }
 </script>
 
 <style>
-  .constellation-preview { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
   .constellation-label { position: absolute; inset-block-start: calc(50% + 19px); }
   .node-0 .constellation-label { inset-block: auto calc(50% + 19px); }
 

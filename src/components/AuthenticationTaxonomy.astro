@@ -7,10 +7,6 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
 <section class="project-block" id="taxonomy" aria-labelledby="taxonomy-title">
   <div class="taxonomy-heading">
     <h2 id="taxonomy-title">EV Charging Authentication Taxonomy</h2>
-    <button type="button" class="preview-button taxonomy-replay" aria-label="Replay Preview" title="Replay Preview" hidden>
-      <span class="taxonomy-play-icon"><Icon name="rotate-ccw" /></span>
-      <span class="taxonomy-stop-icon" hidden><Icon name="square" /></span>
-    </button>
   </div>
   <p>The survey classified {taxonomy.studyCount} studies along two dimensions: which parties communicate and how they establish trust. Read the family definitions below the matrix.</p>
   <table class="taxonomy-table">
@@ -40,20 +36,16 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
   const heading = document.querySelector('.taxonomy-selection h3');
   const description = document.querySelector('.taxonomy-selection p');
   const status = document.querySelector('.taxonomy-tools [role="status"]');
-  const replay = document.querySelector<HTMLButtonElement>('.taxonomy-replay');
-  const playIcon = replay?.querySelector<HTMLElement>('.taxonomy-play-icon');
-  const stopIcon = replay?.querySelector<HTMLElement>('.taxonomy-stop-icon');
   const definitions = [...document.querySelectorAll('.taxonomy-families details p')];
 
-  if (table && heading && description && status && replay && playIcon && stopIcon) {
+  if (table && heading && description && status) {
     const buttons = [...table.querySelectorAll<HTMLButtonElement>('button')];
     const rows = [...table.tBodies[0].rows];
     const columns = [...(table.tHead?.rows[0].cells ?? [])];
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     let timer: number | undefined;
-    let introPending = !preference.matches;
+    let introPending = true;
     let visible = false;
-    let playing = false;
     let index = 0;
     let remaining = 2000;
     let deadline = 0;
@@ -75,13 +67,6 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       if (announce) status.textContent = title + '. ' + note;
     };
 
-    const updateControl = () => {
-      const label = playing ? 'Stop Preview' : 'Replay Preview';
-      replay.setAttribute('aria-label', label);
-      replay.title = label;
-      playIcon.hidden = playing;
-      stopIcon.hidden = !playing;
-    };
 
     const pause = () => {
       if (timer === undefined) return;
@@ -90,21 +75,22 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       remaining = Math.max(0, deadline - performance.now());
     };
 
-    const stop = () => {
-      introPending = false;
-      playing = false;
+    const hold = (button: HTMLButtonElement) => {
       pause();
-      table.classList.remove('taxonomy-playing');
-      updateControl();
+      introPending = false;
+      index = buttons.indexOf(button);
+      remaining = 10000;
+      select(button, true);
+      schedule();
     };
 
     const schedule = () => {
-      if (!playing || !visible || document.hidden || timer !== undefined) return;
+      if (preference.matches || !visible || document.hidden || timer !== undefined) return;
       deadline = performance.now() + remaining;
       timer = window.setTimeout(() => {
         timer = undefined;
         remaining = 0;
-        if (!visible || document.hidden) return;
+        if (preference.matches || !visible || document.hidden) return;
         let nextIndex = Math.floor(Math.random() * buttons.length);
         if (buttons.length > 1) {
           while (nextIndex === index) nextIndex = Math.floor(Math.random() * buttons.length);
@@ -119,11 +105,9 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
     const play = () => {
       if (preference.matches) return;
       introPending = false;
-      playing = true;
       index = Math.floor(Math.random() * buttons.length);
       remaining = 2000;
       table.classList.add('taxonomy-playing');
-      updateControl();
       select(buttons[index], false, false);
       schedule();
     };
@@ -134,25 +118,17 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       else schedule();
     };
 
-    replay.hidden = preference.matches;
-    table.closest('section')?.addEventListener('focusin', event => {
-      if (event.target instanceof Node && !replay.contains(event.target)) stop();
-    });
     for (const button of buttons) {
       button.hidden = false;
-      button.addEventListener('click', () => {
-        stop();
-        select(button, true);
-      });
+      button.addEventListener('click', () => hold(button));
     }
 
     table.classList.add('taxonomy-interactive');
     select(buttons[0]);
-    replay.addEventListener('click', () => playing ? stop() : play());
     document.addEventListener('visibilitychange', updatePlayback);
     preference.addEventListener('change', () => {
-      if (preference.matches) stop();
-      replay.hidden = preference.matches;
+      if (preference.matches) pause();
+      else updatePlayback();
     });
 
     if ('IntersectionObserver' in window) {
@@ -162,6 +138,7 @@ const families = ['shield-check', 'key-round', 'file-pen-line', 'shield-user'] a
       }, { threshold: .35 }).observe(table);
     } else {
       visible = true;
+      updatePlayback();
     }
   }
 </script>

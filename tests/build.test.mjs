@@ -148,7 +148,7 @@ const layoutSource = readFileSync(new URL('../src/layouts/Layout.astro', import.
 const globalStyles = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
 const benchmarkSource = readFileSync(new URL('../src/components/Benchmarks.astro', import.meta.url), 'utf8');
 const publicationSource = readFileSync(new URL('../src/components/PublicationsList.astro', import.meta.url), 'utf8');
-const constellationSource = readFileSync(new URL('../src/components/ResearchConstellation.astro', import.meta.url), 'utf8');
+
 
 test('every route reveals navigation, content, and footer elements as they enter the viewport', () => {
   assert.ok(layoutSource.includes('header.site-nav .nav-brand'));
@@ -200,12 +200,12 @@ test('EV taxonomy preview highlights random individual points continuously', () 
   assert.ok(taxonomySource.includes('Math.floor(Math.random() * buttons.length)'));
   assert.ok(taxonomySource.includes('select(buttons[index], false, false)'));
   assert.ok(!taxonomySource.includes('const next = buttons[++index]'));
-  assert.ok(taxonomySource.includes('if (!playing || !visible || document.hidden || timer !== undefined) return;'));
+  assert.ok(taxonomySource.includes('if (preference.matches || !visible || document.hidden || timer !== undefined) return;'));
 });
 
 test('research constellation loops continuously and pauses only when not visible', () => {
   assert.ok(constellationSource.includes('stage = (stage + 1) % radios.length'));
-  assert.ok(constellationSource.includes('if (!playing || !visible || document.hidden || timer !== undefined) return;'));
+  assert.ok(constellationSource.includes('if (preference.matches || !visible || document.hidden || timer !== undefined) return;'));
   assert.ok(!constellationSource.includes('if (stage === radios.length)'));
 });
 
@@ -241,5 +241,12 @@ test('publication backgrounds and dark-theme accents use a restrained neutral pa
   assert.ok(globalStyles.includes('--blue: #91a6ce;'));
   for (const oldColor of ['#5b84f5', '#82a3ff', '#1c2233', '#7da0ff', '#a5ccff', '#93b4ff']) {
     assert.ok(!globalStyles.toLowerCase().includes(oldColor), 'Outdated saturated theme color: ' + oldColor);
+  }
+});
+
+test('interactive previews resume after ten seconds without playback buttons', () => {
+  for (const source of [constellationSource, taxonomySource]) {
+    assert.ok(source.includes('remaining = 10000'));
+    assert.doesNotMatch(source, /Replay Preview|Stop Preview/);
   }
 });
