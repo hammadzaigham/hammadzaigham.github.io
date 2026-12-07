@@ -196,7 +196,8 @@ test('benchmark bars animate when results enter the viewport and when the visibl
 
 test('publication titles link directly to the paper and avoid a redundant View Paper action', () => {
   assert.ok(publicationSource.includes('class="publication-title-link"'));
-  assert.ok(publicationSource.includes('href={pub.doiUrl}'));
+  assert.ok(publicationSource.includes('href={pub.doiUrl ?? base + \'projects/\' + pub.relatedCase!.id + \'/\'}'));
+  assert.ok(publicationSource.includes('pub.doiUrl ? \'_blank\' : undefined'));
   assert.ok(!publicationSource.includes('View Paper'));
   assert.ok(publicationSource.includes('Explore Research'));
 });
