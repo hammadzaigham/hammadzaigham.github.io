@@ -152,7 +152,9 @@ test('all routes provide the same primary navigation and the homepage has the in
   assert.match(homepage, /class="portrait-block"/);
   assert.doesNotMatch(homepage, /contour-canvas|class="hero-bottom"/);
   for (const page of ['index.html', ...projects.map(id => 'projects/' + id + '/index.html')]) {
-    const footer = htmlByPage.get(page).match(/<div class="footer-links">([\s\S]*?)<\/div>/);
+    const footerHTML = htmlByPage.get(page);
+    assert.match(footerHTML, /class="footer-contact-panel"[\s\S]*?class="footer-bottom atlas-container"[\s\S]*?class="footer-copyright"[\s\S]*?class="footer-links"/);
+    const footer = footerHTML.match(/<div class="footer-links">([\s\S]*?)<\/div>/);
     assert.ok(footer, page);
     assert.match(footer[1], /href="mailto:[^"]+"/);
     assert.ok(footer[1].includes('href="' + base + 'cv/"'));
