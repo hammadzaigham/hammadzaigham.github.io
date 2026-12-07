@@ -184,6 +184,9 @@ test('every route reveals navigation, content, and footer elements as they enter
   assert.ok(layoutSource.includes("prefers-reduced-motion: reduce"));
   assert.ok(layoutSource.includes('cancelRelated'));
   assert.ok(layoutSource.includes('label, legend'));
+  assert.ok(layoutSource.includes("if (element.matches('span')) return element.childElementCount === 0"));
+  assert.ok(layoutSource.includes("!element.parentElement?.closest(mobileBlocks + ', a, button, span')"));
+  assert.match(homepage, /<span class="project-period">Aug 2025 – Present<\/span>/);
   assert.ok(layoutSource.includes('isInViewport'));
   assert.ok(!layoutSource.includes('let started = false'));
   assert.ok(!layoutSource.includes('const animatePage ='));
