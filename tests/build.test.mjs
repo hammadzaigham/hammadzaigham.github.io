@@ -84,7 +84,8 @@ test('project pages retain evidence, attribution, and static fallbacks', () => {
   assert.equal((preysense.match(/<img src="[^"]*preysense-/g) ?? []).length, 6);
   assert.match(preysense, /<h1><a class="publication-title-link" href="https:\/\/github\.com\/hammadzaigham\/PreySense">PreySense: Acer Hardware Controls<\/a><\/h1>/);
   assert.doesNotMatch(preysense, /Source on GitHub|PreySense contributors · MIT/);
-  assert.equal((preysense.match(/data-credit=""/g) ?? []).length, 6);
+  // Astro serializes empty attributes as bare attributes; both forms yield an empty dataset value.
+  assert.equal((preysense.match(/\bdata-credit(?:="")?(?=\s|>)/g) ?? []).length, 6);
   assert.match(preysense, /PreySense MIT license/);
   const expectedScreenshots = [{"name":"dashboard","w":500,"h":602,"src":"pics/v3.3.4/Dashboard-Graphite.png"},{"name":"fans","w":560,"h":762,"src":"pics/v3.3.4.3/Fans-Software-Custom.png"},{"name":"games","w":920,"h":932,"src":"pics/v3.3.5.1/Games.png"},{"name":"launcher","w":576,"h":622,"src":"pics/v3.3.5.1/Game-Launcher.png"},{"name":"tuning","w":440,"h":787,"src":"pics/v3.3.5.1/Game-Tuning.png"},{"name":"overlay","w":520,"h":492,"src":"pics/Overlay.png"}];
   for (const { name, w, h, src } of expectedScreenshots) {
