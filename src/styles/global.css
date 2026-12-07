@@ -761,3 +761,8 @@ body::-webkit-scrollbar {
   html[data-theme="dark"] { background: #0d0e11; }
   .site-footer { padding-block-end: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Prepare offscreen reveals before they can be painted during scrolling. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pending:not(:focus-within) { opacity: 0; }
+}

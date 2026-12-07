@@ -87,16 +87,16 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
         // On touch screens, avoid compounded opacity and movement on nested elements.
         // Keep long content containers out of the reveal so their individual blocks animate.
         const mobileBlocks = 'h1, h2, h3, h4, p, figure, li, dt, dd, table, pre, blockquote, .constellation, .system-explorer, .cv-toolbar, .project-toc';
-        const targets = compact ? candidates.filter(element => {
-          if (!element.closest('main')) return true;
+        const targets = (compact ? candidates.filter(element => {
+          if (!element.closest('main')) return !element.parentElement?.closest('footer a, footer p, footer span');
           if (!element.matches(mobileBlocks) && !element.matches('img, svg, button, a')) return false;
           return !element.parentElement?.closest(mobileBlocks);
-        }) : candidates;
+        }) : candidates).filter(element => !element.closest('[hidden], [inert], [aria-hidden="true"], .benchmark') && (!element.closest('.constellation') || element.matches('.constellation')));
         const active = new Map<Element, Animation>();
         const animated = new Set<Element>();
         const pending = new Set<Element>();
         const individualTranslate = CSS.supports('translate', '0 1px');
-        const threshold = 0.01;
+        const threshold = 0;
         let observer: IntersectionObserver | null = null;
 
         const cancelRelated = (focused: Element) => {
@@ -116,7 +116,7 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
           if (rect.width <= 0 || rect.height <= 0) return false;
           const width = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
           const height = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
-          return (width * height) / (rect.width * rect.height) >= threshold;
+          return width > 0 && height > 0;
         };
         const animateVisible = (elements: Element[]) => {
           const ordered = [...new Set(elements)]
@@ -133,6 +133,7 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
               return;
             }
             if (element.closest('[hidden], [inert], [aria-hidden="true"]')) {
+              element.classList.remove('reveal-pending');
               animated.add(element);
               observer?.unobserve(element);
               return;
@@ -147,6 +148,7 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
             const style = getComputedStyle(element);
             if (style.display === 'none' || style.visibility === 'hidden') return;
             if (element.contains(document.activeElement)) {
+              element.classList.remove('reveal-pending');
               animated.add(element);
               observer?.unobserve(element);
               return;
@@ -154,8 +156,9 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
 
             animated.add(element);
             observer?.unobserve(element);
+            element.classList.remove('reveal-pending');
             const frames = compact
-              ? [{ opacity: .35 }, { opacity: 1 }]
+              ? [{ opacity: 0 }, { opacity: 1 }]
               : individualTranslate
               ? [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }]
               : [{ opacity: 0 }, { opacity: 1 }];
@@ -190,18 +193,30 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
             animateVisible(visible);
           }, { threshold: [0, threshold] });
           targets.forEach(element => {
-            if (!animated.has(element)) observer?.observe(element);
+            if (!animated.has(element)) {
+              if (!isInViewport(element)) element.classList.add('reveal-pending');
+              observer?.observe(element);
+            }
           });
         };
         const stopObserving = () => {
           observer?.disconnect();
           observer = null;
           pending.clear();
+          targets.forEach(element => element.classList.remove('reveal-pending'));
           cancelAll();
         };
 
         document.addEventListener('focusin', event => {
-          if (event.target instanceof Element) cancelRelated(event.target);
+          if (event.target instanceof Element) {
+            const focused = event.target;
+            targets.filter(element => element.contains(focused)).forEach(element => {
+              element.classList.remove('reveal-pending');
+              animated.add(element);
+              observer?.unobserve(element);
+            });
+            cancelRelated(focused);
+          }
         });
         document.addEventListener('visibilitychange', () => {
           if (document.hidden || pending.size === 0) return;
