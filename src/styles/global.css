@@ -754,3 +754,10 @@ body::-webkit-scrollbar {
   background: #0d0e11;
   border-block-start: 1px solid #2d3038;
 }
+
+/* Extend the mobile contact surface into the bottom overscroll area. */
+@media (max-width: 45rem) {
+  html { background: #16171b; }
+  html[data-theme="dark"] { background: #0d0e11; }
+  .site-footer { padding-block-end: calc(3.5rem + env(safe-area-inset-bottom, 0px)); }
+}
