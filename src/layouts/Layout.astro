@@ -90,7 +90,7 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
         const targets = (compact ? candidates.filter(element => {
           if (!element.closest('main')) return !element.parentElement?.closest('footer a, footer p, footer span');
           // Standalone metadata (such as dates) needs its own reveal, unlike inline text inside an animated parent.
-          if (element.matches('span')) return !element.parentElement?.closest(mobileBlocks + ', a, button, span');
+          if (element.matches('span')) return element.childElementCount === 0 && Boolean(element.textContent?.trim()) && !element.parentElement?.closest(mobileBlocks + ', a, button, span');
           if (!element.matches(mobileBlocks) && !element.matches('img, svg, button, a')) return false;
           return !element.parentElement?.closest(mobileBlocks);
         }) : candidates).filter(element => !element.closest('[hidden], [inert], [aria-hidden="true"], .benchmark') && (!element.closest('.constellation') || element.matches('.constellation')));
