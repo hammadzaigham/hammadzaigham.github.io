@@ -157,15 +157,13 @@ const profile = Astro.url.pathname === siteRoot.pathname ? {
             animated.add(element);
             observer?.unobserve(element);
             element.classList.remove('reveal-pending');
-            const frames = compact
-              ? [{ opacity: 0 }, { opacity: 1 }]
-              : individualTranslate
+            const frames = individualTranslate
               ? [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }]
               : [{ opacity: 0 }, { opacity: 1 }];
             const animation = element.animate(frames, {
-              duration: compact ? 420 : 560,
-              delay: compact ? 0 : Math.min(index * 14, 240),
-              easing: compact ? 'ease-out' : 'cubic-bezier(.2,.75,.25,1)',
+              duration: 560,
+              delay: Math.min(index * 14, 240),
+              easing: 'cubic-bezier(.2,.75,.25,1)',
               fill: 'backwards',
             });
             active.set(element, animation);
