@@ -88,7 +88,7 @@ html:has(.pswp--open) .site-nav { z-index: 0; }
 .portrait-frame { position: relative; }
 .portrait-frame::after { content: ''; position: absolute; inset: calc(-1 * var(--portrait-gap)); border: 1px solid var(--rule); border-radius: 999px; pointer-events: none; }
 .portrait-frame img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 40%; border-radius: 999px; background: var(--wash); }
-.portrait-block figcaption { margin-block-start: calc(var(--portrait-gap) + .35rem); text-align: center; color: var(--muted); font: .75rem/1.45 var(--mono); }
+
 .btn-academic { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.75rem; padding: .48rem .85rem; color: var(--blue); border: 1px solid var(--rule); background: var(--surface); font-weight: 650; font-size: .875rem; text-decoration: none; }
 .btn-academic:hover { background: var(--wash); }
 .btn-primary { color: white; background: var(--blue); border-color: var(--blue); }
