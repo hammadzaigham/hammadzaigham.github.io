@@ -194,6 +194,12 @@ test('benchmark bars animate when results enter the viewport and when the visibl
   assert.ok(layoutSource.includes("element.closest('.benchmark')"));
 });
 
+test('research constellation loops continuously and pauses only when not visible', () => {
+  assert.ok(constellationSource.includes('stage = (stage + 1) % radios.length'));
+  assert.ok(constellationSource.includes('if (!playing || !visible || document.hidden || timer !== undefined) return;'));
+  assert.ok(!constellationSource.includes('if (stage === radios.length)'));
+});
+
 test('SPEN Lab affiliation links to the official lab website', () => {
   assert.ok(heroSource.includes('href="https://spenlab.com/"'));
   assert.ok(heroSource.includes('>SPEN Lab</a>'));

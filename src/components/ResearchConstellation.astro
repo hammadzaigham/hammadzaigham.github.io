@@ -104,13 +104,9 @@ const interests = candidate.interests.map((interest, index) => {
         timer = undefined;
         remaining = 0;
         if (!visible || document.hidden) return;
-        stage += 1;
-        radios[stage % radios.length].checked = true;
+        stage = (stage + 1) % radios.length;
+        radios[stage].checked = true;
         updateNotes();
-        if (stage === radios.length) {
-          stop(true);
-          return;
-        }
         remaining = dwell;
         schedule();
       }, remaining);
