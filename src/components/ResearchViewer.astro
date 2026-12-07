@@ -81,6 +81,7 @@ import 'photoswipe/style.css';
                 title.textContent = item.dataset.figure ?? '';
                 source.href = item.dataset.source ?? item.href;
                 source.textContent = item.dataset.credit ?? 'Source';
+                source.hidden = item.dataset.credit === '';
                 original.href = item.href;
                 buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === pswp.currIndex)));
               };
