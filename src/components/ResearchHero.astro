@@ -1,6 +1,5 @@
 ---
 import ResearchConstellation from './ResearchConstellation.astro';
-import Icon from './Icon.astro';
 import { RESEARCH_DATA } from '../data/researchData';
 const { candidate } = RESEARCH_DATA;
 const base = import.meta.env.BASE_URL;
@@ -15,9 +14,6 @@ const base = import.meta.env.BASE_URL;
         </div>
         <p class="hero-standfirst">{candidate.agenda}</p>
         <p class="hero-availability">Seeking Fall 2027 PhD opportunities</p>
-        <div class="hero-actions-row">
-          <a class="btn-academic btn-primary" href={'mailto:' + candidate.email}><Icon name="mail" /> Get in touch</a>
-        </div>
       </div>
 
       <figure class="portrait-block">
