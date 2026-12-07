@@ -196,7 +196,7 @@ body { font-size: clamp(1.025rem, 1.24vw, 1.125rem); }
 .nav-links a[aria-current] { text-decoration: none; }
 .nav-links a[aria-current]::after { transform: scaleX(1); }
 .hero-standfirst { font-size: clamp(1.05rem, 1.5vw, 1.25rem); margin-block-start: 1rem; }
-.hero-availability { color: var(--blue); font-weight: 650; font-size: .91rem; margin-block-start: .85rem; }
+.hero-availability { color: var(--blue); font-weight: 600; font-size: .75rem; margin-block-start: .85rem; }
 .hero-actions-row { margin-block-start: .95rem; }
 .btn-primary { background: var(--action); border-color: var(--action); color: var(--action-text); }
 .btn-primary:hover { background: var(--action-hover); color: var(--action-text); }
