@@ -9,6 +9,8 @@ const projects = ['roadwatch', 'dygrav', 'preysense', 'dwc-fastauth', 'legalbhai
 const pages = ['index.html', 'cv/index.html', ...projects.map(id => 'projects/' + id + '/index.html')];
 const htmlByPage = new Map(pages.map(page => [page, readFileSync(path.join(root, page), 'utf8')]));
 const homepage = htmlByPage.get('index.html');
+const constellationSource = readFileSync(fileURLToPath(new URL('../src/components/ResearchConstellation.astro', import.meta.url)), 'utf8');
+const taxonomySource = readFileSync(fileURLToPath(new URL('../src/components/AuthenticationTaxonomy.astro', import.meta.url)), 'utf8');
 const canonical = new URL(homepage.match(/rel="canonical" href="([^"]+)"/)[1]);
 const base = canonical.pathname;
 
@@ -79,7 +81,23 @@ test('project pages retain evidence, attribution, and static fallbacks', () => {
   assert.match(roadwatch, /data-dark-src="[^"]*roadwatch-dashboard-dark\.webp"/);
   assert.match(roadwatch, /class="system-evidence"[^>]*><img src="[^"]*thumbs\/roadwatch-review/);
   const preysense = htmlByPage.get('projects/preysense/index.html');
-  assert.equal((preysense.match(/<img src="[^"]*preysense-/g) ?? []).length, 5);
+  assert.equal((preysense.match(/<img src="[^"]*preysense-/g) ?? []).length, 6);
+  assert.match(preysense, /<h1><a class="publication-title-link" href="https:\/\/github\.com\/hammadzaigham\/PreySense">PreySense: Acer Hardware Controls<\/a><\/h1>/);
+  assert.doesNotMatch(preysense, /Source on GitHub|PreySense contributors · MIT/);
+  // Astro serializes empty attributes as bare attributes; both forms yield an empty dataset value.
+  assert.equal((preysense.match(/\bdata-credit(?:="")?(?=\s|>)/g) ?? []).length, 6);
+  assert.match(preysense, /PreySense MIT license/);
+  const expectedScreenshots = [{"name":"dashboard","w":500,"h":602,"src":"pics/v3.3.4/Dashboard-Graphite.png"},{"name":"fans","w":560,"h":762,"src":"pics/v3.3.4.3/Fans-Software-Custom.png"},{"name":"games","w":920,"h":932,"src":"pics/v3.3.5.1/Games.png"},{"name":"launcher","w":576,"h":622,"src":"pics/v3.3.5.1/Game-Launcher.png"},{"name":"tuning","w":440,"h":787,"src":"pics/v3.3.5.1/Game-Tuning.png"},{"name":"overlay","w":520,"h":492,"src":"pics/Overlay.png"}];
+  for (const { name, w, h, src } of expectedScreenshots) {
+    const file = 'preysense-' + name + '.png';
+    const bytes = readFileSync(path.join(root, 'research', file));
+    assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.equal(bytes.readUInt32BE(16), w);
+    assert.equal(bytes.readUInt32BE(20), h);
+    assert.ok(preysense.includes('/research/' + file));
+    assert.ok(preysense.includes('/b8b8e6e3cfb202e544d727c5806b622595abc272/' + src));
+    assert.ok(preysense.includes('data-thumb="' + base + 'research/' + file + '"'));
+  }
 });
 
 test('discovery documents and social metadata describe the same public routes', () => {
@@ -101,8 +119,8 @@ test('interactive routes preserve native controls and correct figure targets', (
   assert.match(homepage, /class="reading-meter"/);
   assert.doesNotMatch(homepage, /reading-percent|data-reading-percent/);
   assert.match(homepage, /Research &amp; Engineering/);
-  for (const image of ['preysense-dashboard', 'preysense-games', 'dygrav-architecture', 'roadwatch-dashboard-light']) {
-    assert.ok(homepage.includes('/research/' + image + '.webp'));
+  for (const image of ['preysense-dashboard.png', 'preysense-games.png', 'dygrav-architecture.webp', 'roadwatch-dashboard-light.webp']) {
+    assert.ok(homepage.includes('/research/' + image));
   }
   assert.match(homepage, /data-dark-src="[^"]*roadwatch-dashboard-dark\.webp"/);
   assert.equal((homepage.match(/<input[^>]*name="research-pillar"/g) ?? []).length, 3);
@@ -135,16 +153,20 @@ test('all routes provide the same primary navigation and the homepage has the in
   assert.match(homepage, /class="portrait-block"/);
   assert.doesNotMatch(homepage, /contour-canvas|class="hero-bottom"/);
   for (const page of ['index.html', ...projects.map(id => 'projects/' + id + '/index.html')]) {
-    const footer = htmlByPage.get(page).match(/<div class="footer-links">([\s\S]*?)<\/div>/);
+    const footerHTML = htmlByPage.get(page);
+    assert.match(footerHTML, /class="footer-contact-panel"[\s\S]*?class="footer-bottom atlas-container"[\s\S]*?class="footer-copyright"[\s\S]*?class="footer-links"/);
+    const footer = footerHTML.match(/<div class="footer-links">([\s\S]*?)<\/div>/);
     assert.ok(footer, page);
     assert.match(footer[1], /href="mailto:[^"]+"/);
-    assert.ok(footer[1].includes('href="' + base + 'cv/"'));
+    assert.ok(!footer[1].includes('href="' + base + 'cv/"'));
   }
 });
 
 const layoutSource = readFileSync(new URL('../src/layouts/Layout.astro', import.meta.url), 'utf8');
 const globalStyles = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
 const benchmarkSource = readFileSync(new URL('../src/components/Benchmarks.astro', import.meta.url), 'utf8');
+const publicationSource = readFileSync(new URL('../src/components/PublicationsList.astro', import.meta.url), 'utf8');
+
 
 test('every route reveals navigation, content, and footer elements as they enter the viewport', () => {
   assert.ok(layoutSource.includes('header.site-nav .nav-brand'));
@@ -163,6 +185,9 @@ test('every route reveals navigation, content, and footer elements as they enter
   assert.ok(layoutSource.includes("prefers-reduced-motion: reduce"));
   assert.ok(layoutSource.includes('cancelRelated'));
   assert.ok(layoutSource.includes('label, legend'));
+  assert.ok(layoutSource.includes("if (element.matches('span')) return element.childElementCount === 0"));
+  assert.ok(layoutSource.includes("!element.parentElement?.closest(mobileBlocks + ', a, button, span')"));
+  assert.match(homepage, /<span class="project-period">Aug 2025 – Present<\/span>/);
   assert.ok(layoutSource.includes('isInViewport'));
   assert.ok(!layoutSource.includes('let started = false'));
   assert.ok(!layoutSource.includes('const animatePage ='));
@@ -192,6 +217,42 @@ test('benchmark bars animate when results enter the viewport and when the visibl
   assert.ok(layoutSource.includes("element.closest('.benchmark')"));
 });
 
+test('EV taxonomy preview highlights random individual points continuously', () => {
+  assert.ok(taxonomySource.includes('Math.floor(Math.random() * buttons.length)'));
+  assert.ok(taxonomySource.includes('select(buttons[index], false, false)'));
+  assert.ok(!taxonomySource.includes('const next = buttons[++index]'));
+  assert.ok(taxonomySource.includes('if (preference.matches || !visible || document.hidden || timer !== undefined) return;'));
+});
+
+test('research constellation loops continuously and pauses only when not visible', () => {
+  assert.ok(constellationSource.includes('stage = (stage + 1) % radios.length'));
+  assert.ok(constellationSource.includes('if (preference.matches || !visible || document.hidden || timer !== undefined) return;'));
+  assert.ok(!constellationSource.includes('if (stage === radios.length)'));
+});
+
+test('SPEN Lab affiliation links to the official lab website', () => {
+  assert.match(homepage, /<a\b(?=[^>]*href="https:\/\/spenlab\.com\/")(?=[^>]*rel="noopener noreferrer")[^>]*>SPEN Lab<\/a>/);
+});
+
+test('publication titles link directly to the paper and avoid a redundant View Paper action', () => {
+  assert.ok(publicationSource.includes('class="publication-title-link"'));
+  assert.ok(publicationSource.includes('href={pub.doiUrl ?? base + \'projects/\' + pub.relatedCase!.id + \'/\'}'));
+  assert.ok(publicationSource.includes('pub.doiUrl ? \'_blank\' : undefined'));
+  assert.ok(!publicationSource.includes('View Paper'));
+  assert.ok(publicationSource.includes('Explore Research'));
+});
+
+test('research-interest content transitions when a different interest is selected', () => {
+  assert.ok(globalStyles.includes('transform: translateY(8px)'));
+  assert.ok(globalStyles.includes('transition: opacity 260ms var(--ease), transform 260ms var(--ease)'));
+  assert.ok(globalStyles.includes('transition-delay: 0s'));
+  assert.ok(globalStyles.includes('.constellation:has(.node-1 :checked) .note-1'));
+  assert.ok(globalStyles.includes('.constellation:has(.node-2 :checked) .note-2'));
+  assert.ok(globalStyles.includes('.constellation-note { transition: none; transform: none; }'));
+  assert.ok(constellationSource.includes('radio.addEventListener(\'change\''));
+  assert.ok(constellationSource.includes('updateNotes();'));
+});
+
 test('publication backgrounds and dark-theme accents use a restrained neutral palette', () => {
   assert.ok(globalStyles.includes('--wash: #eeece7;'));
   assert.ok(globalStyles.includes('--blue: #315b9b;'));
@@ -199,5 +260,12 @@ test('publication backgrounds and dark-theme accents use a restrained neutral pa
   assert.ok(globalStyles.includes('--blue: #91a6ce;'));
   for (const oldColor of ['#5b84f5', '#82a3ff', '#1c2233', '#7da0ff', '#a5ccff', '#93b4ff']) {
     assert.ok(!globalStyles.toLowerCase().includes(oldColor), 'Outdated saturated theme color: ' + oldColor);
+  }
+});
+
+test('interactive previews resume after ten seconds without playback buttons', () => {
+  for (const source of [constellationSource, taxonomySource]) {
+    assert.ok(source.includes('remaining = 10000'));
+    assert.doesNotMatch(source, /Replay Preview|Stop Preview/);
   }
 });
